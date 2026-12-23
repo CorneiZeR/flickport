@@ -62,20 +62,17 @@ There are two ways: [tell us what you see in the game](#the-simple-way), or [stu
 
 ### Together with Claude
 
-You change settings in the game menu when Claude asks. Claude looks at how the settings file changed, does the math and writes a report for us.
+Claude does almost everything alone: it finds the settings file of the game, works out what is in it, looks for the formula and writes a report for us. You start it, keep the game closed and read the report.
 
-**⚠️ First, save your own settings.** You will change them many times and reset them to the defaults once.
+**⚠️ First, save your own settings.** Usually nothing changes in your game. But if Claude cannot find something, it may ask you to change a setting, and then you will need a way back.
 
 - Take a photo or a screenshot of **every** settings page: mouse, controller, aiming and field of view. Scroll to the end of each page.
 - Keep the pictures where you can find them later, for example on your phone.
-- If the game can save a settings profile or a preset, save one too.
-- When you finish, set everything back from the pictures.
 
 **What you need**
 
 - A computer with the game. A console will not work, use the simple way instead.
 - [Claude Code](https://claude.com/claude-code), installed by the instructions on its page. It needs a paid Claude plan or paid API access.
-- Some free time. You will close and start the game several times.
 
 **Step 1. Add the skill.** A skill is a text file with instructions for Claude. You do this once.
 
@@ -109,17 +106,20 @@ The first time, Claude asks you to sign in and to confirm that you trust the fol
 /game-settings Apex Legends
 ```
 
-Then just answer and do what Claude asks, in your own language. If something is not clear, ask. You can stop at any moment, and an unfinished report is useful too.
+Claude asks if the game is closed and then works alone. It may ask for permission to copy the settings files. If it cannot find something, it can offer you to help with photos or a short measurement. You can say no: an unfinished report is useful too.
 
 **Step 4. Send the report.** Claude shows you the text and asks before it posts anything. You can also copy it into [a new issue](https://github.com/OpalkoTree/flickport/issues/new) yourself. You need a free GitHub account for this.
 
-**Step 5. Set your settings back** from the pictures.
+If you changed any settings, set them back from the pictures.
 
 **Is it safe?**
 
-- Claude is told only to read the settings files and to change nothing in the game folders. It must not touch the game itself, its memory or its anti-cheat.
+- Claude is told only to read the settings files, as you could do in Notepad, and to change nothing in the game folders. It must not touch the game itself, its memory or its anti-cheat, and it must not move the mouse or press keys for you.
+- **Close the game before you start**, and open it again only when Claude says that it is done.
+- Only the publisher of a game can promise that you will not be banned, we cannot. If you are worried, use [the simple way](#the-simple-way), or run Claude on another computer and copy the settings files there yourself.
+- If the game or its anti-cheat shows a warning, stop and tell us.
 - Claude asks for permission before it runs commands. If a request looks strange, refuse it.
-- Measure turns only in a training mode or an offline match.
+- If you measure turns, do it by hand and only in a training mode or an offline match, never in a match with other people.
 - What Claude reads is sent to Anthropic, the company behind Claude. The report should have no account numbers or names in it, but look through it before you send it.
 - You can read [the whole skill](./.claude/skills/game-settings/SKILL.md) before you add it. To remove it, delete the `game-settings` folder inside `.claude/skills` in your user folder.
 
