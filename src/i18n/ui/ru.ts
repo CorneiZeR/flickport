@@ -176,6 +176,8 @@ const ru: Ui = {
     'Эмуляторы вроде DS4Windows и Steam Input выдают геймпад PlayStation за Xbox. В этом случае выберите обозначения вручную.',
   claw: (shoulders, triggers) => `Поменять ${triggers} и ${shoulders} местами (хват «клоу»)`,
   clawNote: (fire, aim, change) => `${fire} — выстрел, ${aim} — прицел, ${change} — сменить игру.`,
+  assist: 'Лёгкая помощь в прицеливании',
+  assistNote: 'У цели стик слегка замедляется. Выключи, чтобы сравнивать чистую скорость стика.',
   interval: 'Смена одной цели',
   onHit: 'Только при попадании',
   aimColor: 'Цвет прицела',

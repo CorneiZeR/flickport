@@ -101,6 +101,12 @@ Speed with a sight is `hip speed × k / zoom`, where zoom is the ratio of the ha
 
 Sources: [game-sens](https://game-sens.jor.dev/), [Ubisoft on Siege](https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/6kY6b5JByBY3P6vQWWinla/fov-and-input-sensitivity).
 
+## Aim assist
+
+[Decompiled CoD4 code](https://github.com/jplakon/CallOfDuty4_VR/blob/HEAD/src/aim_assist/aim_assist.cpp) keeps 0.4 of the turn speed near a target from the hip and 0.5 with a sight. The zone is 90 of 640 virtual pixels wide. Lock-on works only while a stick is moved by at least 5%, and the pull on raising the sight is off by default.
+
+The range follows the same idea but is weaker on purpose: 0.82 from the hip, 0.72 with a sight, a pull of 6% and 12% of the stick speed, and one correction of up to 0.8 degrees when the sight goes up. These numbers are our choice, not a measurement. They are the same for every game, so neither side of a comparison gets an advantage.
+
 ## Not covered yet
 
 - Controller: Turning Boost and Look Dampening in Fortnite, acceleration presets in BF2042, Extra Sensitivity and Aim Smoothing in Overwatch 2, Slope Scale in Call of Duty.

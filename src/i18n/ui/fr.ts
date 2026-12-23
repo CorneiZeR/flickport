@@ -182,6 +182,9 @@ const fr: Ui = {
     'Les émulateurs comme DS4Windows et Steam Input font passer une manette PlayStation pour une manette Xbox. Dans ce cas, choisissez les noms vous-même.',
   claw: (shoulders, triggers) => `Inverser ${triggers} et ${shoulders} (prise claw)`,
   clawNote: (fire, aim, change) => `${fire} : tirer, ${aim} : viser, ${change} : changer de jeu.`,
+  assist: 'Légère aide à la visée',
+  assistNote:
+    'Le stick ralentit un peu sur une cible. Désactivez-la pour comparer la vitesse pure du stick.',
   interval: 'Déplacer une cible',
   onHit: 'Seulement si elle est touchée',
   aimColor: 'Couleur du viseur',

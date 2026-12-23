@@ -35,6 +35,10 @@ try {
   await sony.locator('#settings').click()
   await sony.locator('#claw').check()
   assert.match(await sony.locator('#tips').innerText(), /R1.*L1.*○.*L2 \/ R2/)
+  // The light aim assist is on until it is switched off.
+  assert.ok(await sony.locator('#assist').isChecked())
+  await sony.locator('#assist').uncheck()
+  await sony.locator('#assist').check()
   await sony.locator('#labels').selectOption('xbox')
   assert.match(await sony.locator('#tips').innerText(), /RB.*LT \/ RT/)
   await sony.locator('#close').click()

@@ -1,3 +1,4 @@
+import { createAssist } from './assist.ts'
 import '@fontsource-variable/inter'
 import './style.css'
 import {
@@ -63,6 +64,7 @@ const initial = () => ({
   labels: 'auto' as Labels,
   // Claw grip: shoulder buttons and triggers trade places.
   claw: false,
+  assist: true,
 })
 let config = initial()
 try {
@@ -521,12 +523,18 @@ function padDialog() {
     t.padSettings,
     `<label class="toggle"><input id="claw" type="checkbox" ${config.claw ? 'checked' : ''}><span id="clawLabel"></span></label>
     <p id="clawNote"></p>
+    <label class="toggle"><input id="assist" type="checkbox" ${config.assist ? 'checked' : ''}><span>${t.assist}</span></label>
+    <p>${t.assistNote}</p>
     <label>${t.labels}<select id="labels">${options.map(([id, name]) => `<option value="${id}" ${config.labels === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
     <p>${t.labelsNote}</p>`,
   )
   $('claw').onchange = (e) => {
     config.claw = (e.target as HTMLInputElement).checked
     text()
+  }
+  $('assist').onchange = (e) => {
+    config.assist = (e.target as HTMLInputElement).checked
+    save()
   }
   $('labels').onchange = (e) => {
     config.labels = (e.target as HTMLSelectElement).value as Labels
@@ -869,6 +877,7 @@ new ResizeObserver(() => {
 }).observe(canvas)
 // Buttons held in the previous frame, so that one press counts once.
 let down: Record<string, boolean> = {}
+const assist = createAssist()
 function controller(dt: number) {
   const gp = pad()
   if ((gp?.id ?? '') !== padName) {
@@ -907,7 +916,13 @@ function controller(dt: number) {
   const x = (v.x * top + v.extraX) * factor,
     y = (v.y * (live ? vertical.output : vertical.input) + v.extraY) * factor
   turn = { x: rampTurn(p, turn.x, x, top, dt), y: rampTurn(p, turn.y, y, top, dt) }
-  range?.rotate(dt * turn.x, dt * turn.y)
+  if (range && config.assist) {
+    // The assist zone keeps its size on the screen, so a scope makes it narrower.
+    const half = Math.tan((range.camera.fov * Math.PI) / 360)
+    const margin = (Math.atan(half * 0.14) * 180) / Math.PI
+    const by = assist.move(range.offsets(), turn, margin, onSight(), dt)
+    range.rotate(by.x, by.y)
+  } else range?.rotate(dt * turn.x, dt * turn.y)
   const map = layout(config.claw)
   const pressed = (i: number) => !!gp.buttons[i]?.pressed
   const once = (name: string, now: boolean, action: () => void) => {

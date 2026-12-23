@@ -182,6 +182,9 @@ const es: Ui = {
     'Los emuladores como DS4Windows y Steam Input presentan un mando de PlayStation como uno de Xbox. En ese caso, elige los nombres manualmente.',
   claw: (shoulders, triggers) => `Intercambiar ${triggers} y ${shoulders} (agarre claw)`,
   clawNote: (fire, aim, change) => `${fire}: disparar, ${aim}: apuntar, ${change}: cambiar de juego.`,
+  assist: 'Asistencia de puntería ligera',
+  assistNote:
+    'El stick se frena un poco sobre el objetivo. Desactívala para comparar solo la velocidad del stick.',
   interval: 'Mover un objetivo',
   onHit: 'Solo al acertar',
   aimColor: 'Color de la mira',

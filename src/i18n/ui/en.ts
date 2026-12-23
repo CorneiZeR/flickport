@@ -180,6 +180,8 @@ const en = {
   claw: (shoulders: string, triggers: string) => `Swap ${triggers} and ${shoulders} (claw grip)`,
   clawNote: (fire: string, aim: string, change: string) =>
     `${fire} shoots, ${aim} aims, ${change} switch the game.`,
+  assist: 'Light aim assist',
+  assistNote: 'The stick slows down slightly on a target. Turn it off to compare pure stick speed.',
   interval: 'Move one target',
   onHit: 'Only when hit',
   aimColor: 'Crosshair color',

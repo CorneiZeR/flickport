@@ -43,7 +43,7 @@ There is no server, account, cookies or tracking. Settings stay in your browser,
 
 Mouse rotation per count is `offset + yaw × sensitivity`, and the distance for a full turn is `914.4 / (DPI × degrees per count)`. The result is rounded to the step of the in-game setting, and the remaining error is shown under the cards.
 
-Controller turn speed has been measured for only some games. Coefficients, sources and known gaps are listed in [RESEARCH.md](./RESEARCH.md). Aiming multipliers follow published formulas and have not been measured in the games by this project. Aim assist, recoil and input lag are not modelled.
+Controller turn speed has been measured for only some games. Coefficients, sources and known gaps are listed in [RESEARCH.md](./RESEARCH.md). Aiming multipliers follow published formulas and have not been measured in the games by this project. Recoil and input lag are not modelled. The light aim assist for controllers is the same for every game and can be turned off.
 
 **Found a wrong number?** [Open an issue](https://github.com/OpalkoTree/flickport/issues/new/choose) with the game, your settings and the measured distance or time for one full turn.
 
@@ -72,6 +72,7 @@ npm run dev
 | `src/main.ts`, `src/ui.ts`, `src/gamepad.ts`    | State, input and markup                               |
 | `src/i18n/ui`, `src/i18n/page`                  | Interface and page text, one file per language        |
 | `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects                    |
+| `src/assist.ts`                                 | Light aim assist for controllers                      |
 | `src/ads.ts`                                    | Aiming multipliers and zoom levels                    |
 | `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hands, pistol and rifle        |
 | `seo.ts`, `vite.config.ts`                      | Page for each language, structured data and sitemap   |

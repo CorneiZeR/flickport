@@ -114,6 +114,21 @@ export async function createRange(canvas: HTMLCanvasElement) {
     }
     targets[i].age = 0
   }
+  // Where the targets are relative to the crosshair, in degrees.
+  function offsets() {
+    return targets.map(({ ball }) => {
+      const to = ball.position.clone().sub(origin)
+      const distance = to.length()
+      const across = Math.hypot(to.x, to.z)
+      const yaw = state.yaw - Math.atan2(-to.x, -to.z)
+      const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw))
+      return {
+        x: turn / radians,
+        y: (state.pitch - Math.atan2(to.y, across)) / radians,
+        size: Math.asin(radius / distance) / radians,
+      }
+    })
+  }
   const caster = new T.Raycaster()
   function shoot() {
     orient()
@@ -204,6 +219,8 @@ export async function createRange(canvas: HTMLCanvasElement) {
     shoot,
     relocate,
     rotate,
+    offsets,
+    camera,
     reset,
     setQuality,
     state,

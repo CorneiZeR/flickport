@@ -169,6 +169,8 @@ const zh: Ui = {
     'DS4Windows、Steam Input 等模拟工具会将 PlayStation 手柄识别为 Xbox 手柄，此时请手动选择。',
   claw: (shoulders, triggers) => `互换 ${triggers} 与 ${shoulders}（爪式握法）`,
   clawNote: (fire, aim, change) => `${fire} 射击，${aim} 瞄准，${change} 切换游戏。`,
+  assist: '轻微辅助瞄准',
+  assistNote: '准星经过目标时，摇杆会略微减速。关闭后可比较纯摇杆速度。',
   interval: '移动单个目标',
   onHit: '仅在命中时',
   aimColor: '准星颜色',

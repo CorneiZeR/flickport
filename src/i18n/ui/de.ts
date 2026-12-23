@@ -184,6 +184,9 @@ const de: Ui = {
     'Emulatoren wie DS4Windows und Steam Input geben einen PlayStation-Controller als Xbox-Controller aus. Wähle die Bezeichnungen in diesem Fall selbst.',
   claw: (shoulders, triggers) => `${triggers} und ${shoulders} tauschen (Claw-Griff)`,
   clawNote: (fire, aim, change) => `${fire}: schießen, ${aim}: zielen, ${change}: Spiel wechseln.`,
+  assist: 'Leichte Zielhilfe',
+  assistNote:
+    'Am Ziel wird der Stick etwas langsamer. Schalte sie aus, um die reine Stickgeschwindigkeit zu vergleichen.',
   interval: 'Ein Ziel versetzen',
   onHit: 'Nur bei Treffer',
   aimColor: 'Farbe des Fadenkreuzes',
