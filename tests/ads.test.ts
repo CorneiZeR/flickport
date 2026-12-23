@@ -78,14 +78,24 @@ test('Stick response is matched by shape, not by the curve name', () => {
 test('A pistol aims and zooms the way each game does it', () => {
   for (const id of ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals']) assert.ok(!pistolAims(id), id)
   for (const id of ['wz', 'bo7', 'bf6', 'apex', 'r6', 'pubg', 'halo']) assert.ok(pistolAims(id), id)
-  // The weapon stores 65 at 4:3, so 80 at 16:9 shows no zoom and wider views do.
+  // A slight zoom at least. The weapon stores 65 at 4:3, so wider views zoom in more.
   const cod = profile('wz')
   const pistol = sights('wz', 'pad', false)[0]
-  close(magnification(cod, pistol), 1)
+  close(magnification(cod, pistol), 1.224, 0.001)
   cod.fov = 120
   close(magnification(cod, pistol), 2.04, 0.01)
   cod.adsFov = 'affected'
-  close(magnification(cod, pistol), 1)
+  close(magnification(cod, pistol), 1.224, 0.001)
+  const zoom = (id: string) => magnification(profile(id), sights(id, 'mouse', false)[0])
+  close(zoom('bf6'), 1.5)
+  assert.equal(sights('bf6', 'pad', false)[0].key, '1.5')
+  close(zoom('bfV'), 1.25)
+  const tangent = (angle: number) => Math.tan((angle * Math.PI) / 360)
+  const eft = profile('tarkov')
+  close(zoom('tarkov'), tangent(eft.fov) / tangent(eft.fov - 15))
+  const rust = profile('rust')
+  close(zoom('rust'), tangent(rust.fov) / tangent(rust.fov - 20))
+  close(zoom('fn'), 1)
   // Siege narrows the vertical angle by 10% with iron sights.
   close(magnification(profile('r6'), sights('r6', 'mouse', false)[0]), 1.133, 0.001)
   close(magnification(profile('apex'), sights('apex', 'mouse', false)[0]), 1.28)

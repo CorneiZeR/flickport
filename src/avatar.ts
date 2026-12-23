@@ -41,7 +41,7 @@ type Hold = {
 const holds: Record<Weapon, Hold> = {
   pistol: {
     hip: { at: [0.174, -0.161, -0.482], turn: [0.091, 0.175, -0.1] },
-    aim: [0, -SIGHT, -0.36],
+    aim: [0, -SIGHT, -0.25],
     muzzle: [0, 0.06335, -0.407],
     port: [0.016, 0.072, -0.06],
     recoil: 1,

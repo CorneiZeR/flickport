@@ -12,6 +12,10 @@ export type Stop = {
   key: string
   // Field of view with this sight as a share of the hip one, when the game defines it so.
   cut?: number
+  // Degrees taken off the hip field of view.
+  narrow?: number
+  // The sights of a pistol itself, not an optic.
+  iron?: boolean
   // Menu value that gives k = 1.
   match?: number
 }
@@ -135,8 +139,11 @@ export const hasCoefficient = (id: string, mode: Mode) => adsLaw(id, mode)?.kind
 export function magnification(p: Profile, stop: Stop) {
   const { vertical } = screen(p)
   if (stop.cut) return half(vertical) / half(vertical * stop.cut)
+  if (stop.narrow) return half(p.fov) / half(p.fov - stop.narrow)
   // Call of Duty weapons store an absolute angle: 65 at 4:3 for a pistol. It equals 80.7 at
   // 16:9, so an independent sight zooms in more the wider the view from the hip is.
+  if (isCod(p.id) && stop.iron)
+    return p.adsFov === 'affected' ? stop.zoom : Math.max(stop.zoom, half(vertical) / (half(65) * 0.75))
   if (isCod(p.id) && p.adsFov === 'independent')
     return Math.max(1, (stop.zoom * half(vertical)) / (half(65) * 0.75))
   return stop.zoom
@@ -196,8 +203,26 @@ const scopes: Record<string, number[]> = {
 // Games where a pistol has no sights to aim over: only rifles or single heroes zoom in.
 const hipOnly = ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals', 'ql']
 export const pistolAims = (id: string) => !hipOnly.includes(id)
-// Pistol zoom where a source gives one. The rest keep the hip field of view.
-const pistols: Record<string, number> = { halo: 1.4, destiny: 1.4, hunt: 1.5 }
+// Pistol zoom where a source gives one, see RESEARCH.md. The rest keep the hip field of view.
+type Iron = Partial<Pick<Stop, 'zoom' | 'narrow' | 'key'>>
+const irons: Record<string, Iron> = {
+  halo: { zoom: 1.4 },
+  destiny: { zoom: 1.4 },
+  hunt: { zoom: 1.5 },
+  // Game files: iron sights use the 1.5x sight and its setting.
+  bf6: { zoom: 1.5, key: '1.5' },
+  // Game code: vertical angle minus 15 and minus 20 degrees.
+  tarkov: { narrow: 15 },
+  rust: { narrow: 20 },
+}
+function iron(id: string): Iron {
+  if (irons[id]) return irons[id]
+  // Ratio of the two angles Call of Duty gives to sidearms: 65 and 55. Estimate for current titles.
+  if (isCod(id)) return { zoom: half(65) / half(55) }
+  // Measured by players in Battlefield V.
+  if (id.startsWith('bf')) return { zoom: 1.25 }
+  return {}
+}
 // The zoom for the corner of the screen: one number even when a setting covers a range.
 export const zoomName = ({ label, zoom }: Stop) => (/[–+]/.test(label) ? zoom + 'x' : label)
 // Sights available on the range. The pistol uses the weakest one, the rifle starts at 2x.
@@ -205,5 +230,5 @@ export function sights(id: string, mode: Mode, scoped: boolean): Stop[] {
   const stops = adsLaw(id, mode)?.stops ?? []
   const fit = stops.filter((s) => s.zoom >= 1.9 === scoped)
   if (scoped) return fit.length ? fit : each(scopes[id] ?? [2, 4, 6, 8])
-  return fit.length ? [fit[0]] : each([pistols[id] ?? 1])
+  return [{ ...(fit[0] ?? each([1])[0]), ...iron(id), iron: true }]
 }
