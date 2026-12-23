@@ -66,7 +66,9 @@ npm run dev
 | ---------------------- | -------------------------------------------------------- |
 | `npm test`             | Formulas, scales, controller names and character anatomy |
 | `npm run test:browser` | Full scenarios in an installed Google Chrome             |
+| `npm run test:pages`   | Pages and languages only, without the 3D range           |
 | `npm run build`        | Type check and build into `dist`                         |
+| `npm run format`       | Format the code with Prettier                            |
 
 | Path                                            | Contents                                            |
 | ----------------------------------------------- | --------------------------------------------------- |
@@ -83,6 +85,8 @@ npm run dev
 | `scripts/compress_models.sh`                    | Compresses the rebuilt models for the web           |
 
 Translations are type-checked, so a missing string fails the build. Fixes from native speakers are welcome.
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) before you open an issue or a pull request. Every pull request is checked by [`checks.yml`](./.github/workflows/checks.yml).
 
 ### Deployment
 
