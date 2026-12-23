@@ -5,7 +5,8 @@ import { codes, folder, kinds } from './src/i18n/langs.ts'
 const env = process.env
 // GitHub Actions sets GITHUB_REPOSITORY, the workflow can override the other two.
 const site: Site = {
-  url: (env.SITE_URL ?? 'http://localhost/').replace(/\/*$/, '/'),
+  // URL lowercases the host, GitHub keeps the case of the account name.
+  url: new URL(env.SITE_URL ?? 'http://localhost/').href.replace(/\/*$/, '/'),
   repo: `https://github.com/${env.GITHUB_REPOSITORY || 'OpalkoTree/flickport'}`,
   tribute: env.TRIBUTE_URL || 'https://web.tribute.tg/d/XhX',
 }
