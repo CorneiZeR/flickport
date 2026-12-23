@@ -24,6 +24,7 @@
 - **Converts aiming multipliers** for every zoom level in games with a known formula, from 1x sights to sniper scopes.
 - **Lets you compare both games on one range.** Shoot a pistol over its sights or a sniper rifle through a scope from 2x up. Press `E` or a controller button while shooting, and only the settings change. Targets and view direction stay put.
 - **Shows the right buttons.** RT and LB on Xbox controllers, R2 and L1 on DualSense and DualShock. A claw grip option swaps triggers and shoulder buttons.
+- **Loads your settings from the game.** THE FINALS on PC for now, both the Steam and the Xbox version. The browser reads the file on your computer and sends nothing.
 - **Has a page for every game** with a conversion table, aiming values and the menu scale, such as [`/black-ops-7-sensitivity/`](https://opalkotree.github.io/flickport/black-ops-7-sensitivity/).
 - **Speaks six languages:** English, Russian, Spanish, German, French and Simplified Chinese. The language follows your browser.
 
@@ -76,6 +77,7 @@ npm run dev
 | `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects                  |
 | `src/assist.ts`                                 | Light aim assist for controllers                    |
 | `src/ads.ts`                                    | Aiming multipliers and zoom levels                  |
+| `src/import.ts`, `src/drop.ts`                  | Settings files of the games                         |
 | `src/recoil.ts`, `src/smoke.ts`                 | Weapon recoil and powder smoke, visual only         |
 | `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hands, pistol and rifle      |
 | `seo.ts`, `vite.config.ts`                      | Page for each language, structured data and sitemap |

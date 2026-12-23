@@ -198,6 +198,18 @@ const de: Ui = {
   assist: 'Leichte Zielhilfe',
   assistNote:
     'Am Ziel wird der Stick etwas langsamer. Schalte sie aus, um die reine Stickgeschwindigkeit zu vergleichen.',
+  load: {
+    title: 'Aus dem Spiel laden',
+    how: 'Kopiere diesen Pfad. Klicke auf die Schaltfläche unten, füge den Pfad in das Feld „Dateiname“ ein und drücke Enter. Markiere dann alle Dateien mit Strg+A. Die Seite findet die richtigen, für Steam und Xbox.',
+    local: 'Die Dateien werden in deinem Browser gelesen und nirgendwohin gesendet.',
+    choose: 'Dateien auswählen',
+    drop: 'oder Dateien oder den ganzen Ordner hier ablegen',
+    which: 'Welche Einstellungen sollen geladen werden?',
+    none: 'Keine Einstellungen dieses Spiels gefunden. Prüfe, ob die Dateien aus dem Ordner oben stammen.',
+    done: 'Einstellungen geladen',
+    check:
+      'Einstellungen geladen. Diese ließen sich nicht genau übernehmen, vergleiche sie mit dem Spielmenü:',
+  },
   together: 'Von Gamern für Gamer.',
   togetherText:
     'Stimmt ein Wert nicht oder fehlt eine Einstellung? Schreib uns in den Issues, gemeinsam wird es besser.',

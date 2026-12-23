@@ -196,6 +196,18 @@ const fr: Ui = {
   assist: 'Légère aide à la visée',
   assistNote:
     'Le stick ralentit un peu sur une cible. Désactivez-la pour comparer la vitesse pure du stick.',
+  load: {
+    title: 'Charger depuis le jeu',
+    how: 'Copiez ce chemin. Cliquez sur le bouton ci-dessous, collez le chemin dans le champ « Nom du fichier » et appuyez sur Entrée. Sélectionnez ensuite tous les fichiers avec Ctrl+A. Le site trouve les bons, pour Steam et Xbox.',
+    local: 'Les fichiers sont lus dans votre navigateur et ne sont envoyés nulle part.',
+    choose: 'Choisir les fichiers',
+    drop: 'ou déposez ici les fichiers ou le dossier entier',
+    which: 'Quels réglages charger ?',
+    none: 'Aucun réglage de ce jeu trouvé. Vérifiez que les fichiers viennent du dossier ci-dessus.',
+    done: 'Réglages chargés',
+    check:
+      'Réglages chargés. Ceux-ci n’ont pas pu être repris exactement, comparez-les avec le menu du jeu :',
+  },
   together: 'Par des joueurs, pour des joueurs.',
   togetherText:
     'Une valeur inexacte ou un réglage manquant ? Écrivez-nous dans les Issues, améliorons-le ensemble.',

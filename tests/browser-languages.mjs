@@ -66,7 +66,7 @@ try {
     const response = await refusal.goto(base + folder + 'privacy/')
     assert.equal(response.status(), 200)
     assert.equal(await refusal.locator('html').getAttribute('lang'), code === 'zh' ? 'zh-CN' : code)
-    assert.equal(await refusal.locator('.policy h2').count(), 6)
+    assert.equal(await refusal.locator('.policy h2').count(), 7)
     assert.ok(await refusal.locator('#support').isVisible())
     assert.equal(await refusal.locator('.project a').count(), 3)
     assert.doesNotMatch(await refusal.content(), /%\w+%|<!--(head|links|tabs|seo)-->|\]\(/)

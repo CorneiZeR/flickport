@@ -912,6 +912,78 @@ dialog input[type='color'] {
   margin: 12px 0 0 14px;
   font-size: 13px;
 }
+.load {
+  gap: 7px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.load:hover {
+  color: white;
+}
+.path {
+  padding: 0 12px;
+  min-height: 42px;
+}
+.path code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+.drop {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 20px;
+  border: 1px dashed #4a4d54;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+.drop.over {
+  border-color: var(--green);
+}
+dialog .drop .primary {
+  position: relative;
+  display: inline-flex;
+  place-items: center;
+  place-content: center;
+  margin: 0;
+  color: #151c08;
+  cursor: pointer;
+}
+.drop input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop .primary:focus-within {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#found button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  width: 100%;
+  margin: 8px 0;
+  padding: 11px 13px;
+  border: 1px solid #35373d;
+  border-radius: 9px;
+  text-align: left;
+  white-space: normal;
+}
+#found button:hover {
+  border-color: var(--green);
+}
+#found small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
 .filter {
   gap: 10px;
   font-size: 14px;

@@ -196,6 +196,18 @@ const es: Ui = {
   assist: 'Asistencia de puntería ligera',
   assistNote:
     'El stick se frena un poco sobre el objetivo. Desactívala para comparar solo la velocidad del stick.',
+  load: {
+    title: 'Cargar desde el juego',
+    how: 'Copia esta ruta. Pulsa el botón de abajo, pega la ruta en el campo «Nombre» y pulsa Intro. Después selecciona todos los archivos con Ctrl+A. El sitio elige los correctos, de Steam y de Xbox.',
+    local: 'Los archivos se leen en tu navegador y no se envían a ninguna parte.',
+    choose: 'Elegir archivos',
+    drop: 'o suelta aquí los archivos o la carpeta entera',
+    which: '¿Qué ajustes quieres cargar?',
+    none: 'No se encontraron ajustes de este juego. Comprueba que elegiste archivos de la carpeta de arriba.',
+    done: 'Ajustes cargados',
+    check:
+      'Ajustes cargados. Estos no se pudieron trasladar con exactitud, compáralos con el menú del juego:',
+  },
   together: 'De jugadores para jugadores.',
   togetherText:
     '¿Ves un valor incorrecto o falta algún ajuste? Escríbenos en Issues y lo mejoraremos juntos.',

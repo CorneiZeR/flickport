@@ -37,6 +37,10 @@ export const privacy: Record<Lang, Policy> = {
         'The site reads controller buttons and mouse movement only to run the 3D range. This input is not recorded or sent.',
       ],
       [
+        'Game settings files',
+        'If you load a settings file of a game, it is read in your browser on your device. The file is not sent or stored. Only the settings taken from it are kept, under the same rules as the ones you type in.',
+      ],
+      [
         'Hosting on GitHub',
         'The site is hosted on GitHub Pages. To deliver a page, GitHub receives your IP address and ordinary request data, such as the page address and browser type. The page address can include the games you picked. GitHub [logs visitors’ IP addresses for security purposes](pages). The author has no access to these logs. See the [GitHub Privacy Statement](github).',
       ],
@@ -72,6 +76,10 @@ export const privacy: Record<Lang, Policy> = {
       [
         'Геймпад и мышь',
         'Сайт считывает кнопки геймпада и движения мыши только для работы 3D-полигона. Эти данные не записываются и не отправляются.',
+      ],
+      [
+        'Файлы настроек игр',
+        'Если вы загружаете файл настроек игры, он читается в браузере на вашем устройстве. Сам файл не отправляется и не сохраняется. Остаются только взятые из него настройки, по тем же правилам, что и введённые вручную.',
       ],
       [
         'Хостинг на GitHub',
@@ -111,6 +119,10 @@ export const privacy: Record<Lang, Policy> = {
         'El sitio lee los botones del mando y el movimiento del ratón solo para el campo de tiro 3D. Estos datos no se graban ni se envían.',
       ],
       [
+        'Archivos de ajustes de los juegos',
+        'Si cargas un archivo de ajustes de un juego, se lee en el navegador de tu dispositivo. El archivo no se envía ni se guarda. Solo quedan los ajustes tomados de él, con las mismas reglas que los que escribes a mano.',
+      ],
+      [
         'Alojamiento en GitHub',
         'El sitio está alojado en GitHub Pages. Para entregar una página, GitHub recibe tu dirección IP y datos habituales de la solicitud, como la dirección de la página y el tipo de navegador. La dirección puede incluir los juegos que elegiste. GitHub [registra las direcciones IP de los visitantes por seguridad](pages). El autor no tiene acceso a esos registros. Consulta la [declaración de privacidad de GitHub](github).',
       ],
@@ -146,6 +158,10 @@ export const privacy: Record<Lang, Policy> = {
       [
         'Controller und Maus',
         'Die Seite liest Controllertasten und Mausbewegungen nur für den 3D-Schießstand. Diese Eingaben werden weder aufgezeichnet noch gesendet.',
+      ],
+      [
+        'Einstellungsdateien der Spiele',
+        'Wenn du eine Einstellungsdatei eines Spiels lädst, wird sie im Browser auf deinem Gerät gelesen. Die Datei wird weder gesendet noch gespeichert. Nur die daraus übernommenen Einstellungen bleiben, nach denselben Regeln wie von Hand eingegebene.',
       ],
       [
         'Hosting bei GitHub',
@@ -185,6 +201,10 @@ export const privacy: Record<Lang, Policy> = {
         'Le site lit les boutons de la manette et les mouvements de la souris uniquement pour le stand de tir 3D. Ces données ne sont ni enregistrées ni envoyées.',
       ],
       [
+        'Fichiers de réglages des jeux',
+        'Si vous chargez un fichier de réglages d’un jeu, il est lu dans le navigateur de votre appareil. Le fichier n’est ni envoyé ni enregistré. Seuls les réglages qui en sont tirés sont conservés, selon les mêmes règles que ceux saisis à la main.',
+      ],
+      [
         'Hébergement sur GitHub',
         'Le site est hébergé sur GitHub Pages. Pour fournir une page, GitHub reçoit votre adresse IP et des données de requête habituelles, comme l’adresse de la page et le type de navigateur. L’adresse peut contenir les jeux choisis. GitHub [journalise les adresses IP des visiteurs pour des raisons de sécurité](pages). L’auteur n’a pas accès à ces journaux. Voir la [déclaration de confidentialité de GitHub](github).',
       ],
@@ -217,6 +237,10 @@ export const privacy: Record<Lang, Policy> = {
         '数据会一直保留，直到你将其删除。你可以随时[更改决定](storage)：拒绝后，已保存的设置和语言会被删除。在浏览器中清除本站数据会删除全部内容。',
       ],
       ['手柄和鼠标', '本站读取手柄按键和鼠标移动仅用于 3D 靶场，不会记录或发送。'],
+      [
+        '游戏设置文件',
+        '如果你读取游戏的设置文件，它只会在你设备上的浏览器中读取。文件本身不会被发送或保存，只保留从中取得的设置，规则与手动输入的设置相同。',
+      ],
       [
         'GitHub 托管',
         '本站托管在 GitHub Pages 上。为了提供页面，GitHub 会收到你的 IP 地址和常规请求数据，例如页面地址和浏览器类型。页面地址中可能包含你选择的游戏。GitHub [出于安全目的记录访问者的 IP 地址](pages)。作者无法访问这些记录。详见 [GitHub 隐私声明](github)。',

@@ -65,6 +65,45 @@ try {
   await get('#swap').click()
   await get('#from [data-key=vertical]').waitFor()
   assert.equal(await get('#mouseY b').innerText(), '0.5')
+  // Settings files of both stores are found among others, and one of them is loaded.
+  const text = (value) => {
+    const size = Buffer.alloc(4)
+    size.writeInt32LE(value.length + 1)
+    return Buffer.concat([size, Buffer.from(value + '\0')])
+  }
+  const saved = (options) =>
+    Buffer.concat([
+      Buffer.from('GVAS'),
+      ...Object.entries(options).flatMap(([key, value]) => [text('GameplayOption.' + key), text(value)]),
+    ])
+  const settings = (sens) =>
+    saved({
+      'Controls.MouseSensitivity': sens,
+      'Camera.FOV': '95.0',
+      'Controls.MouseZoomSensitivity': '0.8',
+      'Controls.MouseScopedZoomSensitivity': '0.7',
+      'Controls.Mouse.FocalLengthSensitivityScaling': 'true',
+    })
+  const upload = (name, buffer) => ({ name, mimeType: 'application/octet-stream', buffer })
+  await page.goto(base + 'de/?from=cs2&to=val')
+  await get('#result').waitFor()
+  assert.equal(await get('[data-load]').count(), 0)
+  await page.goto(base + 'de/?from=finals&to=val')
+  await get('[data-load]').click()
+  await get('#files').setInputFiles([upload('EmbarkOptionSaveGame.sav', Buffer.from('broken'))])
+  await get('#found p').waitFor()
+  await get('#files').setInputFiles([
+    upload('EmbarkOptionSaveGame.sav', settings('33.0')),
+    upload('EmbarkOptionSaveGame_1234567890123456.sav', settings('44.0')),
+    upload('DialogueHistory.sav', Buffer.from('GVAS')),
+  ])
+  await get('#found button').first().waitFor()
+  assert.equal(await get('#found button').count(), 2)
+  await get('#found button').filter({ hasText: 'Xbox' }).click()
+  assert.ok(await get('#modal').isHidden())
+  assert.equal(await get('#from [data-key=sens]').inputValue(), '44')
+  assert.equal(await get('#from [data-ads=ads]').inputValue(), '80')
+  assert.equal(await get('#from [data-ads=scoped]').inputValue(), '70')
   // The indicator counts turned degrees and resets with the scores.
   await page.goto(base + 'de/?from=cs2&to=val&sens=1')
   await page.waitForFunction(() => !document.querySelector('#start')?.disabled)

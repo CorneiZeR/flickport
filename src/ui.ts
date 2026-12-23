@@ -22,6 +22,7 @@ import {
   X,
   Ruler,
   SlidersHorizontal,
+  FolderOpen,
 } from 'lucide'
 import {
   zoneFactor,
@@ -34,6 +35,7 @@ import {
   hasMouseCalibration,
   cameraMenu,
 } from './menus'
+import { gameFiles } from './import'
 import { picker, t } from './i18n'
 import {
   boostMax,
@@ -68,6 +70,7 @@ const icons = {
   X,
   Ruler,
   SlidersHorizontal,
+  FolderOpen,
 }
 export function icon(name: keyof typeof icons, size = 18) {
   const el = createElement(icons[name])
@@ -266,6 +269,7 @@ export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: bool
   return `<div class="eyebrow"><i></i>${from ? t.from : t.to}</div>
     <button class="select" data-pick="${side}">${mark(p.id)}<span>${g.name}</span>${icon('ChevronDown', 19)}</button>
     <div class="fields count-${fields.filter(Boolean).length} ${mouse ? '' : 'sticks'}">${fields.join('')}</div>
+    ${from && gameFiles(p.id) ? `<button class="load" data-load>${icon('FolderOpen', 16)}${t.load.title}</button>` : ''}
     ${zones}${vertical}${aiming(p, mode, from)}
     <div class="meta"><span>${icon(mouse ? 'Ruler' : 'RotateCcw', 16)}<b id="${side}Distance"></b>${mouse ? t.cmTurn : t.sTurn}</span>
       <button data-advanced="${side}" aria-expanded="${advanced}">${t.more} ${icon(advanced ? 'ChevronUp' : 'ChevronDown', 16)}</button></div>

@@ -62,6 +62,18 @@ A full turn keeps cm/360°. Matching at the crosshair multiplies the source spee
 
 Fortnite, Siege and ARC Raiders have a second sensitivity on the same scale. PUBG, Delta Force, BFV, BF2042, BF6 and Call of Duty from MW (2019) on have a multiplier. The ranges of the multipliers are not confirmed. Where a game has neither, the site says that the vertical speed cannot be carried over.
 
+## Settings files
+
+A browser cannot open a folder by itself, so the visitor picks the files. Chrome also refuses folder access to AppData through its file system API, while ordinary file selection works.
+
+**THE FINALS**, PC, checked in December 2026 on one computer with both versions installed:
+
+- Both versions write to `%LOCALAPPDATA%\Discovery\Saved\SaveGames`. Steam uses `EmbarkOptionSaveGame.sav`, the Xbox app version `EmbarkOptionSaveGame_<account number>.sav`. Files ending in `_PreUpgrade` are older copies.
+- The format is an Unreal save (`GVAS`) with one map from `GameplayOption.*` names to text.
+- Mouse and controller sensitivity, boost, deadzone and field of view are stored as plain numbers. Zoom sensitivity is a share: 1.5 is 150%.
+- `LookAcceleration` was 0 in every file, so the unit of other values is not known and the site asks to check it.
+- `GameUserSettings.ini` in `Saved\Config\WindowsClient` and `WinGDKClient` holds only graphics settings.
+
 ## Controller
 
 Speed at full stick deflection, degrees per second.
