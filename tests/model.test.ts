@@ -201,10 +201,11 @@ test('Published stick speeds', () => {
   assert.equal(padTrust(profile('bf6'), 30), 'unknown')
   assert.equal(padTrust(profile('apex'), 8), 'unknown')
 })
-test('Built-in dead zones are not copied to another game', () => {
-  const from = profile('ow'),
-    to = profile('wz')
-  matchControls(from, to)
+test('A published built-in dead zone is reproduced, an unknown one is not', () => {
+  const to = profile('wz')
+  matchControls(profile('ow'), to)
+  assert.ok(to.inner >= 27)
+  matchControls(profile('destiny'), to)
   assert.equal(to.inner, profile('wz').inner)
 })
 test('Battlefield has one sensitivity and optional calculated vertical ratio', () => {

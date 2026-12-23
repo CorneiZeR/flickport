@@ -1,5 +1,5 @@
 // Everything is synthesized, so the site ships no audio files.
-type Effect = 'shot' | 'hit' | 'switch'
+type Effect = 'shot' | 'hit' | 'switch' | 'weapon'
 let audio: AudioContext | undefined
 let noise: AudioBuffer | undefined
 let master: DynamicsCompressorNode | undefined
@@ -44,7 +44,7 @@ function tone(
   osc.start(at)
   osc.stop(at + length)
 }
-export function play(effect: Effect) {
+export function play(effect: Effect, rifle = false) {
   if (!window.AudioContext) return
   if (!audio) {
     audio = new AudioContext({ latencyHint: 'interactive' })
@@ -60,11 +60,25 @@ export function play(effect: Effect) {
     tone(now, 0.05, 520, 780, 0.07, 'sine')
     return
   }
-  // Suppressed shot: a low thump, muffled gas and the slide returning.
-  tone(now, 0.09, 165, 44, 0.34, 'sine')
-  burst(now, 0.13, 'lowpass', 2600, 280, 0.42)
-  burst(now + 0.004, 0.035, 'bandpass', 3800, 2400, 0.14)
-  burst(now + 0.062, 0.026, 'highpass', 4200, 5600, 0.07)
+  if (effect === 'weapon') {
+    burst(now, 0.09, 'bandpass', 900, 1700, 0.1)
+    burst(now + 0.17, 0.03, 'highpass', 3000, 4600, 0.12)
+    return
+  }
+  if (rifle) {
+    // A sharp crack, a long tail and the bolt cycling.
+    burst(now, 0.05, 'highpass', 1800, 900, 0.5)
+    tone(now, 0.2, 120, 32, 0.6, 'sine')
+    burst(now, 0.7, 'lowpass', 3600, 130, 0.62)
+    burst(now + 0.36, 0.04, 'bandpass', 2600, 3400, 0.16)
+    burst(now + 0.56, 0.045, 'bandpass', 3400, 2300, 0.18)
+  } else {
+    // Suppressed shot: a low thump, muffled gas and the slide returning.
+    tone(now, 0.09, 165, 44, 0.34, 'sine')
+    burst(now, 0.13, 'lowpass', 2600, 280, 0.42)
+    burst(now + 0.004, 0.035, 'bandpass', 3800, 2400, 0.14)
+    burst(now + 0.062, 0.026, 'highpass', 4200, 5600, 0.07)
+  }
   if (effect === 'hit') {
     tone(now + 0.012, 0.16, 1320, 1180, 0.13, 'sine')
     tone(now + 0.012, 0.09, 2640, 2400, 0.05, 'triangle')

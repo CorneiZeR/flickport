@@ -1,3 +1,4 @@
+type Keys = Record<'fire' | 'aim' | 'weapon' | 'zoom' | 'change', string>
 const and = (names: string[]) => names.join(' and ')
 const en = {
   language: 'Language',
@@ -107,9 +108,18 @@ const en = {
   stop: 'Stop',
   finish: 'Finish',
   resetShort: 'Reset',
-  tips: (fire: string, change: string) => `${fire} to shoot, ${change} to switch game`,
+  tips: (k: Keys) =>
+    `${k.fire} shoot, ${k.aim} aim, ${k.weapon} weapon, ${k.zoom} scope zoom, ${k.change} switch game`,
   lmb: 'LMB',
-  rmbOr: (key: string) => `RMB or ${key}`,
+  rmb: 'RMB',
+  wheel: 'Wheel',
+  ads: 'Multiplier when aiming',
+  adsNone:
+    'The aiming formula of this game is not published. On the range the speed at the crosshair stays the same as from the hip.',
+  adsZoom: 'Zoom sensitivity',
+  adsScoped: 'Scoped',
+  coefficient: 'Monitor distance coefficient',
+  similar: 'Stick response match',
 
   warn: {
     stick: 'The stick maximum must be greater than the deadzone.',
@@ -141,7 +151,7 @@ const en = {
       'The base Apex speed is converted. The default acceleration at the stick edge (Extra Yaw) adds another 220°/s horizontally.',
     alc: (yaw: number, pitch: number) =>
       `More precise with Advanced Look Controls: Yaw Speed ${yaw}, Pitch Speed ${pitch}, Extra Yaw and Extra Pitch 0.`,
-    curve: 'The closest available response curve is selected.',
+    curve: 'The curve and stick thresholds are picked together for the closest response.',
     boost: 'Boost at the stick edge is modelled separately from the base sensitivity.',
   },
 
@@ -164,7 +174,8 @@ const en = {
   labelsNote:
     'Emulators such as DS4Windows and Steam Input present a PlayStation controller as an Xbox one. Pick the labels manually in that case.',
   claw: (shoulders: string, triggers: string) => `Swap ${triggers} and ${shoulders} (claw grip)`,
-  clawNote: (fire: string, change: string) => `${fire} shoots, ${change} switch the game.`,
+  clawNote: (fire: string, aim: string, change: string) =>
+    `${fire} shoots, ${aim} aims, ${change} switch the game.`,
   interval: 'Move one target',
   onHit: 'Only when hit',
   aimColor: 'Crosshair color',

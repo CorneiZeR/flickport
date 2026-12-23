@@ -1,3 +1,4 @@
+import { adsLaw, adsValue, hasCoefficient } from './ads'
 import {
   createElement,
   Mouse,
@@ -88,9 +89,10 @@ export const page = `
   <div class="sim">
     <div id="field"><canvas id="canvas" aria-label="${t.canvas}"></canvas>
       <div class="hud">
+        <div class="scope"><i></i><b></b></div>
         <div class="chip" id="fps" title="${t.fps}"><b>—</b> FPS</div>
         <div class="switch" role="group" aria-label="${t.whose}">
-          <button id="live0"></button><kbd title="${t.switchSettings}">Q</kbd><button id="live1"></button>
+          <button id="live0"></button><kbd title="${t.switchSettings}">E</kbd><button id="live1"></button>
         </div>
         <div class="tools">
           <button id="reset" title="${t.reset} (R)" aria-label="${t.reset}">${icon('RotateCcw', 18)}</button>
@@ -101,6 +103,7 @@ export const page = `
         <div class="aim"></div><div class="hit"></div>
         <div class="live" id="live" aria-live="polite"></div>
         <div class="chip turn" id="turn"></div>
+        <div class="chip zoom" id="zoom" hidden></div>
       </div>
       <div class="loading" id="loading"><i></i>${t.loading}</div>
     </div>
@@ -153,6 +156,18 @@ function curveInput(p: Profile) {
     menu.curves.map((c) => [c, t.curves[c]] as const),
   )
 }
+function aiming(p: Profile, mode: Mode, from: boolean) {
+  const law = adsLaw(p.id, mode)
+  if (!law) return `<div class="ads"><h3>${t.ads}</h3><p>${t.adsNone}</p></div>`
+  const names: Record<string, string> = { ads: 'ADS', zoom: t.adsZoom, scoped: t.adsScoped }
+  const cells = law.keys.map(({ key, label }) => {
+    const text = law.keys.length < 3 && names[key] ? names[key] : label
+    return from
+      ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${law.min}" max="${law.max}" required></span></label>`
+      : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
+  })
+  return `<div class="ads"><h3>${t.ads}</h3><div class="zooms">${cells.join('')}</div></div>`
+}
 export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: boolean) {
   const p = pair[side],
     g = game(p.id),
@@ -197,9 +212,11 @@ export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: bool
         menu?.axes ? sensitivity(t.vertical, true) : '',
         curve,
       ]
+  const zones = !from && !mouse && menu?.zone !== 'none' ? '<div class="zones" id="zones"></div>' : ''
   return `<div class="eyebrow"><i></i>${from ? t.from : t.to}</div>
     <button class="select" data-pick="${side}">${mark(p.id)}<span>${g.name}</span>${icon('ChevronDown', 19)}</button>
     <div class="fields count-${fields.filter(Boolean).length} ${mouse ? '' : 'sticks'}">${fields.join('')}</div>
+    ${zones}${aiming(p, mode, from)}
     <div class="meta"><span>${icon(mouse ? 'Ruler' : 'RotateCcw', 16)}<b id="${side}Distance"></b>${mouse ? t.cmTurn : t.sTurn}</span>
       <button data-advanced="${side}" aria-expanded="${advanced}">${t.more} ${icon(advanced ? 'ChevronUp' : 'ChevronDown', 16)}</button></div>
     ${advanced ? options(p, mode, side) : ''}`
@@ -209,11 +226,56 @@ function note(id: string) {
   const text = notes[id] ?? (id.startsWith('bf') ? t.notes.bf : '')
   return text && `<p>${text}</p>`
 }
+type Zone = {
+  label: string
+  key: 'inner' | 'outer' | 'axial'
+  min: number
+  max: number
+  suffix: string
+  step: string
+}
+// Stick thresholds in the order and with the names of the game menu.
+export function zones(p: Profile): Zone[] {
+  const zone = (label: string, key: Zone['key'], min: number, max: number, suffix = '', step = '1') => ({
+    label,
+    key,
+    min,
+    max,
+    suffix,
+    step,
+  })
+  switch (controllerMenu(p.id)!.zone) {
+    case 'decimal':
+      return [
+        zone(t.stickMin, 'inner', 0, 0.99, '', '0.01'),
+        zone(t.stickMax, 'outer', 0.01, 1, '', '0.01'),
+      ]
+    case 'threshold':
+      return [zone(t.stickMin, 'inner', 0, 50), zone(t.stickMax, 'outer', 1, 100)]
+    case 'dice':
+      return [
+        zone(t.centerDead, 'inner', 0, 95, '%'),
+        zone(t.axialDead, 'axial', 0, 95, '%'),
+        zone(t.maxInput, 'outer', 1, 100, '%'),
+      ]
+    case 'finals':
+      return [zone(t.innerDead, 'inner', 0, 95)]
+    case 'percent':
+      return [zone(t.rightDead, 'inner', 0, 95, '%')]
+    default:
+      return []
+  }
+}
 function options(p: Profile, mode: Mode, side: string) {
   const g = game(p.id)
   const field = (label: string, key: keyof Profile, min: number, max: number, suffix = '', step = '1') =>
     input(label, key, (p[key] as number) / zoneFactor(p, key), min, max, suffix, step)
-  const camera = cameraInput(p)
+  const bf = p.id.startsWith('bf')
+  const camera =
+    cameraInput(p) +
+    (hasCoefficient(p.id, mode)
+      ? field(t.coefficient, 'coefficient', 0, bf ? 500 : 5, '', bf ? '1' : '0.01')
+      : '')
   if (mode === 'mouse') {
     const cod = hasMouseCalibration(p.id)
     return `<div class="extra">
@@ -240,28 +302,9 @@ function options(p: Profile, mode: Mode, side: string) {
     </div>`
   }
   const m = controllerMenu(p.id)!
-  let zone = ''
-  switch (m.zone) {
-    case 'decimal':
-      zone =
-        field(t.stickMin, 'inner', 0, 0.99, '', '0.01') + field(t.stickMax, 'outer', 0.01, 1, '', '0.01')
-      break
-    case 'threshold':
-      zone = field(t.stickMin, 'inner', 0, 50) + field(t.stickMax, 'outer', 1, 100)
-      break
-    case 'dice':
-      zone =
-        field(t.centerDead, 'inner', 0, 95, '%') +
-        field(t.axialDead, 'axial', 0, 95, '%') +
-        field(t.maxInput, 'outer', 1, 100, '%')
-      break
-    case 'finals':
-      zone = field(t.innerDead, 'inner', 0, 95)
-      break
-    case 'percent':
-      zone = field(t.rightDead, 'inner', 0, 95, '%')
-      break
-  }
+  const zone = zones(p)
+    .map((z) => field(z.label, z.key, z.min, z.max, z.suffix, z.step))
+    .join('')
   const accel =
     m.acceleration === 'dice'
       ? field(p.id === 'bf1' || p.id === 'bfV' ? t.stickAccel : t.sideAccel, 'acceleration', 0, 100, '%')

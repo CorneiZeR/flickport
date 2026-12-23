@@ -6,31 +6,31 @@ As of 23 December 2026. No measurements were taken in the games themselves: the 
 
 Degrees per count = `offset + yaw × sensitivity`, hipfire.
 
-| Game | offset | yaw | Range / step | Field of view | Confidence |
-| --- | --- | --- | --- | --- | --- |
-| CS2, CS:GO, TF2 | 0 | 0.022 | CS2 0.01–8 | CS 90° at 4:3, TF2 75–90° at 4:3 | high |
-| Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0 | 0.0066 | 0.01–99 or 100 / 0.01 | 60–120° horizontal | high |
-| MW4 | 0 | 0.0066 | 0.01–99 / 0.01 | 60–120° | medium, no separate measurements |
-| THE FINALS | 0 | 0.001 | 1–100 / 1 | 45–100° vertical, does not affect speed | high |
-| BF1, BF4, BFV, BF2042 | 0.0114592 | 0.00343775 | 0–100 / 0.1 | 50–105° vertical | high, the 0.1 step has one source |
-| BF6 | 0.002315 | 0.00173623 | 0–200 / 0.1 | 85–120° horizontal | high |
-| BF3 | 0.0035 | 0.514 | settings file value | vertical | low, two reference points |
-| VALORANT | 0 | 0.07 | up to 10 / 0.001 | 103° | high |
-| Apex Legends | 0 | 0.022 | from 0.1 / 0.01 | 70–110° at 4:3 | high |
-| Overwatch 2 | 0 | 0.0066 | 0.01–100 / 0.01 | 80–103° horizontal | high |
-| Fortnite | 0 | 0.005555 | 0.1–100 / 0.1 | 80° | high |
-| Destiny 2 | 0 | 0.0066 | step 1 | 55–105° | high, scale maximum is disputed |
-| Rainbow Six Siege | 0 | 0.00572958 | 1–100 / 1 | 60–90° vertical | high |
-| Marvel Rivals | 0 | 0.0175 | 0.01–100 / 0.01 | — | high, some sites say 0.022 |
-| Deadlock | 0 | 0.044 | 0.01–20 / 0.01 | — | high, some sites say 0.022 |
-| Escape from Tarkov | 0 | 0.125 | 0.01–5 / 0.01 | — | high |
-| Hunt: Showdown 1896 | 0 | 0.0429718 | 0.01–20 / 0.01 | — | medium |
-| Halo Infinite | 0 | 0.0225 | 0.1–10 / 0.1 | — | medium |
-| Delta Force | 0 | 0.01 | 0.01–100 / 0.01 | — | medium |
-| ARC Raiders | 0 | 0.001360975 | 0–100 / fractions not confirmed | — | medium |
-| Quake Live | 0 | 0.022 | — | — | medium |
-| Rust | 0 | 0.0015 × FOV | 0.01–10 / 0.01 | affects speed | medium |
-| PUBG | 0 | 0.004444 × 10^(s/50) × FOV/80 | 1–100 / 1 | affects speed | medium |
+| Game                                                 | offset    | yaw                           | Range / step                    | Field of view                           | Confidence                        |
+| ---------------------------------------------------- | --------- | ----------------------------- | ------------------------------- | --------------------------------------- | --------------------------------- |
+| CS2, CS:GO, TF2                                      | 0         | 0.022                         | CS2 0.01–8                      | CS 90° at 4:3, TF2 75–90° at 4:3        | high                              |
+| Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0         | 0.0066                        | 0.01–99 or 100 / 0.01           | 60–120° horizontal                      | high                              |
+| MW4                                                  | 0         | 0.0066                        | 0.01–99 / 0.01                  | 60–120°                                 | medium, no separate measurements  |
+| THE FINALS                                           | 0         | 0.001                         | 1–100 / 1                       | 45–100° vertical, does not affect speed | high                              |
+| BF1, BF4, BFV, BF2042                                | 0.0114592 | 0.00343775                    | 0–100 / 0.1                     | 50–105° vertical                        | high, the 0.1 step has one source |
+| BF6                                                  | 0.002315  | 0.00173623                    | 0–200 / 0.1                     | 85–120° horizontal                      | high                              |
+| BF3                                                  | 0.0035    | 0.514                         | settings file value             | vertical                                | low, two reference points         |
+| VALORANT                                             | 0         | 0.07                          | up to 10 / 0.001                | 103°                                    | high                              |
+| Apex Legends                                         | 0         | 0.022                         | from 0.1 / 0.01                 | 70–110° at 4:3                          | high                              |
+| Overwatch 2                                          | 0         | 0.0066                        | 0.01–100 / 0.01                 | 80–103° horizontal                      | high                              |
+| Fortnite                                             | 0         | 0.005555                      | 0.1–100 / 0.1                   | 80°                                     | high                              |
+| Destiny 2                                            | 0         | 0.0066                        | step 1                          | 55–105°                                 | high, scale maximum is disputed   |
+| Rainbow Six Siege                                    | 0         | 0.00572958                    | 1–100 / 1                       | 60–90° vertical                         | high                              |
+| Marvel Rivals                                        | 0         | 0.0175                        | 0.01–100 / 0.01                 | —                                       | high, some sites say 0.022        |
+| Deadlock                                             | 0         | 0.044                         | 0.01–20 / 0.01                  | —                                       | high, some sites say 0.022        |
+| Escape from Tarkov                                   | 0         | 0.125                         | 0.01–5 / 0.01                   | —                                       | high                              |
+| Hunt: Showdown 1896                                  | 0         | 0.0429718                     | 0.01–20 / 0.01                  | —                                       | medium                            |
+| Halo Infinite                                        | 0         | 0.0225                        | 0.1–10 / 0.1                    | —                                       | medium                            |
+| Delta Force                                          | 0         | 0.01                          | 0.01–100 / 0.01                 | —                                       | medium                            |
+| ARC Raiders                                          | 0         | 0.001360975                   | 0–100 / fractions not confirmed | —                                       | medium                            |
+| Quake Live                                           | 0         | 0.022                         | —                               | —                                       | medium                            |
+| Rust                                                 | 0         | 0.0015 × FOV                  | 0.01–10 / 0.01                  | affects speed                           | medium                            |
+| PUBG                                                 | 0         | 0.004444 × 10^(s/50) × FOV/80 | 1–100 / 1                       | affects speed                           | medium                            |
 
 ### Details that are easy to get wrong
 
@@ -47,12 +47,12 @@ Sources: [ARC Raiders settings](https://arcraiders.wiki/wiki/Settings), [aiming.
 
 Speed at full stick deflection, degrees per second.
 
-| Game | Model | Confidence |
-| --- | --- | --- |
-| Overwatch 2 | Horizontal `130 × (1 + 0.03 × S)`, 150 instead of 130 for Dual Zone. Vertical 90, ×1.15 for Dual Zone | high, one independent source |
-| Apex Legends | Sens 3 is 160/120, 4 is 240/200, 5 is 300/240. Another +220 horizontally after ramp-up | medium for 3 and 4, low for 5 |
-| Call of Duty with a 0.10–4.00 multiplier or a 1–20 scale | `260 × multiplier`, vertical ×0.57 | medium, derived from older titles |
-| Other games | No published data | needs a measurement |
+| Game                                                     | Model                                                                                                 | Confidence                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------- |
+| Overwatch 2                                              | Horizontal `130 × (1 + 0.03 × S)`, 150 instead of 130 for Dual Zone. Vertical 90, ×1.15 for Dual Zone | high, one independent source      |
+| Apex Legends                                             | Sens 3 is 160/120, 4 is 240/200, 5 is 300/240. Another +220 horizontally after ramp-up                | medium for 3 and 4, low for 5     |
+| Call of Duty with a 0.10–4.00 multiplier or a 1–20 scale | `260 × multiplier`, vertical ×0.57                                                                    | medium, derived from older titles |
+| Other games                                              | No published data                                                                                     | needs a measurement               |
 
 - The CoD 1–20 → 0.60–4.00 table matches the [official Black Ops 6 notes](https://www.callofduty.com/ca/en/patchnotes/2024/11/call-of-duty-black-ops-6-season-01-patch-notes) exactly. The change is also confirmed for [Warzone](https://www.callofduty.com/patchnotes/2024/11/call-of-duty-bo6-warzone-season-01-patch-notes). BO7 and MW4 launched with the new scale, and equal numbers between them are an assumption.
 - Fractions on a controller are confirmed only for Call of Duty: 0.01 steps on the 0.10–4.00 scale and [quarter steps from 0.25 to 14 in Cold War](https://www.callofduty.com/blog/2020/11/Black-Ops-Cold-War-Controls-and-Settings-PlayStation). MW (2019), MWII and MWIII use whole numbers from 1 to 20. For other games no source shows fractional values. Overwatch has [two decimals for the mouse](https://overwatch.blizzard.com/en-us/news/patch-notes/live/2016/07/), its notes do not mention the controller.
@@ -64,11 +64,40 @@ Speed at full stick deflection, degrees per second.
 
 Only the Overwatch 2 curves have been measured: linear, exponential `u^2.4` and dual zone with a break at 86.5% of travel. The default deadzone is 26.2%. Other publishers describe curves in words, so the exponents in `shape()` are approximate. The sinusoidal curve in THE FINALS softens at both the start and the end of travel.
 
+The converter does not match curves by name. It compares the whole response `f(travel)` including both thresholds and picks the curve, deadzone and maximum with the smallest squared difference of `√f`. The square root keeps small deflections, where fine aiming happens, as important as fast turns. The deadzone never goes below the source value, because a worn stick would drift. A built-in deadzone is used only where it is published.
+
+### Turn acceleration in Call of Duty
+
+The [decompiled Black Ops engine](https://github.com/SwagSoftware/KisakBlack) uses `aim_turnrate_yaw 260`, `aim_turnrate_yaw_ads 90`, `aim_accel_turnrate_enabled 1` and `aim_accel_turnrate_lerp 1200`. The turn rate grows by `1200 × sensitivity` degrees per second squared and drops at once. Full speed therefore takes 260 / 1200 ≈ 0.22 s at every sensitivity, and the range reproduces it. The same engine scales the rate by `tan(vertical FOV / 2) / 0.4778`, which is 0.99 at the default 80. Whether current titles still do that with a wider field of view is not confirmed, so the range does not. Values from 2010 are assumed to hold today.
+
 Sources: [Overwatch 2 model](https://didithrow.com/overwatch-aim/controller/), [Apex settings](https://raw.githubusercontent.com/serovlade/apex-legends-config/main/profile.cfg), [ALC calculator](https://keymap.io/apex-alc-calculator/), [MW3 2011 measurements](https://denkirson.proboards.com/thread/3677), [game menus collected by XIM](https://community.xim.tech/pub/xim-game-settings), [THE FINALS update](https://www.reachthefinals.com/patchnotes/500), [EA help for BF6](https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/).
+
+## Aiming
+
+Speed with a sight is `hip speed × k / zoom`, where zoom is the ratio of the half-angle tangents. With k = 1 the picture at the crosshair moves as fast as from the hip. A multiplier is turned into k in the source game and k into a multiplier in the target game.
+
+| Game                                | Menu value for k = 1                                                        | Default |
+| ----------------------------------- | --------------------------------------------------------------------------- | ------- |
+| CS2, CS:GO, TF2                     | `90 / zoomFOV × tan(zoomFOV / 2)`: 0.819 at 40°, 0.787 at 10°, 0.793 at 20° | 1.0     |
+| VALORANT                            | 0.908, 0.870, 0.815 for 1.15x to 1.5x, 0.747, 0.731, 0.723 for 2.5x to 5x   | 1.0     |
+| Overwatch 2                         | 37.89 for Widowmaker and Ana, 51.47 for Ashe and Cassidy                    | 30      |
+| Apex Legends (mouse), Marvel Rivals | 1.0                                                                         | 1.0     |
+| Siege                               | 50                                                                          | 50      |
+| PUBG                                | `10^(S / 50)`, scaled by the field of view                                  | 50      |
+| Call of Duty, mouse, Relative       | `atan(c × tan(ads / 2)) / atan(c × tan(hip / 2))`, c = 1.33                 | 1.00    |
+| Battlefield                         | the same with c = 1.33, menu value 133                                      | 100     |
+| Call of Duty, controller            | 260 / 90 = 2.89, from the engine values above                               | 1.00    |
+
+- Scopes on the range follow the live game. Besides the zooms in its menu these are [5x and 10x in Halo Infinite](https://giantbomb.com/wiki/Games/Halo_Infinite), [4x to 16x in Rust](https://wiki.rustclash.com/item/variable-zoom-scope), [8x in THE FINALS](https://www.thefinals.wiki/wiki/Sights), [5.66x in ARC Raiders](https://wzstats.gg/arc-raiders/wiki/items/blueprints/osprey-blueprint), [up to 12x in Call of Duty](https://callofduty.fandom.com/wiki/VMF_Variable_Scope), 2x and 4x in Fortnite and [3x to 10x in Tarkov](https://escapefromtarkov.fandom.com/wiki/KMZ_1P69_3-10x_riflescope). BF3, Destiny 2, Hunt, Delta Force, Deadlock, Quake Live and Black Ops 4 use a common 2x, 4x, 6x, 8x set because no list was found.
+- One setting that covers several scopes follows the weakest of them.
+- The real zoom of Call of Duty, Battlefield, Siege and PUBG sights is taken from the printed number. Marvel Rivals does not publish it, so its scope is shown as 2x.
+- The controller row for Call of Duty comes from an old title and is an assumption for current ones.
+
+Sources: [game-sens](https://game-sens.jor.dev/), [Ubisoft on Siege](https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/6kY6b5JByBY3P6vQWWinla/fov-and-input-sensitivity).
 
 ## Not covered yet
 
 - Controller: Turning Boost and Look Dampening in Fortnite, acceleration presets in BF2042, Extra Sensitivity and Aim Smoothing in Overwatch 2, Slope Scale in Call of Duty.
 - Separate mouse sensitivity for the X and Y axes.
-- Scoped aim.
+- Aiming multipliers in THE FINALS, ARC Raiders, Fortnite, Destiny 2, Halo Infinite, Tarkov, Delta Force, Hunt, Deadlock, Rust, Quake Live, BF3 and Black Ops 4. On a controller also in Apex Legends.
 - Confirmed mouse scale maximums in Destiny 2, Apex, MW (2019), Cold War and BO4.

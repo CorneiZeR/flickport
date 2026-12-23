@@ -340,6 +340,54 @@ output {
 .copy:hover {
   color: #fff;
 }
+.zones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: -4px 0 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.zones b {
+  color: var(--green);
+  font-weight: 640;
+}
+.ads {
+  margin-bottom: 18px;
+}
+.ads h3 {
+  font-size: 13px;
+  font-weight: 560;
+  color: #d5d8de;
+  margin-bottom: 9px;
+}
+.ads p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.zooms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
+  gap: 9px;
+}
+.zooms:not(:has(label:nth-child(3))) {
+  grid-template-columns: repeat(2, 1fr);
+}
+.zooms label {
+  gap: 4px;
+  font-size: 12px;
+}
+.zooms .input,
+.zooms output {
+  height: 34px;
+  padding: 0 9px;
+  font-size: 14px;
+}
+.zooms output {
+  padding: 0;
+  line-height: 32px;
+}
 .meta {
   border-top: 1px solid var(--line);
   min-height: 52px;
@@ -476,6 +524,15 @@ canvas {
 #fps {
   left: 14px;
   top: 14px;
+}
+.zoom {
+  right: 14px;
+  bottom: 14px;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--green);
 }
 .turn {
   left: 14px;
@@ -1298,4 +1355,72 @@ dialog input[type='color'] {
   .expanded .controls {
     padding-bottom: 58px;
   }
+}
+
+/* Sniper scope: a round picture with a mil reticle, everything else is black. */
+.scope {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.05s;
+  --r: 46cqh;
+  background: radial-gradient(
+    circle at center,
+    transparent calc(var(--r) - 26px),
+    #000a calc(var(--r) - 6px),
+    #050607 var(--r)
+  );
+}
+.hud {
+  container-type: size;
+}
+.scoped .scope {
+  opacity: 1;
+}
+.scope i,
+.scope b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+}
+.scope i {
+  width: calc(2 * var(--r));
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    #000 32%,
+    #000b 32% 48.6%,
+    transparent 48.6% 51.4%,
+    #000b 51.4% 68%,
+    #000 68%
+  );
+}
+.scope b {
+  width: 1.5px;
+  height: calc(2 * var(--r));
+  background: linear-gradient(
+    #000 32%,
+    #000b 32% 48.6%,
+    transparent 48.6% 51.4%,
+    #000b 51.4% 68%,
+    #000 68%
+  );
+}
+.scope i::after,
+.scope b::after {
+  content: '';
+  position: absolute;
+  inset: -4px 30%;
+  background: repeating-linear-gradient(90deg, #000c 0 1px, transparent 1px 5%);
+  mask: linear-gradient(90deg, #000 45%, transparent 45% 55%, #000 55%);
+}
+.scope b::after {
+  inset: 30% -4px;
+  background: repeating-linear-gradient(#000c 0 1px, transparent 1px 5%);
+  mask: linear-gradient(#000 45%, transparent 45% 55%, #000 55%);
+}
+.sighted .aim {
+  visibility: hidden;
 }

@@ -108,9 +108,18 @@ const es: Ui = {
   stop: 'Detener',
   finish: 'Terminar',
   resetShort: 'Reiniciar',
-  tips: (fire, change) => `${fire}: disparar, ${change}: cambiar de juego`,
+  tips: (k) =>
+    `${k.fire}: disparar, ${k.aim}: apuntar, ${k.weapon}: arma, ${k.zoom}: aumento, ${k.change}: juego`,
   lmb: 'Clic izq.',
-  rmbOr: (key) => `clic der. o ${key}`,
+  rmb: 'Clic der.',
+  wheel: 'Rueda',
+  ads: 'Multiplicador al apuntar',
+  adsNone:
+    'La fórmula de apuntado de este juego no está publicada. En el campo de tiro, la velocidad en la mira es la misma que sin apuntar.',
+  adsZoom: 'Sensibilidad del zoom',
+  adsScoped: 'Con mira',
+  coefficient: 'Coeficiente de distancia del monitor',
+  similar: 'Coincidencia del stick',
 
   warn: {
     stick: 'El máximo del stick debe ser mayor que la zona muerta.',
@@ -145,7 +154,7 @@ const es: Ui = {
       'Se convierte la velocidad base de Apex. La aceleración predeterminada en el borde del stick (Extra Yaw) añade otros 220°/s en horizontal.',
     alc: (yaw, pitch) =>
       `Más preciso con Advanced Look Controls: Yaw Speed ${yaw}, Pitch Speed ${pitch}, Extra Yaw y Extra Pitch 0.`,
-    curve: 'Se ha elegido la curva de respuesta disponible más parecida.',
+    curve: 'La curva y los umbrales del stick se eligen juntos para lograr la respuesta más parecida.',
     boost: 'El impulso en el borde del stick se simula aparte de la sensibilidad base.',
   },
 
@@ -168,7 +177,7 @@ const es: Ui = {
   labelsNote:
     'Los emuladores como DS4Windows y Steam Input presentan un mando de PlayStation como uno de Xbox. En ese caso, elige los nombres manualmente.',
   claw: (shoulders, triggers) => `Intercambiar ${triggers} y ${shoulders} (agarre claw)`,
-  clawNote: (fire, change) => `${fire}: disparar, ${change}: cambiar de juego.`,
+  clawNote: (fire, aim, change) => `${fire}: disparar, ${aim}: apuntar, ${change}: cambiar de juego.`,
   interval: 'Mover un objetivo',
   onHit: 'Solo al acertar',
   aimColor: 'Color de la mira',

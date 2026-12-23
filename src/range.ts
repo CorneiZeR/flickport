@@ -1,6 +1,7 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import * as T from 'three'
 import viewUrl from './models/view.glb?url'
+import rifleUrl from './models/rifle.glb?url'
 import { sunDirection, yard } from './yard'
 import { createAvatar } from './avatar'
 import { createBody } from './body'
@@ -53,6 +54,12 @@ export async function createRange(canvas: HTMLCanvasElement) {
   scene.add(body.group)
   const avatar = createAvatar(model.scene, environment)
   const effects = createEffects(scene)
+  // The rifle is a second file, so it never delays the start.
+  const rifle = new GLTFLoader().loadAsync(rifleUrl).then((file) => {
+    avatar.addRifle(file.scene)
+    renderer.compile(avatar.scene, avatar.camera)
+  })
+  rifle.catch((error) => console.error('The rifle did not load', error))
   const sphere = new T.SphereGeometry(radius, 48, 32)
   const gloss = new T.MeshPhysicalMaterial({
     color: '#ff1420',
@@ -165,13 +172,15 @@ export async function createRange(canvas: HTMLCanvasElement) {
   const sun = new T.Vector3()
   const spin = new T.Quaternion()
   // Vertical field of view in degrees. A 4:3 picture is stretched to the screen.
-  function draw(fov: number, stretch: number, dt: number) {
+  function draw(fov: number, stretch: number, dt: number, aim = 0, scoped = false) {
     if (!w || !h) return
     const aspect = w / h
     camera.aspect = aspect * stretch
     camera.fov = fov
     camera.updateProjectionMatrix()
     orient()
+    // The rifle lifts the view for a moment. The aim itself does not move.
+    if (avatar.held() === 'rifle') camera.rotation.x += (state.kick * 0.035 * fov) / 60
     for (const t of targets) {
       t.age = Math.min(1, t.age + dt * 7)
       // The hit volume keeps its full size, only the appearance is animated.
@@ -182,12 +191,14 @@ export async function createRange(canvas: HTMLCanvasElement) {
     renderer.clear()
     renderer.render(scene, camera)
     sun.copy(sunDirection).applyQuaternion(spin.copy(camera.quaternion).invert())
-    avatar.draw(renderer, aspect, state.pitch, state.kick, dt, sun)
+    body.hideArm(avatar.held() === 'rifle')
+    avatar.draw(renderer, aspect, state.pitch, state.kick, dt, sun, aim, !scoped)
     state.kick = Math.max(0, state.kick - 7 * dt)
     state.flash = Math.max(0, state.flash - 6 * dt)
   }
   canvas.addEventListener('webglcontextrestored', () => (renderer.shadowMap.needsUpdate = true))
   return {
+    rifle,
     draw,
     resize,
     shoot,

@@ -110,9 +110,18 @@ const de: Ui = {
   stop: 'Stoppen',
   finish: 'Beenden',
   resetShort: 'Zurücksetzen',
-  tips: (fire, change) => `${fire}: schießen, ${change}: Spiel wechseln`,
+  tips: (k) =>
+    `${k.fire}: schießen, ${k.aim}: zielen, ${k.weapon}: Waffe, ${k.zoom}: Zoomstufe, ${k.change}: Spiel`,
   lmb: 'Linksklick',
-  rmbOr: (key) => `Rechtsklick oder ${key}`,
+  rmb: 'Rechtsklick',
+  wheel: 'Mausrad',
+  ads: 'Multiplikator beim Zielen',
+  adsNone:
+    'Die Zielformel dieses Spiels ist nicht veröffentlicht. Auf dem Schießstand bleibt die Geschwindigkeit am Fadenkreuz wie aus der Hüfte.',
+  adsZoom: 'Zoom-Empfindlichkeit',
+  adsScoped: 'Zielfernrohr',
+  coefficient: 'Monitordistanz-Koeffizient',
+  similar: 'Übereinstimmung der Stick-Reaktion',
 
   warn: {
     stick: 'Das Stick-Maximum muss größer sein als die Totzone.',
@@ -147,7 +156,7 @@ const de: Ui = {
       'Umgerechnet wird die Grundgeschwindigkeit von Apex. Die Standardbeschleunigung am Stick-Rand (Extra Yaw) kommt mit weiteren 220°/s horizontal hinzu.',
     alc: (yaw, pitch) =>
       `Genauer mit Advanced Look Controls: Yaw Speed ${yaw}, Pitch Speed ${pitch}, Extra Yaw und Extra Pitch 0.`,
-    curve: 'Die ähnlichste verfügbare Reaktionskurve ist ausgewählt.',
+    curve: 'Kurve und Stick-Schwellen werden gemeinsam für die ähnlichste Reaktion gewählt.',
     boost: 'Der Boost am Stick-Rand wird getrennt von der Grundempfindlichkeit berechnet.',
   },
 
@@ -170,7 +179,7 @@ const de: Ui = {
   labelsNote:
     'Emulatoren wie DS4Windows und Steam Input geben einen PlayStation-Controller als Xbox-Controller aus. Wähle die Bezeichnungen in diesem Fall selbst.',
   claw: (shoulders, triggers) => `${triggers} und ${shoulders} tauschen (Claw-Griff)`,
-  clawNote: (fire, change) => `${fire}: schießen, ${change}: Spiel wechseln.`,
+  clawNote: (fire, aim, change) => `${fire}: schießen, ${aim}: zielen, ${change}: Spiel wechseln.`,
   interval: 'Ein Ziel versetzen',
   onHit: 'Nur bei Treffer',
   aimColor: 'Farbe des Fadenkreuzes',

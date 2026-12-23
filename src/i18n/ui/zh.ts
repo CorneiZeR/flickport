@@ -104,9 +104,16 @@ const zh: Ui = {
   stop: '停止',
   finish: '结束',
   resetShort: '重置',
-  tips: (fire, change) => `${fire} 射击，${change} 切换游戏`,
+  tips: (k) => `${k.fire} 射击，${k.aim} 瞄准，${k.weapon} 换枪，${k.zoom} 倍率，${k.change} 切换游戏`,
   lmb: '左键',
-  rmbOr: (key) => `右键或 ${key}`,
+  rmb: '右键',
+  wheel: '滚轮',
+  ads: '瞄准时的倍率',
+  adsNone: '该游戏的瞄准公式尚未公开。靶场中准星处的速度与腰射相同。',
+  adsZoom: '开镜灵敏度',
+  adsScoped: '瞄准镜',
+  coefficient: '显示器距离系数',
+  similar: '摇杆响应相似度',
 
   warn: {
     stick: '摇杆最大值必须大于死区。',
@@ -134,7 +141,7 @@ const zh: Ui = {
     extraYaw: '已转换 Apex 的基础速度。摇杆边缘的默认加速（Extra Yaw）还会使水平速度增加 220°/秒。',
     alc: (yaw, pitch) =>
       `使用 Advanced Look Controls 更精确：Yaw Speed ${yaw}，Pitch Speed ${pitch}，Extra Yaw 和 Extra Pitch 设为 0。`,
-    curve: '已选择最接近的可用响应曲线。',
+    curve: '响应曲线与摇杆阈值会一起匹配，使手感尽可能接近。',
     boost: '摇杆边缘的增强与基础灵敏度分开模拟。',
   },
 
@@ -157,7 +164,7 @@ const zh: Ui = {
   labelsNote:
     'DS4Windows、Steam Input 等模拟工具会将 PlayStation 手柄识别为 Xbox 手柄，此时请手动选择。',
   claw: (shoulders, triggers) => `互换 ${triggers} 与 ${shoulders}（爪式握法）`,
-  clawNote: (fire, change) => `${fire} 射击，${change} 切换游戏。`,
+  clawNote: (fire, aim, change) => `${fire} 射击，${aim} 瞄准，${change} 切换游戏。`,
   interval: '移动单个目标',
   onHit: '仅在命中时',
   aimColor: '准星颜色',

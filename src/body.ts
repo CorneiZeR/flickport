@@ -56,9 +56,11 @@ export function createBody(model: T.Object3D) {
     return node
   }
   const mesh = part('Body')
+  // The hanging arm disappears while both hands hold the rifle.
+  const arm = part('LeftArm')
   const torso = part('Torso')
-  mesh.traverse((o) => (o.frustumCulled = false))
-  root.add(mesh, torso)
+  for (const o of [mesh, arm]) o.traverse((child) => (child.frustumCulled = false))
+  root.add(mesh, arm, torso)
   const shape = footprint()
   const legs = (['L', 'R'] as const).map((side): Leg => {
     const joint = (name: string) => part(side + '_' + name)
@@ -200,5 +202,6 @@ export function createBody(model: T.Object3D) {
     update(yaw, 0)
   }
   reset()
-  return { group, update, reset, legs, joints: legs.map((l) => l.joints) }
+  const hideArm = (hidden: boolean) => (arm.visible = !hidden)
+  return { group, update, reset, hideArm, legs, joints: legs.map((l) => l.joints) }
 }

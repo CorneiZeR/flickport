@@ -108,9 +108,18 @@ const fr: Ui = {
   stop: 'Arrêter',
   finish: 'Terminer',
   resetShort: 'Réinitialiser',
-  tips: (fire, change) => `${fire} : tirer, ${change} : changer de jeu`,
+  tips: (k) =>
+    `${k.fire} : tirer, ${k.aim} : viser, ${k.weapon} : arme, ${k.zoom} : grossissement, ${k.change} : jeu`,
   lmb: 'Clic gauche',
-  rmbOr: (key) => `clic droit ou ${key}`,
+  rmb: 'Clic droit',
+  wheel: 'Molette',
+  ads: 'Multiplicateur en visée',
+  adsNone:
+    'La formule de visée de ce jeu n’est pas publiée. Sur le stand, la vitesse au réticule reste la même qu’au jugé.',
+  adsZoom: 'Sensibilité du zoom',
+  adsScoped: 'Lunette',
+  coefficient: 'Coefficient de distance de l’écran',
+  similar: 'Similarité du stick',
 
   warn: {
     stick: 'Le maximum du stick doit être supérieur à la zone morte.',
@@ -144,7 +153,8 @@ const fr: Ui = {
       'La vitesse de base d’Apex est convertie. L’accélération par défaut au bord du stick (Extra Yaw) ajoute 220°/s à l’horizontale.',
     alc: (yaw, pitch) =>
       `Plus précis avec Advanced Look Controls : Yaw Speed ${yaw}, Pitch Speed ${pitch}, Extra Yaw et Extra Pitch à 0.`,
-    curve: 'La courbe de réponse disponible la plus proche est sélectionnée.',
+    curve:
+      'La courbe et les seuils du stick sont choisis ensemble pour obtenir la réponse la plus proche.',
     boost: 'Le boost au bord du stick est simulé séparément de la sensibilité de base.',
   },
 
@@ -167,7 +177,7 @@ const fr: Ui = {
   labelsNote:
     'Les émulateurs comme DS4Windows et Steam Input font passer une manette PlayStation pour une manette Xbox. Dans ce cas, choisissez les noms vous-même.',
   claw: (shoulders, triggers) => `Inverser ${triggers} et ${shoulders} (prise claw)`,
-  clawNote: (fire, change) => `${fire} : tirer, ${change} : changer de jeu.`,
+  clawNote: (fire, aim, change) => `${fire} : tirer, ${aim} : viser, ${change} : changer de jeu.`,
   interval: 'Déplacer une cible',
   onHit: 'Seulement si elle est touchée',
   aimColor: 'Couleur du viseur',

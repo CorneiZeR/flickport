@@ -1,0 +1,90 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { adsFactor, adsLaw, convertAds, nearest, sights } from '../src/ads.ts'
+import { games, matchControls, profile, rampTurn, response, similarity } from '../src/model.ts'
+import { controllerMenu } from '../src/menus.ts'
+
+const close = (a: number, b: number, e = 1e-3) => assert.ok(Math.abs(a - b) <= e, `${a} !== ${b}`)
+const convert = (from: string, to: string, ads: Record<string, number> = {}, hip = 50) =>
+  convertAds({ ...profile(from), ads }, profile(to), 'mouse', hip, hip)
+
+test('Known zero-distance multipliers', () => {
+  // Apex at 1.0 is an exact focal length match, so the result is the published constant.
+  close(convert('apex', 'cs2').zoom, 0.819)
+  close(convert('apex', 'tf2').zoom, 0.793)
+  close(convert('apex', 'val').ads, 0.908)
+  close(convert('apex', 'val').scoped, 0.747)
+  close(convert('apex', 'ow')['37.89'], 37.89)
+  close(convert('apex', 'ow')['51.47'], 51.47)
+  assert.equal(convert('apex', 'r6')['2.5'], 50)
+  assert.equal(convert('r6', 'apex', { 1: 100 })['1'], 2)
+})
+test('Monitor distance coefficient', () => {
+  const bf = profile('bf6'),
+    law = adsLaw('bf6', 'mouse')!
+  const at = (zoom: number) => adsFactor(bf, law, nearest(law.stops, zoom), 0)
+  close(at(1), 1)
+  assert.ok(at(8) > at(2) && at(2) > 1)
+  bf.coefficient = 0
+  close(at(8), 1)
+  // The same coefficient and field of view give the same menu value.
+  const cod = profile('wz')
+  cod.fov = 90
+  close(convertAds(cod, profile('bf6'), 'mouse', 1, 1)['4'], 100, 1)
+})
+test('Going to another game and back keeps every multiplier', () => {
+  const from = { ...profile('wz'), ads: { 1: 0.9, 2: 0.8, 4: 1.1, 6: 1, 8: 1.2, 10: 0.7 } }
+  const to = profile('r6')
+  to.ads = convertAds(from, to, 'mouse', 5, 5)
+  const back = convertAds(to, from, 'mouse', 5, 5)
+  for (const key of ['1', '2', '4']) close(back[key], from.ads[key as '1'], 0.03)
+})
+test('Every law gives valid menu values and at least one scope', () => {
+  for (const mode of ['mouse', 'pad'] as const)
+    for (const a of games)
+      for (const b of games) {
+        const law = adsLaw(b.id, mode)
+        const result = convertAds(profile(a.id), profile(b.id), mode, 5, 5)
+        assert.equal(Object.keys(result).length, law?.keys.length ?? 0)
+        for (const v of Object.values(result)) assert.ok(v >= law!.min && v <= law!.max)
+        assert.ok(sights(b.id, mode, true).every((s) => s.zoom >= 1.9))
+        assert.equal(sights(b.id, mode, false).length, 1)
+      }
+})
+test('Stick response is matched by shape, not by the curve name', () => {
+  for (const a of games)
+    for (const b of games) {
+      const src = controllerMenu(a.id),
+        menu = controllerMenu(b.id)
+      if (!src || !menu || !menu.curves.length) continue
+      for (const curve of src.curves.length ? src.curves : (['standard'] as const)) {
+        const from = { ...profile(a.id), curve },
+          to = profile(b.id)
+        matchControls(from, to)
+        assert.ok(to.outer > to.inner)
+        const matched = similarity(from, to)
+        // No single curve with the copied thresholds is noticeably closer at the centre.
+        if (src.zone === 'none' || menu.zone === 'none') continue
+        assert.ok(to.inner >= Math.min(from.inner, 50), 'drift')
+        assert.ok(matched > 60, `${a.id} ${curve} -> ${b.id} ${to.curve}: ${matched}`)
+      }
+    }
+  const from = { ...profile('mw3'), curve: 'dynamic' as const, inner: 7, outer: 95 },
+    to = profile('bf6')
+  matchControls(from, to)
+  assert.deepEqual([to.curve, to.inner, to.outer], ['dynamic', 7, 95])
+  close(response(from, 0.5), response(to, 0.5))
+})
+test('Call of Duty needs about 0.22 s to reach full turn speed', () => {
+  const cod = profile('wz'),
+    top = 455
+  let rate = 0,
+    time = 0
+  while (rate < top) {
+    rate = rampTurn(cod, rate, top, top, 0.001)
+    time += 0.001
+  }
+  close(time, 260 / 1200, 0.002)
+  assert.equal(rampTurn(cod, top, 0, top, 0.001), 0)
+  assert.equal(rampTurn(profile('ow'), 0, top, top, 0.001), top)
+})

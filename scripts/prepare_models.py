@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.13"
 # dependencies = ["numpy==2.5.5", "pillow==13.0.0", "ufbx==0.0.5", "embreex==4.4.0.post1"]
 # ///
-"""Bake the supplied CC character and G2-Combat into one first-person GLB."""
+"""Bake the CC character, G2-Combat and the CheyTac rifle into first-person GLB files."""
 
 from collections import defaultdict
 from io import BytesIO
@@ -81,6 +81,8 @@ def rotation(axis, angle):
     return np.eye(3) + np.sin(angle) * k + (1 - np.cos(angle)) * k @ k
 
 
+# Meshes that follow the runtime rig.
+SKINNED = ("Body", "LeftArm")
 KEEP = []
 
 
@@ -302,6 +304,7 @@ class Glb:
         self.data = bytearray()
         self.doc = defaultdict(list, asset={"version": "2.0"}, scene=0)
         self.parts = []
+        self.joints = {}
 
     def add(self, table, **entry):
         self.doc[table].append(entry)
@@ -353,9 +356,28 @@ class Glb:
             (name, mat, np.insert(vertices, 8, 1.0, axis=1), inverse.ravel())
         )
 
+    def rig(self):
+        # Flat rig in torso space with identity rest rotations. avatar.ts poses each joint.
+        first = len(self.doc["nodes"])
+        inverse = np.tile(np.eye(4), (len(JOINTS), 1, 1))
+        for i, name in enumerate(JOINTS):
+            at = self.joints[name] / 100
+            self.add("nodes", name=name, translation=at.tolist())
+            inverse[i, 3, :3] = -at
+        matrices = self.add(
+            "accessors",
+            componentType=5126,
+            count=len(JOINTS),
+            type="MAT4",
+            bufferView=self.blob(inverse.astype("<f4").tobytes()),
+        )
+        self.add("skins", joints=list(range(first, first + len(JOINTS))), inverseBindMatrices=matrices)
+
     def write(self, path):
         for body in (True, False):
-            bake_shading([part for part in self.parts if (part[0] == "Body") == body], body)
+            group = [part for part in self.parts if (part[0] in SKINNED) == body]
+            if group:
+                bake_shading(group, body)
         meshes = defaultdict(list)
         for name, mat, vertices, inverse in self.parts:
             rgba = np.full((len(vertices), 4), 255, dtype=np.uint8)
@@ -383,23 +405,10 @@ class Glb:
             )
 
         for name, primitives in meshes.items():
-            extra = dict(skin=0) if name == "Body" else {}
+            extra = dict(skin=0) if name in SKINNED else {}
             self.add("nodes", name=name, mesh=self.add("meshes", name=name, primitives=primitives), **extra)
-        # Flat rig in torso space with identity rest rotations. avatar.ts poses each joint.
-        first = len(self.doc["nodes"])
-        inverse = np.tile(np.eye(4), (len(JOINTS), 1, 1))
-        for i, name in enumerate(JOINTS):
-            at = self.joints[name] / 100
-            self.add("nodes", name=name, translation=at.tolist())
-            inverse[i, 3, :3] = -at
-        matrices = self.add(
-            "accessors",
-            componentType=5126,
-            count=len(JOINTS),
-            type="MAT4",
-            bufferView=self.blob(inverse.astype("<f4").tobytes()),
-        )
-        self.add("skins", joints=list(range(first, first + len(JOINTS))), inverseBindMatrices=matrices)
+        if self.joints:
+            self.rig()
         self.add("scenes", nodes=list(range(len(self.doc["nodes"]))))
         self.add("buffers", byteLength=len(self.data))
         header = json.dumps(self.doc, separators=(",", ":"), allow_nan=False).encode()
@@ -467,6 +476,13 @@ def character(glb, source):
         groups = defaultdict(list)
         materials = list(mesh.materials)
         slots = list(mesh.face_material)
+        if not garment:
+            # Reading ufbx objects twice crashes, so the second hand uses these copies.
+            glb.source = dict(
+                bones=bones, raw=raw, clusters=clusters, indices=indices, uv=uv.copy(), slots=slots,
+                names=[m.name for m in materials],
+                faces=[(f.index_begin, f.num_indices) for f in mesh.faces],
+            )
         for i, face in enumerate(mesh.faces):
             start = face.index_begin
             corners = np.arange(start, start + face.num_indices)
@@ -478,7 +494,8 @@ def character(glb, source):
                 continue
             if not garment and x > 15 and y > 102 and not right:
                 continue
-            group = groups["RightHand" if right else "Body", name]
+            left = not garment and x < -15 and y > 102
+            group = groups["RightHand" if right else "LeftArm" if left else "Body", name]
             uv[corners, 0] -= np.floor(uv[corners, 0].mean())
             for j in range(1, len(corners) - 1):
                 group.extend((start, start + j, start + j + 1))
@@ -530,7 +547,7 @@ def character(glb, source):
                 center[:,0], center[:,2] = 0, -6.82 - 0.32*center[:,1]
                 v[active] = clear_surface(v[active], center, gun, 3.35, 0.075)
                 geometry = (v / 100, normals_out, texcoords)
-            glb.primitive(group, material_ids[name], *geometry[: 4 if group == "Body" else 3])
+            glb.primitive(group, material_ids[name], *geometry[: 3 if group == "RightHand" else 4])
 
     return scene, nodes, meshes, textures
 
@@ -583,6 +600,127 @@ def pistol(glb, source, textures):
         glb.primitive(name, mat, pos, unit(normal), uv)
 
 
+# Loose cartridges and the unfolded bipod with its screws are left out.
+RIFLE_SKIP = [
+    "Cylinder.044_low.002", "Cylinder.011_low.001", "Cylinder.043_low", "Cylinder.038_low", "Cylinder.034_low",
+    "Cylinder.008_low", "Cube.003_low", *(f"Cylinder.0{n}_low" for n in range(22, 30)),
+]
+# Rifle origin in the space of the right hand: the trigger meets the index finger.
+RIFLE_AT = np.array([0.0, -0.108, -0.348])
+
+
+def rifle(glb, source, textures):
+    data, faces = defaultdict(list), defaultdict(list)
+    skip = False
+    for line in source.read_text().splitlines():
+        tag, *values = line.split() or [""]
+        if tag in ("v", "vn", "vt"):
+            data[tag].append([float(v) for v in values[:3]])
+        elif tag in ("g", "o"):
+            skip = any(values[0].startswith(name) for name in RIFLE_SKIP)
+        elif tag == "usemtl":
+            material = values[0]
+        elif tag == "f" and not skip:
+            for j in range(1, len(values) - 1):
+                faces[material].extend([int(k) - 1 for k in c.split("/")] for c in (values[0], values[j], values[j + 1]))
+    for name, corners in faces.items():
+        def load(suffix, mode):
+            return Image.open(textures / f"LP_{name}_{suffix}.png").convert(mode)
+
+        rough = load("Roughness", "L")
+        packed = Image.merge("RGB", (load("AO", "L"), rough, load("Metallic", "L")))
+        mat = glb.add(
+            "materials",
+            name="Rifle " + name,
+            pbrMetallicRoughness=dict(
+                baseColorTexture=glb.texture(load("BaseColor", "RGB"), 1024),
+                metallicRoughnessTexture=glb.texture(packed, 1024),
+                metallicFactor=0.8,
+            ),
+            normalTexture=glb.texture(load("Normal", "RGB"), 1024),
+        )
+        v, vt, vn = np.array(corners).T
+        pos = np.array(data["v"])[v] * [-1, 1, -1] + RIFLE_AT
+        normal = np.array(data["vn"])[vn] * [-1, 1, -1]
+        uv = np.array(data["vt"])[vt][:, :2] * [1, -1] + [0, 1]
+        print("Rifle", name, len(corners) // 3)
+        glb.primitive("Rifle", mat, pos, unit(normal), uv)
+
+
+def support_hand(glb, body):
+    """Left hand under the fore-end: the right arm in a new pose, mirrored."""
+    bones, raw, indices, uv = (body[k] for k in ("bones", "raw", "indices", "uv"))
+    wrist = bones["R_Hand"]
+    palm = frame(SUPPORT["fingers"], SUPPORT["index"]) @ frame(
+        bones["R_Mid1"] - wrist, bones["R_Index1"] - bones["R_Pinky1"]
+    ).T
+    at_wrist = np.array(SUPPORT["wrist"])
+    forearm = bones["R_ForearmTwist01"] - wrist
+    fore = bend(palm @ forearm, SUPPORT["forearm"]) @ palm
+    transforms = {"R_Hand": (wrist, at_wrist, palm)}
+    for part in ("ForearmTwist01", "ForearmTwist02", "ElbowShareBone", "UpperarmTwist01", "UpperarmTwist02"):
+        transforms["R_" + part] = (wrist, at_wrist, fore)
+    knuckles = unit(palm @ (bones["R_Index1"] - bones["R_Pinky1"]))
+    for finger, curl in SUPPORT["curl"].items():
+        base = "R_" + finger
+        at, angle = at_wrist + palm @ (bones[base + "1"] - wrist), 0.0
+        axis = unit(np.array(SUPPORT["thumb"], dtype=float)) if finger == "Thumb" else knuckles
+        for j in range(1, 4):
+            angle += np.radians(curl[j - 1])
+            rot = rotation(axis, angle) @ palm
+            transforms[base + str(j)] = (bones[base + str(j)], at, rot)
+            if j < 3:
+                at = at + rot @ (bones[base + str(j + 1)] - bones[base + str(j)])
+    points, total = np.zeros_like(raw), np.zeros(len(raw))
+    for name, ids, weight in body["clusters"]:
+        if len(ids) and name in transforms:
+            pivot, dest, rot = transforms[name]
+            points[ids] += ((raw[ids] - pivot) @ rot.T + dest) * weight[:, None]
+            total[ids] += weight
+    points /= np.maximum(total[:, None], 1e-8)
+    soften_wrist(raw, points, bones, transforms)
+    groups = defaultdict(list)
+    for i, (start, count) in enumerate(body["faces"]):
+        corners = np.arange(start, start + count)
+        # Far enough from the shoulder to skip vertices without a pose.
+        if raw[indices[corners], 0].min() < 34 or raw[indices[corners], 1].min() < 100 or total[indices[corners]].min() < 0.5:
+            continue
+        uv[corners, 0] -= np.floor(uv[corners, 0].mean())
+        for j in range(1, len(corners) - 1):
+            # Mirroring flips the winding.
+            groups[body["names"][body["slots"][i]]].extend((corners[0], corners[j + 1], corners[j]))
+    points = points * [-1, 1, 1]
+    normals = np.zeros_like(points)
+    for corners in groups.values():
+        triangles = indices[corners].reshape(-1, 3)
+        a, b, c = points[triangles].transpose(1, 0, 2)
+        np.add.at(normals, triangles, np.cross(b - a, c - a)[:, None, :])
+    normals = unit(normals)
+    dummy = np.zeros((len(raw), len(JOINTS)))
+    for name, corners in groups.items():
+        ids = indices[corners]
+        print("LeftHand", name, len(corners) // 3)
+        # The page reuses the skin materials of the right hand by name.
+        geometry = refine(points[ids] / 100, normals[ids], uv[corners], dummy[ids])
+        glb.primitive("LeftHand", glb.add("materials", name=name), *geometry[:3])
+
+
+# Right-hand space before mirroring, centimetres. Palm up, fingers wrap the far side.
+SUPPORT = {
+    "fingers": [-0.72, 0.12, -0.68],
+    "index": [0.68, 0.0, -0.72],
+    "wrist": [5.0, -4.4, -42.5],
+    "forearm": [5, -11, 20],
+    "thumb": [0.0, 0.0, 1.0],
+    "curl": {
+        "Thumb": (0, 0, 0),
+        "Index": (48, 42, 26),
+        "Mid": (52, 44, 28),
+        "Ring": (55, 46, 28),
+        "Pinky": (58, 46, 28),
+    },
+}
+
 if __name__ == "__main__":
     folder = Path(sys.argv[1]).expanduser()
     model = Glb()
@@ -591,7 +729,15 @@ if __name__ == "__main__":
         pistol(model, folder / "pistol.obj", Path(tmp) / "texture_Unity5(metallic)")
     gc.disable()
     handles = character(model, folder / "female/unity.Fbx")
-    model.write(Path(__file__).resolve().parents[1] / "src/models/view.glb")
+    models = Path(__file__).resolve().parents[1] / "src/models"
+    model.write(models / "view.glb")
+    sniper = Glb()
+    with tempfile.TemporaryDirectory() as tmp:
+        for name in ("Cheytac.obj.rar", "texture.rar"):
+            subprocess.run(["tar", "-xf", folder / name, "-C", tmp, "--exclude", "*4k*"], check=True)
+        rifle(sniper, Path(tmp) / "Cheytac.obj/Cheytacnow3.6.obj", Path(tmp) / "texture/texture 2k")
+    support_hand(sniper, model.source)
+    sniper.write(models / "rifle.glb")
     # ufbx 0.0.5 crashes on native scene teardown on macOS. This standalone
     # converter can release the scene with its process after closing all files.
     sys.stdout.flush()

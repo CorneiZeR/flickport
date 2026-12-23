@@ -1,0 +1,184 @@
+import { clamp, game, screen, type Mode, type Profile } from './model.ts'
+import { isCod } from './menus.ts'
+
+// Speed while aiming = hip speed × k / zoom. With k = 1 the picture under the crosshair moves
+// exactly as fast as from the hip, whatever the zoom. Every known menu value maps to some k,
+// so a multiplier is converted through it. Formulas and sources are in RESEARCH.md.
+export type Stop = {
+  // Real magnification: the ratio of the tangents of both half angles.
+  zoom: number
+  label: string
+  // Menu setting that covers this sight.
+  key: string
+  // Menu value that gives k = 1.
+  match?: number
+}
+export type Law = {
+  stops: Stop[]
+  keys: { key: string; label: string }[]
+  value: number
+  min: number
+  max: number
+  step: number
+  kind: 'linear' | 'distance' | 'pubg'
+  scale: number
+}
+const half = (degrees: number) => Math.tan((degrees * Math.PI) / 360)
+function law(
+  stops: Stop[],
+  value: number,
+  [min, max, step]: [number, number, number],
+  options: Partial<Law> = {},
+): Law {
+  const keys = [...new Set(stops.map((s) => s.key))].map((key) => ({
+    key,
+    label: stops
+      .filter((s) => s.key === key)
+      .map((s) => s.label)
+      .join(' · '),
+  }))
+  return { stops, keys, value, min, max, step, kind: 'linear', scale: 1, ...options }
+}
+const each = (zooms: number[], match?: number): Stop[] =>
+  zooms.map((zoom) => ({ zoom, label: zoom + 'x', key: String(zoom), match }))
+
+// Source engine: the angle scales with the zoomed 4:3 field of view, not with its tangent.
+const source = (angles: number[]) =>
+  law(
+    angles.map((a) => ({
+      zoom: 1 / half(a),
+      label: (1 / half(a)).toFixed(1) + 'x',
+      key: 'zoom',
+      match: (90 / a) * half(a),
+    })),
+    1,
+    [0.01, 10, 0.001],
+  )
+// VALORANT divides both the field of view and the speed by the printed zoom.
+const valorant = law(
+  [1.15, 1.25, 1.5, 2.5, 3.5, 5].map((n) => {
+    const zoom = half(103) / half(103 / n)
+    return { zoom, label: n + 'x', key: n < 2 ? 'ads' : 'scoped', match: n / zoom }
+  }),
+  1,
+  [0.01, 10, 0.001],
+)
+const overwatch = law(
+  [51.47, 37.89].map((match) => ({
+    zoom: 100 / match,
+    label: (100 / match).toFixed(1) + 'x',
+    key: String(match),
+    match,
+  })),
+  30,
+  [1, 100, 0.01],
+)
+const apex = law(
+  [
+    [1, 1.28],
+    [2, 2.28],
+    [3, 3.51],
+    [4, 4.72],
+    [6, 7.11],
+    [8, 9.51],
+    [10, 11.89],
+  ].map(([n, zoom]) => ({ zoom, label: n + 'x', key: String(n), match: 1 })),
+  1,
+  [0.1, 10, 0.1],
+)
+const rivals = law([{ zoom: 2, label: '2x', key: 'ads', match: 1 }], 1, [0.01, 10, 0.01])
+const siege = law(each([1, 1.5, 2, 2.5, 3, 4, 5, 12], 50), 50, [1, 200, 1])
+const pubg = law(each([1, 2, 3, 4, 6, 8, 15]), 50, [1, 100, 1], { kind: 'pubg' })
+const names = ['1x', '2–3x', '4–5x', '6–7x', '8–9x', '10x+']
+const codStops = [1, 2, 4, 6, 8, 12].map((zoom, i) => ({
+  zoom,
+  label: names[i],
+  key: String(Math.min(zoom, 10)),
+}))
+const cod = law(codStops, 1, [0.01, 4, 0.01], { kind: 'distance' })
+// aim_turnrate_yaw is 260 from the hip and aim_turnrate_yaw_ads is 90 with a sight.
+const codPad = law(
+  codStops.map((s) => ({ ...s, match: 260 / 90 })),
+  1,
+  [0.01, 4, 0.01],
+)
+const battlefield = law(each([1, 1.5, 2, 3, 4, 5, 6, 8, 10]), 100, [1, 200, 1], {
+  kind: 'distance',
+  scale: 100,
+})
+
+export function adsLaw(id: string, mode: Mode): Law | null {
+  if (id === 'bo4' || id === 'bf3') return null
+  if (isCod(id)) return mode === 'pad' ? codPad : cod
+  if (id.startsWith('bf')) return battlefield
+  if (id === 'ow') return overwatch
+  if (id === 'r6') return siege
+  // The stick settings of the remaining games use other, unpublished scales.
+  if (mode === 'pad') return null
+  if (id === 'cs2' || id === 'csgo') return source([40, 10])
+  if (id === 'tf2') return source([20])
+  return ({ val: valorant, apex, rivals, pubg } as Record<string, Law>)[id] ?? null
+}
+// Menu name of the coefficient: a position on the screen where both speeds are equal.
+export const hasCoefficient = (id: string, mode: Mode) => adsLaw(id, mode)?.kind === 'distance'
+
+// k of the default menu value. Every law is proportional to the value except PUBG.
+function unit(p: Profile, l: Law, stop: Stop, hip: number) {
+  if (l.kind === 'pubg') {
+    // Both sliders are exponents, and the speed follows the field of view.
+    const angle = (360 / Math.PI) * Math.atan(half(p.fov) / stop.zoom)
+    return (10 ** ((l.value - hip) / game(p.id).decade) * angle * stop.zoom) / p.fov
+  }
+  if (l.kind === 'distance') {
+    const at = (p.coefficient / l.scale) * half(screen(p).vertical)
+    return at ? (Math.atan(at / stop.zoom) * stop.zoom) / Math.atan(at) : 1
+  }
+  return l.value / stop.match!
+}
+export const adsValue = (p: Profile, l: Law, key: string) => p.ads[key] ?? l.value
+export function adsFactor(p: Profile, l: Law, stop: Stop, hip: number) {
+  const value = adsValue(p, l, stop.key)
+  const share = l.kind === 'pubg' ? 10 ** ((value - l.value) / game(p.id).decade) : value / l.value
+  return share * unit(p, l, stop, hip)
+}
+export const nearest = (stops: Stop[], zoom: number) =>
+  stops.reduce((a, b) => (Math.abs(Math.log(b.zoom / zoom)) < Math.abs(Math.log(a.zoom / zoom)) ? b : a))
+
+// Sights with the same printed zoom belong together even when their real zoom differs a little.
+const counterpart = (stops: Stop[], to: Stop) =>
+  stops.find((s) => parseFloat(s.label) === parseFloat(to.label)) ?? nearest(stops, to.zoom)
+// Menu values of the target game that keep the feel of the source game at every zoom.
+export function convertAds(from: Profile, to: Profile, mode: Mode, hipFrom: number, hipTo: number) {
+  const src = adsLaw(from.id, mode),
+    dst = adsLaw(to.id, mode)
+  const result: Record<string, number> = {}
+  if (!dst) return result
+  for (const { key } of dst.keys) {
+    // One setting for several sights follows the first of them.
+    const stop = dst.stops.find((s) => s.key === key)!
+    const k = src ? adsFactor(from, src, counterpart(src.stops, stop), hipFrom) : 1
+    const share = k / unit(to, dst, stop, hipTo)
+    const raw =
+      dst.kind === 'pubg' ? dst.value + game(to.id).decade * Math.log10(share) : dst.value * share
+    result[key] = Number(clamp(Math.round(raw / dst.step) * dst.step, dst.min, dst.max).toFixed(3))
+  }
+  return result
+}
+// Scopes of games without a known formula. Games missing here use a common set.
+const scopes: Record<string, number[]> = {
+  finals: [8],
+  arc: [5.66],
+  halo: [5, 10],
+  rust: [4, 8, 16],
+  fn: [2, 4],
+  tarkov: [3, 6, 10],
+}
+// The zoom for the corner of the screen: one number even when a setting covers a range.
+export const zoomName = ({ label, zoom }: Stop) => (/[–+]/.test(label) ? zoom + 'x' : label)
+// Sights available on the range. The pistol uses the weakest one, the rifle starts at 2x.
+export function sights(id: string, mode: Mode, scoped: boolean): Stop[] {
+  const stops = adsLaw(id, mode)?.stops ?? []
+  const fit = stops.filter((s) => s.zoom >= 1.9 === scoped)
+  if (scoped) return fit.length ? fit : each(scopes[id] ?? [2, 4, 6, 8])
+  return fit.length ? [fit[0]] : each([1])
+}

@@ -169,6 +169,9 @@ export function profile(id: string, dpi = 800) {
     smoothing: false,
     accel: 0,
     unit: 0.02,
+    // Values of the aiming menu that differ from its defaults, see ads.ts.
+    ads: {} as Record<string, number>,
+    coefficient: id.startsWith('bf') ? 133 : 1.33,
     curve: (menu?.curves[0] ?? 'standard') as Curve,
     auto: true,
     inner:
@@ -384,33 +387,58 @@ export function response(p: Profile, r: number) {
   if (p.id === 'ow' && p.curve === 'exponential') return t ** 2.4
   return shape(p.curve, t)
 }
-export function matchCurve(from: Curve, id: string): Curve {
-  const available = controllerMenu(id)?.curves ?? []
-  if (!available.length) return 'standard'
-  if (available.includes(from)) return from
-  const error = (c: Curve) => {
-    let sum = 0
-    for (let i = 1; i < 20; i++) sum += (shape(c, i / 20) - shape(from, i / 20)) ** 2
-    return sum
-  }
-  return available.reduce((a, b) => (error(a) <= error(b) ? a : b))
+// How close two stick settings feel, 0 is identical. The square root gives fine
+// movements near the centre the same say as fast turns.
+const travel = Array.from({ length: 50 }, (_, i) => (i + 1) / 50)
+function mismatch(wanted: number[], p: Profile) {
+  return travel.reduce((sum, r, i) => sum + (Math.sqrt(response(p, r)) - wanted[i]) ** 2, 0)
 }
+export function similarity(from: Profile, to: Profile) {
+  let gap = 0,
+    total = 0
+  for (const r of travel) {
+    gap += Math.abs(response(from, r) - response(to, r))
+    total += response(from, r)
+  }
+  return Math.max(0, 100 * (1 - gap / total))
+}
+// Pick the curve and both stick thresholds together, so that one makes up for the other.
 export function matchControls(from: Profile, to: Profile) {
   const menu = controllerMenu(to.id)!
   const src = controllerMenu(from.id)!
-  to.curve = matchCurve(from.curve, to.id)
-  // A dead zone built into the engine is not a preference, so it is not carried over.
   const fresh = profile(to.id)
-  to.inner =
-    menu.zone === 'none' || src.zone === 'none'
-      ? fresh.inner
-      : Math.min(from.inner, menu.zone === 'threshold' ? 50 : 95)
-  to.outer =
-    menu.zone === 'none' || src.zone === 'none'
-      ? fresh.outer
-      : ['decimal', 'threshold', 'dice'].includes(menu.zone)
-        ? from.outer
-        : 100
+  // Some games have a dead zone nobody has published. It cannot be matched.
+  const known = src.zone !== 'none' || src.fixedZone !== undefined
+  const adjustable = known && menu.zone !== 'none'
+  const hasOuter = ['decimal', 'threshold', 'dice'].includes(menu.zone)
+  // Never below the source value: a worn stick would start to drift.
+  const start = Math.min(Math.ceil(from.inner), menu.zone === 'threshold' ? 50 : 95)
+  const span = (first: number, last: number) =>
+    Array.from({ length: Math.max(0, last - first) + 1 }, (_, i) => first + i)
+  const inners = adjustable ? span(start, start + 12) : [fresh.inner]
+  const end = Math.round(from.outer)
+  const outers =
+    adjustable && hasOuter
+      ? [end, ...span(end - 10, Math.min(100, end + 10)).filter((n) => n !== end)]
+      : [fresh.outer]
+  // The curve with the same name goes first and wins a tie.
+  const curves: Curve[] = menu.curves.includes(from.curve)
+    ? [from.curve, ...menu.curves]
+    : menu.curves.length
+      ? [...menu.curves]
+      : ['standard']
+  const source = known ? from : { ...from, inner: fresh.inner, outer: fresh.outer }
+  const wanted = travel.map((r) => Math.sqrt(response(source, r)))
+  let best = Infinity
+  for (const curve of curves)
+    for (const outer of outers)
+      for (const inner of inners) {
+        if (outer - inner < 10 && inner !== start) continue
+        const error = mismatch(wanted, { ...to, curve, inner, outer })
+        if (error >= best - 1e-9) continue
+        best = error
+        Object.assign(to, { curve, inner, outer })
+      }
   to.axial = menu.zone === 'dice' ? from.axial : 0
   to.acceleration = menu.acceleration && menu.acceleration === src.acceleration ? from.acceleration : 0
   if (menu.acceleration === 'finals') {
@@ -418,6 +446,13 @@ export function matchControls(from: Profile, to: Profile) {
     to.boostY = from.boostY
     to.ramp = from.ramp
   }
+}
+// Call of Duty raises the turn rate by 1200°/s² times the sensitivity and drops it at once.
+// The ratio to the 260°/s base rate is the same at every sensitivity.
+export function rampTurn(p: Profile, previous: number, wanted: number, top: number, dt: number) {
+  if (!isCod(p.id)) return wanted
+  const limit = Math.abs(previous) + (1200 / 260) * top * dt
+  return Math.sign(wanted) * Math.min(Math.abs(wanted), limit)
 }
 export function stick(p: Profile, x: number, y: number, held: number) {
   const axis = (v: number) =>

@@ -33,13 +33,20 @@
     r.renderer.clear()
     r.renderer.render(r.scene, c)
   }
-  window.hand = (x, y, z) => {
-    view(0, 0)
+  // The rifle or pistol from the hip (aim 0) or on the sights (aim 1).
+  window.gun = async (weapon, aim = 0, yaw = 0, pitch = 0) => {
+    await r.rifle
+    r.avatar.equip(weapon)
+    view(yaw, pitch)
+    for (let i = 0; i < 60; i++) r.draw(74, 1, 1 / 60, aim)
+  }
+  window.hand = (x, y, z, at = [0, 0, -0.03]) => {
+    for (let i = 0; i < 40; i++) r.draw(74, 1, 1 / 60)
     const { hand, scene } = r.avatar
     const c = new T.PerspectiveCamera(26, innerWidth / innerHeight, 0.01, 4)
     hand.updateWorldMatrix(true, true)
     c.position.copy(hand.localToWorld(new T.Vector3(x, y, z)))
-    c.lookAt(hand.localToWorld(new T.Vector3(0, 0, -0.03)))
+    c.lookAt(hand.localToWorld(new T.Vector3(...at)))
     r.renderer.clear()
     r.renderer.render(scene, c)
   }

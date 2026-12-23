@@ -12,6 +12,8 @@ import {
   verticalConversion,
   screen,
   filterMouse,
+  rampTurn,
+  similarity,
   initialSensitivity,
   profile,
   stick,
@@ -21,7 +23,8 @@ import {
   type Profile,
 } from './model'
 import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
-import { card, gameList, icon, page, tabs } from './ui'
+import { adsFactor, adsLaw, convertAds, nearest, sights, zoomName } from './ads'
+import { card, gameList, icon, page, tabs, zones } from './ui'
 import { answer, decide, settingsKey, store } from './consent'
 import { buttons, layout, shortName, type Labels } from './gamepad'
 import { address, kind, lang, openLanguage, t } from './i18n'
@@ -134,17 +137,57 @@ function updateSwitch() {
     button.setAttribute('aria-pressed', String(live === i))
     button.innerHTML = `<span>${game(data[s].id).name.replace('Call of Duty: ', '')}</span><small>${valid ? display(value, data[s]) : '—'}<i></i>${hits} / ${shots}${shots ? ' · ' + Math.round((100 * hits) / shots) + '%' : ''}</small>`
   })
+  $('zoom').hidden = !aiming
+  if (aiming) $('zoom').textContent = zoomName(sight().stop)
   $('turn').hidden = !valid
   if (valid) {
-    const turn = 360 / (live ? a.output : a.input)
+    const turn = 360 / ((live ? a.output : a.input) * (aiming ? sight().factor : 1))
     $('turn').textContent =
       (mode === 'mouse' ? `${turn.toFixed(2)} ${t.cm}` : `≈ ${turn.toFixed(2)} ${t.s}`) + ' ' + t.perTurn
   }
+}
+// Weapon and sight. `aim` runs from 0 at the hip to 1 on the sight.
+let aiming = false,
+  aim = 0,
+  zoom = 4,
+  loaded = 0
+let turn = { x: 0, y: 0 }
+const armed = () => range?.avatar.weapon() ?? 'pistol'
+// The current sight in the live game and its speed relative to the hip.
+function sight() {
+  const data = pair(),
+    p = data[sides[live]]
+  const rifle = armed() === 'rifle'
+  const stop = nearest(sights(p.id, mode, rifle), rifle ? zoom : 1)
+  const law = adsLaw(p.id, mode)
+  const hip = live ? conversion(data, mode).result : data.sens
+  const source = live ? { ...p, ads: convertAds(data.from, p, mode, data.sens, hip) } : p
+  const k = law && law.stops.includes(stop) ? adsFactor(source, law, stop, hip) : 1
+  return { stop, factor: k / stop.zoom }
+}
+function setAim(on: boolean) {
+  if (aiming === on) return
+  aiming = on
+  updateSwitch()
+}
+function changeZoom(step: number) {
+  if (!aiming || armed() !== 'rifle') return
+  const stops = sights(pair()[sides[live]].id, mode, true)
+  const index = stops.indexOf(nearest(stops, zoom)) + step
+  if (!stops[index]) return
+  zoom = stops[index].zoom
+  updateSwitch()
+}
+function changeWeapon() {
+  if (!range?.avatar.equip(armed() === 'pistol' ? 'rifle' : 'pistol')) return
+  if (config.audio) play('weapon')
+  updateSwitch()
 }
 function setLive(next: number, announce = true) {
   if (live === next) return
   live = next
   held = 0
+  turn = { x: 0, y: 0 }
   filtered = { x: 0, y: 0 }
   updateSwitch()
   if (!announce) return
@@ -270,6 +313,18 @@ function calculate() {
     }
     save()
   }
+  const ads = valid ? convertAds(from, to, mode, data.sens, a.result) : {}
+  document.querySelectorAll('[data-out]').forEach((el) => {
+    const value = ads[(el as HTMLElement).dataset.out!]
+    el.textContent = value === undefined ? '—' : String(value)
+  })
+  if ($('zones'))
+    $('zones').innerHTML =
+      zones(to)
+        .map(
+          (z) => `<span>${z.label} <b>${fmt(to[z.key] / zoneFactor(to, z.key))}${z.suffix}</b></span>`,
+        )
+        .join('') + `<span>${t.similar} <b>≈ ${Math.round(similarity(from, to))}%</b></span>`
   $('result').textContent = valid ? display(a.result, to) : '—'
   if (!mouse && $('resultY')) $('resultY').textContent = valid ? display(b.result, to) : '—'
   $('fromDistance').textContent = valid
@@ -290,9 +345,10 @@ function controls() {
   $('start').innerHTML = icon(active ? 'Pause' : 'Play', 18) + (active ? t.stop : t.start)
   ;($('start') as HTMLButtonElement).disabled = !valid || !range
   $('tips').innerHTML = mouse
-    ? icon('Mouse', 17) + `<span>${t.tips(t.lmb, t.rmbOr('<kbd>Q</kbd>'))}</span>`
+    ? icon('Mouse', 17) +
+      `<span>${t.tips({ fire: t.lmb, aim: t.rmb, weapon: '<kbd>Q</kbd>', zoom: t.wheel, change: '<kbd>E</kbd>' })}</span>`
     : icon('Gamepad2') +
-      `<span>${t.tips(`<kbd>${names.fire}</kbd>`, `<kbd>${names.change}</kbd>`)}</span>`
+      `<span>${t.tips({ fire: `<kbd>${names.fire}</kbd>`, aim: `<kbd>${names.aim}</kbd>`, weapon: `<kbd>${names.weapon}</kbd>`, zoom: `<kbd>${names.zoom}</kbd>`, change: `<kbd>${names.change}</kbd>` })}</span>`
   $('device').innerHTML = active
     ? `<kbd>${mouse ? 'Esc' : names.back}</kbd> ${t.finish}`
     : mouse
@@ -371,6 +427,7 @@ $('swap').onclick = () => {
   const { result } = conversion(data, mode),
     vertical = mode === 'pad' ? verticalConversion(data) : null
   if (mode === 'mouse' && data.from.dpi !== data.to.dpi) config.factor = 1
+  data.to.ads = convertAds(data.from, data.to, mode, data.sens, result)
   ;[data.from, data.to] = [data.to, data.from]
   data.sens = result
   if (vertical) {
@@ -434,7 +491,7 @@ function padDialog() {
   const text = () => {
     const now = buttons(config.labels, padName, config.claw)
     $('clawLabel').textContent = t.claw(now.bumpers, now.triggers)
-    $('clawNote').textContent = t.clawNote(now.fire, now.change)
+    $('clawNote').textContent = t.clawNote(now.fire, now.aim, now.change)
     controls()
     save()
   }
@@ -542,6 +599,12 @@ for (const side of sides) {
   }
   el.oninput = (e) => {
     const field = e.target as HTMLInputElement
+    if (field.dataset.ads) {
+      const p = pair()[side]
+      if (field.validity.valid) p.ads = { ...p.ads, [field.dataset.ads]: field.valueAsNumber }
+      calculate()
+      return
+    }
     const name = field.dataset.key
     if (!name) return
     const data = pair(),
@@ -636,16 +699,19 @@ let next = 0,
   lastMouse = 0
 function begin() {
   reset()
+  range?.avatar.settle()
   active = true
   previous = performance.now()
   lastMouse = 0
   next = previous + config.interval * 1000
   held = 0
+  turn = { x: 0, y: 0 }
   filtered = { x: 0, y: 0 }
   controls()
 }
 function stop() {
   active = calibrating = false
+  setAim(false)
   if (document.pointerLockElement === canvas) document.exitPointerLock()
   controls()
 }
@@ -668,6 +734,7 @@ async function capture(measure = false) {
 document.addEventListener('pointerlockchange', () => {
   if (document.pointerLockElement !== canvas) {
     active = calibrating = false
+    setAim(false)
     controls()
     return
   }
@@ -700,18 +767,38 @@ canvas.onclick = () => {
   if (!active && !calibrating) start()
 }
 function shoot() {
-  if (!active || !range) return
+  if (!active || !range || !range.avatar.ready() || performance.now() < loaded) return
+  const rifle = armed() === 'rifle'
+  // The bolt has to cycle before the next round.
+  loaded = performance.now() + (rifle ? 700 : 0)
   const hit = range.shoot()
   stats[live].shots++
   if (hit) stats[live].hits++
-  if (config.audio) play(hit ? 'hit' : 'shot')
+  if (config.audio) play(hit ? 'hit' : 'shot', rifle)
   updateSwitch()
 }
 document.addEventListener('mousedown', (e) => {
   if (document.pointerLockElement !== canvas || !active) return
   if (e.button === 0) shoot()
-  if (e.button === 2) setLive(1 - live)
+  if (e.button === 2) setAim(true)
 })
+document.addEventListener('mouseup', (e) => {
+  if (e.button === 2) setAim(false)
+})
+canvas.addEventListener(
+  'wheel',
+  (e) => {
+    if (!active || mode !== 'mouse') return
+    e.preventDefault()
+    // A touchpad sends a long series of small steps, a wheel sends one large one.
+    scrolled += e.deltaY * (e.deltaMode ? 40 : 1)
+    if (Math.abs(scrolled) < 40) return
+    changeZoom(scrolled < 0 ? 1 : -1)
+    scrolled = 0
+  },
+  { passive: false },
+)
+let scrolled = 0
 canvas.addEventListener('contextmenu', (e) => e.preventDefault())
 document.addEventListener('mousemove', (e) => {
   if (document.pointerLockElement !== canvas) return
@@ -727,7 +814,7 @@ document.addEventListener('mousemove', (e) => {
     (k * Math.hypot(e.movementX, e.movementY) * 1000) / Math.max(0.5, e.timeStamp - lastMouse)
   lastMouse = e.timeStamp
   const p = data[sides[live]],
-    gain = k * (live ? a.output : a.input) * mouseGain(p, speed)
+    gain = k * (live ? a.output : a.input) * mouseGain(p, speed) * sight().factor ** aim
   filtered.x = filterMouse(p, filtered.x, e.movementX)
   filtered.y = filterMouse(p, filtered.y, e.movementY)
   range?.rotate(filtered.x * gain, filtered.y * gain)
@@ -752,7 +839,8 @@ document.addEventListener('keydown', (e) => {
   }
   if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return
   if (e.code === 'KeyR') reset()
-  if ((e.code === 'KeyQ' || (active && e.code === 'Tab')) && !e.repeat) {
+  if (e.code === 'KeyQ' && !e.repeat) changeWeapon()
+  if ((e.code === 'KeyE' || (active && e.code === 'Tab')) && !e.repeat) {
     e.preventDefault()
     setLive(1 - live)
   }
@@ -761,8 +849,8 @@ window.addEventListener('blur', stop)
 new ResizeObserver(() => {
   range?.resize()
 }).observe(canvas)
-let trigger = false,
-  shoulder = false
+// Buttons held in the previous frame, so that one press counts once.
+let down: Record<string, boolean> = {}
 function controller(dt: number) {
   const gp = pad()
   if ((gp?.id ?? '') !== padName) {
@@ -786,7 +874,7 @@ function controller(dt: number) {
       $('out-' + s).textContent = Math.round(value * 100) + '%'
     }
   if (!active) return
-  if (!gp || gp.buttons[1]?.pressed) {
+  if (!gp || gp.buttons[layout(config.claw).stop]?.pressed) {
     stop()
     return
   }
@@ -795,17 +883,25 @@ function controller(dt: number) {
     vertical = verticalConversion(data)
   const v = stick(data[sides[live]], gp.axes[2] ?? 0, gp.axes[3] ?? 0, held)
   held = v.outer ? held + dt * 1000 : 0
-  range?.rotate(
-    dt * (v.x * (live ? horizontal.output : horizontal.input) + v.extraX),
-    dt * (v.y * (live ? vertical.output : vertical.input) + v.extraY),
-  )
+  const p = data[sides[live]]
+  const top = live ? horizontal.output : horizontal.input
+  const factor = sight().factor ** aim
+  const x = (v.x * top + v.extraX) * factor,
+    y = (v.y * (live ? vertical.output : vertical.input) + v.extraY) * factor
+  turn = { x: rampTurn(p, turn.x, x, top, dt), y: rampTurn(p, turn.y, y, top, dt) }
+  range?.rotate(dt * turn.x, dt * turn.y)
   const map = layout(config.claw)
-  const change = map.change.some((i) => gp.buttons[i]?.pressed)
-  if (change && !shoulder) setLive(1 - live)
-  shoulder = change
-  const pressed = !!gp.buttons[map.fire]?.pressed
-  if (pressed && !trigger) shoot()
-  trigger = pressed
+  const pressed = (i: number) => !!gp.buttons[i]?.pressed
+  const once = (name: string, now: boolean, action: () => void) => {
+    if (now && !down[name]) action()
+    down[name] = now
+  }
+  setAim(pressed(map.aim))
+  once('change', map.change.some(pressed), () => setLive(1 - live))
+  once('weapon', pressed(map.weapon), changeWeapon)
+  once('closer', pressed(map.closer), () => changeZoom(1))
+  once('farther', pressed(map.farther), () => changeZoom(-1))
+  once('fire', pressed(map.fire), shoot)
 }
 function frame(now: number) {
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
@@ -818,7 +914,18 @@ function frame(now: number) {
   if (range && visible) {
     const p = pair()[sides[live]]
     const { vertical, stretch } = screen(p)
-    range.draw(vertical, stretch, dt)
+    // Lower the sight during a swap, then bring it up again.
+    const up = aiming && range.avatar.ready()
+    aim = Math.max(0, Math.min(1, aim + (up ? dt : -dt) / 0.18))
+    const rifle = range.avatar.held() === 'rifle'
+    const eased = aim * aim * (3 - 2 * aim)
+    const scoped = rifle && aim > 0.86
+    // The scope magnifies only once the eye is behind it.
+    const zoomed = sight().stop.zoom ** (rifle ? Math.max(0, aim * 2 - 1) : eased)
+    const angle = (Math.atan(Math.tan((vertical * Math.PI) / 360) / zoomed) * 360) / Math.PI
+    range.draw(angle, stretch, dt, eased, scoped)
+    $('field').classList.toggle('scoped', scoped)
+    $('field').classList.toggle('sighted', aim > 0.5)
     $('field').classList.toggle('success', range.state.flash > 0)
     measure(now)
   } else counted = 0

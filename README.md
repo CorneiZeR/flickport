@@ -19,8 +19,9 @@
 ## What it does
 
 - **Converts mouse sensitivity** through the real rotation per count, so cm/360° stays the same. It accounts for DPI, the setting step and, in games where it matters, field of view.
-- **Converts controller settings** for consoles and PC: sensitivity, response curves and deadzones. Where a game's stick speed is not published, the site says so and lets you enter your own measurement.
-- **Lets you compare both games on one range.** Press `Q` or a controller button while shooting, and only the settings change. Targets and view direction stay put.
+- **Converts controller settings** for consoles and PC: sensitivity, response curve and deadzones. The curve and both stick thresholds are fitted together, so the stick responds as closely as the target game allows. Where a game's stick speed is not published, the site says so and lets you enter your own measurement.
+- **Converts aiming multipliers** for every zoom level in games with a known formula, from 1x sights to sniper scopes.
+- **Lets you compare both games on one range.** Shoot a pistol over its sights or a sniper rifle through a scope from 2x up. Press `E` or a controller button while shooting, and only the settings change. Targets and view direction stay put.
 - **Shows the right buttons.** RT and LB on Xbox controllers, R2 and L1 on DualSense and DualShock. A claw grip option swaps triggers and shoulder buttons.
 - **Speaks six languages:** English, Russian, Spanish, German, French and Simplified Chinese. The language follows your browser.
 
@@ -28,18 +29,21 @@ There is no server, account, cookies or tracking. Settings stay in your browser,
 
 ## Controls
 
-| Action | Mouse and keyboard | Xbox | PlayStation | Claw grip |
-| --- | --- | --- | --- | --- |
-| Shoot | Left click | RT | R2 | RB / R1 |
-| Switch game | Right click, Q or Tab | LB / RB | L1 / R1 | LT / RT, L2 / R2 |
-| Reset | R | — | — | — |
-| Finish | Esc | B | ○ | B / ○ |
+| Action        | Mouse and keyboard | Xbox            | PlayStation     | Claw grip        |
+| ------------- | ------------------ | --------------- | --------------- | ---------------- |
+| Shoot         | Left click         | RT              | R2              | RB / R1          |
+| Aim           | Hold right click   | LT              | L2              | LB / L1          |
+| Change weapon | Q                  | B               | ○               | B / ○            |
+| Scope zoom    | Wheel              | D-pad up / down | D-pad up / down | D-pad up / down  |
+| Switch game   | E or Tab           | LB / RB         | L1 / R1         | LT / RT, L2 / R2 |
+| Reset         | R                  | —               | —               | —                |
+| Finish        | Esc                | Menu            | Options         | Menu / Options   |
 
 ## Accuracy
 
 Mouse rotation per count is `offset + yaw × sensitivity`, and the distance for a full turn is `914.4 / (DPI × degrees per count)`. The result is rounded to the step of the in-game setting, and the remaining error is shown under the cards.
 
-Controller turn speed has been measured for only some games. Coefficients, sources and known gaps are listed in [RESEARCH.md](./RESEARCH.md). Scoped aim, aim assist, recoil and input lag are not modelled.
+Controller turn speed has been measured for only some games. Coefficients, sources and known gaps are listed in [RESEARCH.md](./RESEARCH.md). Aiming multipliers follow published formulas and have not been measured in the games by this project. Aim assist, recoil and input lag are not modelled.
 
 **Found a wrong number?** [Open an issue](https://github.com/OpalkoTree/flickport/issues/new/choose) with the game, your settings and the measured distance or time for one full turn.
 
@@ -56,21 +60,22 @@ npm ci
 npm run dev
 ```
 
-| Command | Purpose |
-| --- | --- |
-| `npm test` | Formulas, scales, controller names and character anatomy |
-| `npm run test:browser` | Full scenarios in an installed Google Chrome |
-| `npm run build` | Type check and build into `dist` |
+| Command                | Purpose                                                  |
+| ---------------------- | -------------------------------------------------------- |
+| `npm test`             | Formulas, scales, controller names and character anatomy |
+| `npm run test:browser` | Full scenarios in an installed Google Chrome             |
+| `npm run build`        | Type check and build into `dist`                         |
 
-| Path | Contents |
-| --- | --- |
-| `src/model.ts`, `src/menus.ts` | Formulas, scales and in-game menu options |
-| `src/main.ts`, `src/ui.ts`, `src/gamepad.ts` | State, input and markup |
-| `src/i18n/ui`, `src/i18n/page` | Interface and page text, one file per language |
-| `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects |
-| `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hand and pistol |
-| `seo.ts`, `vite.config.ts` | Page for each language, structured data and sitemap |
-| `scripts/prepare_models.py` | Rebuilds `src/models/view.glb` from the source models |
+| Path                                            | Contents                                              |
+| ----------------------------------------------- | ----------------------------------------------------- |
+| `src/model.ts`, `src/menus.ts`                  | Formulas, scales and in-game menu options             |
+| `src/main.ts`, `src/ui.ts`, `src/gamepad.ts`    | State, input and markup                               |
+| `src/i18n/ui`, `src/i18n/page`                  | Interface and page text, one file per language        |
+| `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects                    |
+| `src/ads.ts`                                    | Aiming multipliers and zoom levels                    |
+| `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hands, pistol and rifle        |
+| `seo.ts`, `vite.config.ts`                      | Page for each language, structured data and sitemap   |
+| `scripts/prepare_models.py`                     | Rebuilds `src/models/view.glb` from the source models |
 
 Translations are type-checked, so a missing string fails the build. Fixes from native speakers are welcome.
 
@@ -78,9 +83,9 @@ Translations are type-checked, so a missing string fails the build. Fixes from n
 
 Every push to `main` is tested, built and published to GitHub Pages by [`pages.yml`](./.github/workflows/pages.yml). Optional repository variables:
 
-| Variable | Purpose |
-| --- | --- |
-| `SITE_URL` | Address of a custom domain |
+| Variable      | Purpose                              |
+| ------------- | ------------------------------------ |
+| `SITE_URL`    | Address of a custom domain           |
 | `TRIBUTE_URL` | Another donation link for the footer |
 
 ## Credits
