@@ -14,7 +14,8 @@ function paint(w: number, h: number, draw: (ctx: CanvasRenderingContext2D) => vo
 
 // Late afternoon sun, slightly behind the shooter on the left.
 export const sunDirection = new T.Vector3(-20, 17, 9).normalize()
-const SUN_U = 0.5 + Math.atan2(sunDirection.z, -sunDirection.x) / (2 * Math.PI) + 0.5
+// Texture coordinates of the sun on the sky dome, both from 0 to 1.
+const SUN_U = (Math.atan2(sunDirection.z, -sunDirection.x) / (2 * Math.PI) + 1) % 1
 const SUN_V = Math.acos(sunDirection.y) / Math.PI
 
 export function yard() {
@@ -30,14 +31,31 @@ export function yard() {
     g.addColorStop(1, '#f3efe2')
     c.fillStyle = g
     c.fillRect(0, 0, 2048, 1024)
+    // The left and right edges meet on the dome, so shapes are repeated across them.
+    const around = (shape: () => void) => {
+      for (const shift of [-2048, 0, 2048]) {
+        c.save()
+        c.translate(shift, 0)
+        shape()
+        c.restore()
+      }
+    }
     // Haze around the sun. Its position matches the directional light.
-    const halo = c.createRadialGradient(SUN_U * 2048, SUN_V * 1024, 0, SUN_U * 2048, SUN_V * 1024, 330)
-    halo.addColorStop(0, 'rgba(255,252,238,1)')
-    halo.addColorStop(0.045, 'rgba(255,248,224,.98)')
-    halo.addColorStop(0.09, 'rgba(255,238,196,.5)')
-    halo.addColorStop(1, 'rgba(255,232,190,0)')
+    // It stays well below the zenith, where the texture narrows to a point.
+    const halo = c.createRadialGradient(0, 0, 0, 0, 0, 180)
+    halo.addColorStop(0, 'rgba(255,253,242,1)')
+    halo.addColorStop(0.065, 'rgba(255,250,232,.98)')
+    halo.addColorStop(0.11, 'rgba(255,247,226,.55)')
+    halo.addColorStop(0.3, 'rgba(255,247,230,.26)')
+    halo.addColorStop(0.6, 'rgba(255,248,235,.08)')
+    halo.addColorStop(1, 'rgba(255,248,235,0)')
     c.fillStyle = halo
-    c.fillRect(0, 0, 2048, 1024)
+    around(() => {
+      c.translate(SUN_U * 2048, SUN_V * 1024)
+      // Undo the horizontal stretch at this height, so the sun stays round.
+      c.scale(1 / Math.sin(SUN_V * Math.PI), 1)
+      c.fillRect(-180, -180, 360, 360)
+    })
     // Mountain ridges, fading with distance.
     for (const [layer, tone] of ['#a9c1d4', '#8ba7bd', '#6d8a9e'].entries()) {
       c.fillStyle = tone
@@ -58,9 +76,12 @@ export function yard() {
         y = 260 + rnd() * 220
       for (let j = 0; j < 28; j++) {
         c.fillStyle = 'rgba(255,255,255,.065)'
-        c.beginPath()
-        c.ellipse(x + rnd() * 94, y - rnd() * 10, rnd() * 36, 2 + rnd() * 13, 0, 0, 7)
-        c.fill()
+        const puff = [x + rnd() * 94, y - rnd() * 10, rnd() * 36, 2 + rnd() * 13] as const
+        around(() => {
+          c.beginPath()
+          c.ellipse(...puff, 0, 0, 7)
+          c.fill()
+        })
       }
     }
   })

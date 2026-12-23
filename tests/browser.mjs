@@ -123,6 +123,16 @@ try {
   await page.keyboard.press('Space')
   await page.waitForFunction(() => !document.pointerLockElement)
   assert.ok((await get('#toast').textContent()).includes('0.98425'))
+  // The sky has no visible seam where the texture edges meet.
+  const seam = await page.evaluate(async () => {
+    const { yard } = await import('/src/yard.ts')
+    const { scene } = yard()
+    const sky = scene.getObjectByName('Sky').material.map.image
+    const c = sky.getContext('2d')
+    const [a, b] = [0, sky.width - 1].map((x) => c.getImageData(x, 0, 1, sky.height).data)
+    return a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0) / a.length
+  })
+  assert.ok(seam < 1.5, 'sky seam ' + seam)
   // Shared links select both games and the values.
   const linked = await browser.newPage({ locale: 'en-US' })
   await linked.goto(server.resolvedUrls.local[0] + '?from=val&to=cs2&sens=0.5&dpi=1600')
