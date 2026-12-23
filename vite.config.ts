@@ -3,12 +3,11 @@ import { render, type Site } from './seo.ts'
 import { codes, folder, type Lang } from './src/i18n/langs.ts'
 
 const env = process.env
-// GitHub Actions sets GITHUB_REPOSITORY, the workflow sets the other two.
+// GitHub Actions sets GITHUB_REPOSITORY, the workflow can override the other two.
 const site: Site = {
   url: (env.SITE_URL ?? 'http://localhost/').replace(/\/*$/, '/'),
   repo: `https://github.com/${env.GITHUB_REPOSITORY || 'OpalkoTree/flickport'}`,
-  // The link is hidden until the TRIBUTE_URL repository variable is set.
-  tribute: env.TRIBUTE_URL ?? '',
+  tribute: env.TRIBUTE_URL || 'https://web.tribute.tg/d/XhX',
 }
 
 function pages(): Plugin {

@@ -6,7 +6,8 @@
   <p>
     <a href="https://opalkotree.github.io/flickport/"><b>Open Flickport</b></a> ·
     <a href="https://github.com/OpalkoTree/flickport/issues/new/choose">Report a problem</a> ·
-    <a href="https://github.com/OpalkoTree/flickport/discussions">Discussions</a>
+    <a href="https://github.com/OpalkoTree/flickport/discussions">Discussions</a> ·
+    <a href="https://web.tribute.tg/d/XhX">Support the project</a>
   </p>
   <p>
     <a href="https://github.com/OpalkoTree/flickport/actions/workflows/pages.yml"><img src="https://github.com/OpalkoTree/flickport/actions/workflows/pages.yml/badge.svg" alt="Build status"></a>
@@ -79,7 +80,7 @@ Every push to `main` is tested, built and published to GitHub Pages by [`pages.y
 | Variable | Purpose |
 | --- | --- |
 | `SITE_URL` | Address of a custom domain |
-| `TRIBUTE_URL` | Donation link in the footer, hidden while empty |
+| `TRIBUTE_URL` | Another donation link for the footer |
 
 ## Credits
 
