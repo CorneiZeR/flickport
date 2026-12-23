@@ -652,27 +652,10 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 16px 40px;
-  padding: 22px 0 34px;
+  padding: 22px 0 84px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.55;
-}
-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  flex: 1 1 auto;
-}
-footer a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: #dfe2e8;
-  text-decoration: none;
-}
-footer a:hover {
-  color: var(--green);
 }
 footer p {
   max-width: 62ch;
@@ -728,8 +711,9 @@ summary:focus-visible {
   font-size: 13px;
   gap: 9px;
 }
+/* Next to the start button: the corner belongs to the support button. */
 #device {
-  justify-content: flex-end;
+  margin-left: 20px;
 }
 kbd {
   display: inline-grid;
@@ -1239,4 +1223,79 @@ dialog input[type='color'] {
 .policy nav a[aria-current] {
   color: var(--muted);
   text-decoration: none;
+}
+.project {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+.project a,
+#support {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.project a {
+  min-height: 50px;
+  padding: 8px 16px;
+  border: 1px solid #44484f;
+  border-radius: 12px;
+  background: #24272c;
+  font-size: 15px;
+}
+.project svg {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  color: var(--green);
+}
+.project a:hover {
+  border-color: var(--green);
+  background: #2b2f35;
+}
+#support {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 6;
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid #ff7d9c80;
+  border-radius: 22px;
+  background: #33202a;
+  box-shadow: 0 6px 24px #0008;
+  font-size: 14px;
+}
+#support svg {
+  color: #ff7d9c;
+}
+#support:hover {
+  border-color: #ff7d9c;
+  background: #452937;
+}
+@media (max-width: 720px) {
+  .project {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #support {
+    right: 12px;
+    bottom: 12px;
+  }
+  /* Keep the corner free for the support button. */
+  #consent,
+  #toast:not(:empty) {
+    bottom: 68px;
+  }
+  #device {
+    margin-left: 0;
+  }
+  .expanded .controls {
+    padding-bottom: 58px;
+  }
 }

@@ -207,19 +207,17 @@ function links(lang: Lang, site: Site) {
       `<svg ${stroke}><path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2Z"/></svg>`,
       p.discuss,
     ],
-    [
-      site.tribute,
-      `<svg ${stroke}><path d="M12 20.5 4.2 12.9a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z"/></svg>`,
-      p.support,
-    ],
   ]
-  return items
-    .filter(([href]) => href)
-    .map(
-      ([href, svg, label]) =>
-        `<a href="${escape(href)}" target="_blank" rel="noopener">${svg}${escape(label)}</a>`,
-    )
-    .join('\n        ')
+  const list = items.map(
+    ([href, svg, label]) =>
+      `<a href="${escape(href)}" target="_blank" rel="noopener">${svg}${escape(label)}</a>`,
+  )
+  return `<nav class="project" aria-label="${escape(p.nav)}">${list.join('')}</nav>`
+}
+// Stays in the corner of every page, above the expanded range too.
+function support(lang: Lang, site: Site) {
+  if (!site.tribute) return ''
+  return `<a id="support" href="${escape(site.tribute)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 20.5 4.2 12.9a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1Z"/></svg>${escape(pages[lang].support)}</a>`
 }
 // The script adds icons later. The links also work without it.
 function tabs(lang: Lang, kind: Kind) {
@@ -236,7 +234,6 @@ export function render(html: string, lang: Lang, kind: Kind, site: Site) {
     '%h1%': escape(kind === 'main' ? p.h1 : p.controller.h1),
     '%boot%': escape(p.boot),
     '%noscript%': escape(p.noscript),
-    '%nav%': escape(p.nav),
     '%legal%': escape(p.legal),
     '%privacy%': escape(privacy[lang].h1),
     '%privacyUrl%': root(lang, kind) + privacyPath(lang),
@@ -244,6 +241,7 @@ export function render(html: string, lang: Lang, kind: Kind, site: Site) {
     '<!--seo-->': content(lang, kind),
     '<!--tabs-->': tabs(lang, kind),
     '<!--links-->': links(lang, site),
+    '<!--support-->': support(lang, site),
   }
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(key, () => value)
   // Pages in folders reach shared files through the site root.
@@ -293,16 +291,17 @@ export function renderPrivacy(html: string, lang: Lang, site: Site) {
             `<a href="${up + privacyPath(c)}" lang="${langs[c].tag}" hreflang="${langs[c].tag}"${c === lang ? ' aria-current="page"' : ''}>${langs[c].name}</a>`,
         )
         .join('')}</nav>
-    </main>`
+    </main>
+    <div class="wrap"><!--links--></div>`
   const fill: Record<string, string> = {
     '%lang%': langs[lang].tag,
     ' data-kind="%kind%"': '',
-    '%nav%': escape(pages[lang].nav),
     '%legal%': escape(pages[lang].legal),
     '%privacy%': escape(p.h1),
     '%privacyUrl%': './',
     '<!--head-->': meta.join('\n    '),
     '<!--links-->': links(lang, site),
+    '<!--support-->': support(lang, site),
   }
   html = html
     .replace(/<main[\s\S]*<\/main>/, () => main)

@@ -105,6 +105,31 @@ try {
   await page.keyboard.press('Escape')
   await get('#expand').click()
   assert.ok(await get('.expanded').isVisible())
+  // The support button stays on top in the corner and covers no controls.
+  const corner = () =>
+    page.evaluate(() => {
+      const button = document.querySelector('#support')
+      const box = button.getBoundingClientRect()
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+      const covered = [...document.querySelectorAll('#start, #tips, #device')].some((el) => {
+        const b = el.getBoundingClientRect()
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        const c = range.getBoundingClientRect()
+        return c.right > box.left && c.bottom > box.top && c.top < box.bottom && b.width > 0
+      })
+      return {
+        top: button.contains(hit),
+        right: innerWidth - box.right,
+        bottom: innerHeight - box.bottom,
+        covered,
+      }
+    })
+  const place = await corner()
+  assert.ok(
+    place.top && !place.covered && place.right <= 40 && place.bottom <= 24,
+    JSON.stringify(place),
+  )
   await page.keyboard.press('Escape')
   await get('#mouse').click()
   // Changing DPI after two-point calibration must invalidate measured centimetres.
