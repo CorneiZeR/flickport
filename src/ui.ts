@@ -469,6 +469,7 @@ function calibration(p: Profile, mode: Mode) {
 const aliases: Record<string, string> = {
   cs2: 'кс2 counter strike контр страйк 反恐精英',
   csgo: 'ксго 反恐精英',
+  cs16: 'кс 1.6 cs 1.6 контр страйк counter strike 反恐精英',
   val: 'валорант 无畏契约 瓦罗兰特',
   apex: 'апекс 英雄',
   fn: 'фортнайт 堡垒之夜',

@@ -160,6 +160,20 @@ test('Saved THE FINALS profiles get the default boost unless it was set by hand'
   assert.equal(restore({ ...old, auto: false }).boost, 0)
   assert.equal(restore({ ...profile('finals'), boost: 0 }).boost, 0)
 })
+test('Counter-Strike 1.6 shares the turn with CS2, but not the zoom ratio', () => {
+  close(conversion(pair('cs2', 'cs16', 1.55), 'mouse').result, 1.55)
+  assert.equal(conversion(pair('cs2', 'cs16', 0.1), 'mouse').result, 0.2)
+  const cs2 = profile('cs2'),
+    old = profile('cs16')
+  // The untouched ratios differ by 1.2, the same number gives the same speed.
+  close(convertAds(cs2, old, 'mouse', 1, 1).zoom, 1)
+  close(convertAds(old, cs2, 'mouse', 1, 1).zoom, 1.2)
+  // Half-Life SDK: sensitivity × 40 / 90 × ratio with the first zoom of the AWP.
+  const law = adsLaw('cs16', 'mouse')!
+  const awp = law.stops.find((s) => s.main)!
+  close(sightFactor(old, 'mouse', awp, 1), (40 / 90) * 1.2)
+  close(convertAds(profile('marathon'), old, 'mouse', 10, 1).zoom, 0.819, 0.001)
+})
 test('Saved profiles from older releases get the corrected view', () => {
   const { vertical, horizontal, ...old } = { ...profile('arc'), fov: 103 }
   assert.equal(vertical + horizontal, 2)

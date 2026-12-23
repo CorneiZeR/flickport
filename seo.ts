@@ -99,6 +99,7 @@ const questions = (title: string, faq: string[][]) => `<h2>${escape(title)}</h2>
 const also: Record<string, string[]> = {
   cs2: ['CS2', 'Counter-Strike'],
   csgo: ['CSGO', 'CS:GO'],
+  cs16: ['CS 1.6', 'CS16', 'Counter-Strike'],
   wz: ['Warzone', 'COD Warzone', 'WZ'],
   mw4: ['MW4', 'COD MW4', 'Modern Warfare IV'],
   mw3: ['MW3', 'COD MW3', 'Modern Warfare 3'],

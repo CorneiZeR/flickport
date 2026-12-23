@@ -62,6 +62,18 @@ test('Every law gives valid menu values and at least one scope', () => {
         assert.equal(sights(b.id, mode, false).length, 1)
       }
 })
+test('The range uses the aiming multiplier for every scope', () => {
+  for (const { id } of games)
+    for (const mode of ['mouse', 'pad'] as const) {
+      const law = adsLaw(id, mode)
+      for (const stop of law ? sights(id, mode, true) : []) {
+        const p = profile(id)
+        const before = sightFactor(p, mode, stop, 50)
+        p.ads[stop.key] = adsValue(p, law!, stop.key) / 2
+        assert.ok(sightFactor(p, mode, stop, 50) < before * 0.8, `${id} ${mode} ${stop.label}`)
+      }
+    }
+})
 test('Stick response is matched by shape, not by the curve name', () => {
   for (const a of games)
     for (const b of games) {
@@ -87,7 +99,7 @@ test('Stick response is matched by shape, not by the curve name', () => {
   close(response(from, 0.5), response(to, 0.5))
 })
 test('A pistol aims and zooms the way each game does it', () => {
-  for (const id of ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals']) assert.ok(!pistolAims(id), id)
+  for (const id of ['cs2', 'csgo', 'cs16', 'val', 'tf2', 'ow', 'rivals']) assert.ok(!pistolAims(id), id)
   for (const id of ['wz', 'bo7', 'bf6', 'apex', 'r6', 'pubg', 'halo']) assert.ok(pistolAims(id), id)
   // A slight zoom at least. The weapon stores 65 at 4:3, so wider views zoom in more.
   const cod = profile('wz')

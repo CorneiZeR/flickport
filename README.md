@@ -2,7 +2,7 @@
   <img src="public/mark.svg" width="72" height="72" alt="">
   <h1>Flickport</h1>
   <p><b>Move your aim from one game to another and test it right away.</b><br>
-  Sensitivity converter for mouse, Xbox and PlayStation controllers. 39 shooters and a 3D range in the browser.</p>
+  Sensitivity converter for mouse, Xbox and PlayStation controllers. 40 shooters and a 3D range in the browser.</p>
   <p>
     <a href="https://opalkotree.github.io/flickport/"><b>Open Flickport</b></a> ·
     <a href="https://opalkotree.github.io/flickport/controller/"><b>Controller version</b></a> ·

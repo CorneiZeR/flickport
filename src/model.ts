@@ -181,6 +181,13 @@ add('ql', 'Quake Live', 'QL', '#e35b4a', 0.022, { fov: 100, trust: 'medium' })
 add('csgo', 'Counter-Strike: Global Offensive', 'GO', '#ffc96f', 0.022, {
   fov: 106.26,
 })
+// The slider ends at 0.2 and 20, the number field next to it takes two decimals.
+add('cs16', 'Counter-Strike 1.6', '1.6', '#f2e22b', 0.022, {
+  step: 0.01,
+  min: 0.2,
+  max: 20,
+  fov: 106.26,
+})
 add('tf2', 'Team Fortress 2', 'TF2', '#f99954', 0.022, { fov: 90 })
 export { games }
 export function game(id: string) {
@@ -343,7 +350,7 @@ const tangent = (angle: number) => Math.tan((Math.PI * angle) / 360)
 // `stretch` describes a narrow resolution scaled to the full monitor.
 export function screen(p: Profile) {
   const { stretch } = picture(p)
-  if (p.id === 'cs2' || p.id === 'csgo') return { vertical: degrees(0.75), stretch }
+  if (['cs2', 'csgo', 'cs16'].includes(p.id)) return { vertical: degrees(0.75), stretch }
   const basis = cameraMenu(p.id)?.basis ?? 16 / 9
   return {
     vertical: basis === 'vertical' ? p.fov : degrees(tangent(p.fov) / basis),
@@ -369,6 +376,7 @@ export function initialSensitivity(id: string) {
   if (id === 'wardogs' || id === 'sandstorm') return 0.4
   if (id === 'finals') return 50
   if (id === 'cs2') return 1.5
+  if (id === 'cs16') return 3
   if (id === 'val') return 0.4
   if (id === 'apex' || id === 'csgo' || id === 'tf2' || id === 'ql' || id === 'titanfall') return 2
   return 5

@@ -26,7 +26,7 @@ try {
   assert.match(await get('meta[name=description]').getAttribute('content'), /BO7/)
   assert.match(await get('#from .select').innerText(), /Black Ops 7/)
   assert.equal(await get('link[hreflang]').count(), 7)
-  assert.equal(await get('.game-links a').count(), 38)
+  assert.equal(await get('.game-links a').count(), 39)
   JSON.parse(await get('script[type="application/ld+json"]').textContent())
   // The numbers in the text are the numbers of the converter.
   const link = get('.pairs a[href="?from=bo7&to=val"]')

@@ -66,7 +66,7 @@ const each = (zooms: number[], match?: number): Stop[] =>
   zooms.map((zoom) => ({ zoom, label: zoom + 'x', key: String(zoom), match }))
 
 // Source engine: the angle scales with the zoomed 4:3 field of view, not with its tangent.
-const source = (angles: number[]) =>
+const source = (angles: number[], ratio = 1) =>
   law(
     angles.map((a) => ({
       zoom: 1 / half(a),
@@ -76,10 +76,15 @@ const source = (angles: number[]) =>
       // AWP and SSG 08, the first zoom.
       main: a === 40,
     })),
-    1,
+    ratio,
     [0.01, 10, 0.001],
     { kind: 'angle', basis: 4 / 3 },
   )
+// Built once: the range compares the sights themselves, so a law must not change between calls.
+const counterStrike = source([45, 40, 15, 10])
+const fortress = source([20])
+// The same law, but zoom_sensitivity_ratio starts at 1.2 and AUG and SG-552 zoom in less.
+const goldSource = source([55, 40, 15, 10], 1.2)
 // VALORANT divides both the field of view and the speed by the printed zoom.
 const valorant = law(
   [1.15, 1.25, 1.5, 2.5, 3.5, 5].map((n) => {
@@ -201,8 +206,9 @@ export function adsLaw(id: string, mode: Mode): Law | null {
   if (id === 'finals') return mode === 'pad' ? finalsPad : finals
   // The stick settings of the remaining games use other, unpublished scales.
   if (mode === 'pad') return null
-  if (id === 'cs2' || id === 'csgo') return source([45, 40, 15, 10])
-  if (id === 'tf2') return source([20])
+  if (id === 'cs2' || id === 'csgo') return counterStrike
+  if (id === 'cs16') return goldSource
+  if (id === 'tf2') return fortress
   return (
     ({ val: valorant, apex, rivals, pubg, destiny, fn: fortnite, rust, delta } as Record<string, Law>)[
       id
@@ -292,7 +298,7 @@ const scopes: Record<string, number[]> = {
   tarkov: [3, 6, 10],
 }
 // Games where a pistol has no sights to aim over: only rifles or single heroes zoom in.
-const hipOnly = ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals', 'ql']
+const hipOnly = ['cs2', 'csgo', 'cs16', 'val', 'tf2', 'ow', 'rivals', 'ql']
 export const pistolAims = (id: string) => !hipOnly.includes(id)
 // Pistol zoom where a source gives one, see RESEARCH.md. The rest keep the hip field of view.
 type Iron = Partial<Pick<Stop, 'zoom' | 'narrow' | 'key'>>
