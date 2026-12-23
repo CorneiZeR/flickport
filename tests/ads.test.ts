@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { adsFactor, adsLaw, convertAds, nearest, sights } from '../src/ads.ts'
+import { adsFactor, adsLaw, convertAds, magnification, nearest, pistolAims, sights } from '../src/ads.ts'
 import { games, matchControls, profile, rampTurn, response, similarity } from '../src/model.ts'
 import { controllerMenu } from '../src/menus.ts'
 
@@ -74,6 +74,21 @@ test('Stick response is matched by shape, not by the curve name', () => {
   matchControls(from, to)
   assert.deepEqual([to.curve, to.inner, to.outer], ['dynamic', 7, 95])
   close(response(from, 0.5), response(to, 0.5))
+})
+test('A pistol aims and zooms the way each game does it', () => {
+  for (const id of ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals']) assert.ok(!pistolAims(id), id)
+  for (const id of ['wz', 'bo7', 'bf6', 'apex', 'r6', 'pubg', 'halo']) assert.ok(pistolAims(id), id)
+  // The weapon stores 65 at 4:3, so 80 at 16:9 shows no zoom and wider views do.
+  const cod = profile('wz')
+  const pistol = sights('wz', 'pad', false)[0]
+  close(magnification(cod, pistol), 1)
+  cod.fov = 120
+  close(magnification(cod, pistol), 2.04, 0.01)
+  cod.adsFov = 'affected'
+  close(magnification(cod, pistol), 1)
+  // Siege narrows the vertical angle by 10% with iron sights.
+  close(magnification(profile('r6'), sights('r6', 'mouse', false)[0]), 1.133, 0.001)
+  close(magnification(profile('apex'), sights('apex', 'mouse', false)[0]), 1.28)
 })
 test('Call of Duty needs about 0.22 s to reach full turn speed', () => {
   const cod = profile('wz'),

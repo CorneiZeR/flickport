@@ -118,6 +118,10 @@ const de: Ui = {
   ads: 'Multiplikator beim Zielen',
   adsNone:
     'Die Zielformel dieses Spiels ist nicht veröffentlicht. Auf dem Schießstand bleibt die Geschwindigkeit am Fadenkreuz wie aus der Hüfte.',
+  adsFov: 'Sichtfeld beim Zielen',
+  independent: 'Unabhängig',
+  affected: 'Abhängig',
+  noSights: 'In diesem Spiel zielt man mit Pistolen nicht. Drücke Q oder B / ○ für das Gewehr.',
   adsZoom: 'Zoom-Empfindlichkeit',
   adsScoped: 'Zielfernrohr',
   coefficient: 'Monitordistanz-Koeffizient',

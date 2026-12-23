@@ -116,6 +116,10 @@ const es: Ui = {
   ads: 'Multiplicador al apuntar',
   adsNone:
     'La fórmula de apuntado de este juego no está publicada. En el campo de tiro, la velocidad en la mira es la misma que sin apuntar.',
+  adsFov: 'Campo de visión al apuntar',
+  independent: 'Independiente',
+  affected: 'Afectado',
+  noSights: 'En este juego no se apunta con la pistola. Pulsa Q o B / ○ para usar el rifle.',
   adsZoom: 'Sensibilidad del zoom',
   adsScoped: 'Con mira',
   coefficient: 'Coeficiente de distancia del monitor',

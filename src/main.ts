@@ -23,7 +23,16 @@ import {
   type Profile,
 } from './model'
 import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
-import { adsFactor, adsLaw, convertAds, nearest, sights, zoomName } from './ads'
+import {
+  adsFactor,
+  adsLaw,
+  convertAds,
+  magnification,
+  nearest,
+  pistolAims,
+  sights,
+  zoomName,
+} from './ads'
 import { card, gameList, icon, page, tabs, zones } from './ui'
 import { answer, decide, settingsKey, store } from './consent'
 import { buttons, layout, shortName, type Labels } from './gamepad'
@@ -138,11 +147,11 @@ function updateSwitch() {
     button.setAttribute('aria-pressed', String(live === i))
     button.innerHTML = `<span>${game(data[s].id).name.replace('Call of Duty: ', '')}</span><small>${valid ? display(value, data[s]) : '—'}<i></i>${hits} / ${shots}${shots ? ' · ' + Math.round((100 * hits) / shots) + '%' : ''}</small>`
   })
-  $('zoom').hidden = !aiming
-  if (aiming) $('zoom').textContent = zoomName(sight().stop)
+  $('zoom').hidden = !onSight()
+  if (onSight()) $('zoom').textContent = zoomName(sight().stop)
   $('turn').hidden = !valid
   if (valid) {
-    const turn = 360 / ((live ? a.output : a.input) * (aiming ? sight().factor : 1))
+    const turn = 360 / ((live ? a.output : a.input) * (onSight() ? sight().factor : 1))
     $('turn').textContent =
       (mode === 'mouse' ? `${turn.toFixed(2)} ${t.cm}` : `≈ ${turn.toFixed(2)} ${t.s}`) + ' ' + t.perTurn
   }
@@ -165,11 +174,16 @@ function sight() {
   const hip = live ? conversion(data, mode).result : data.sens
   const source = live ? { ...p, ads: convertAds(data.from, p, mode, data.sens, hip) } : p
   const k = law && law.stops.includes(stop) ? adsFactor(source, law, stop, hip) : 1
-  return { stop, factor: k / stop.zoom }
+  const size = magnification(p, stop)
+  return { stop, size, factor: k / size }
 }
+// Some games have no pistol sights, so the button does nothing there.
+const canAim = () => armed() === 'rifle' || pistolAims(pair()[sides[live]].id)
+const onSight = () => aiming && canAim()
 function setAim(on: boolean) {
   if (aiming === on) return
   aiming = on
+  if (on && active && !canAim()) notify(t.noSights)
   updateSwitch()
 }
 function changeZoom(step: number) {
@@ -637,6 +651,7 @@ for (const side of sides) {
         p.curve = field.value as Curve
         if (side === 'to') p.auto = false
       }
+      if (name === 'adsFov') p.adsFov = field.value === 'affected' ? 'affected' : 'independent'
       if (name === 'aspect') p.aspect = Number(field.value)
       if (name === 'smoothing') p.smoothing = field.value === 'true'
       render()
@@ -918,14 +933,14 @@ function frame(now: number) {
     const p = pair()[sides[live]]
     const { vertical, stretch } = screen(p)
     // Lower the sight during a swap, then bring it up again.
-    const up = aiming && range.avatar.ready()
+    const up = onSight() && range.avatar.ready()
     aim = Math.max(0, Math.min(1, aim + (up ? dt : -dt) / 0.18))
     const rifle = range.avatar.held() === 'rifle'
     const eased = aim * aim * (3 - 2 * aim)
     const scoped = rifle && aim > 0.86
     // The scope magnifies only once the eye is behind it.
     // Turning the zoom ring takes a moment, so the change is easy to follow.
-    const goal = Math.log(sight().stop.zoom)
+    const goal = Math.log(sight().size)
     magnified = scoped ? goal + (magnified - goal) * Math.exp(-14 * dt) : goal
     const zoomed = Math.exp(magnified * (rifle ? Math.max(0, aim * 2 - 1) : eased))
     const angle = (Math.atan(Math.tan((vertical * Math.PI) / 360) / zoomed) * 360) / Math.PI

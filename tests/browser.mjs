@@ -57,14 +57,21 @@ try {
   assert.match(await get('#live1').innerText(), /\/ 1/)
   assert.match(await get('#live0').innerText(), /1 \/ 1/)
   await page.keyboard.press('e')
-  // The pistol aims over its sights, the rifle through a scope from 2x upwards.
+  // Counter-Strike has no pistol sights, Battlefield does. The rifle has a scope from 2x upwards.
   const hip = await get('#turn').innerText()
   await page.mouse.down({ button: 'right' })
+  await page.waitForTimeout(400)
+  assert.equal(await get('#field.sighted').count(), 0)
+  assert.ok(await get('#zoom').isHidden())
+  assert.match(await get('#toast').innerText(), /no sights/)
+  assert.equal(await get('#turn').innerText(), hip)
+  await page.keyboard.press('e')
   await get('#field.sighted').waitFor()
-  assert.ok(await get('#field.scoped').isHidden())
+  assert.equal(await get('#field.scoped').count(), 0)
+  assert.equal(await get('#zoom').innerText(), '1x')
   await page.mouse.up({ button: 'right' })
   await page.waitForFunction(() => !document.querySelector('#field.sighted'))
-  assert.equal(await get('#turn').innerText(), hip)
+  await page.keyboard.press('e')
   await page.waitForFunction(() =>
     performance.getEntriesByType('resource').some((r) => r.name.includes('rifle.glb')),
   )

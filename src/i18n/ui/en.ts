@@ -116,6 +116,10 @@ const en = {
   ads: 'Multiplier when aiming',
   adsNone:
     'The aiming formula of this game is not published. On the range the speed at the crosshair stays the same as from the hip.',
+  adsFov: 'Field of view with a sight',
+  independent: 'Independent',
+  affected: 'Affected',
+  noSights: 'Pistols have no sights in this game. Press Q or B / ○ for the rifle.',
   adsZoom: 'Zoom sensitivity',
   adsScoped: 'Scoped',
   coefficient: 'Monitor distance coefficient',

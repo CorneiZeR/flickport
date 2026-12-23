@@ -116,6 +116,10 @@ const fr: Ui = {
   ads: 'Multiplicateur en visée',
   adsNone:
     'La formule de visée de ce jeu n’est pas publiée. Sur le stand, la vitesse au réticule reste la même qu’au jugé.',
+  adsFov: 'Champ de vision en visée',
+  independent: 'Indépendant',
+  affected: 'Affecté',
+  noSights: 'Dans ce jeu, on ne vise pas au pistolet. Appuyez sur Q ou B / ○ pour prendre le fusil.',
   adsZoom: 'Sensibilité du zoom',
   adsScoped: 'Lunette',
   coefficient: 'Coefficient de distance de l’écran',

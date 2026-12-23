@@ -374,6 +374,14 @@ output {
 .zooms:not(:has(label:nth-child(3))) {
   grid-template-columns: repeat(2, 1fr);
 }
+.ads .view {
+  margin-top: 12px;
+}
+.view .input,
+.view select {
+  height: 39px;
+  font-size: 14px;
+}
 .zooms label {
   gap: 4px;
   font-size: 12px;

@@ -10,6 +10,8 @@ export type Stop = {
   label: string
   // Menu setting that covers this sight.
   key: string
+  // Field of view with this sight as a share of the hip one, when the game defines it so.
+  cut?: number
   // Menu value that gives k = 1.
   match?: number
 }
@@ -87,7 +89,14 @@ const apex = law(
   [0.1, 10, 0.1],
 )
 const rivals = law([{ zoom: 2, label: '2x', key: 'ads', match: 1 }], 1, [0.01, 10, 0.01])
-const siege = law(each([1, 1.5, 2, 2.5, 3, 4, 5, 12], 50), 50, [1, 200, 1])
+const siege = law(
+  each([1, 1.5, 2, 2.5, 3, 4, 5, 12], 50).map((s, i) => ({
+    ...s,
+    cut: [0.9, 0.59, 0.49, 0.42, 0.35, 0.3, 0.22, 0.092][i],
+  })),
+  50,
+  [1, 200, 1],
+)
 const pubg = law(each([1, 2, 3, 4, 6, 8, 15]), 50, [1, 100, 1], { kind: 'pubg' })
 const names = ['1x', '2–3x', '4–5x', '6–7x', '8–9x', '10x+']
 const codStops = [1, 2, 4, 6, 8, 12].map((zoom, i) => ({
@@ -122,16 +131,27 @@ export function adsLaw(id: string, mode: Mode): Law | null {
 // Menu name of the coefficient: a position on the screen where both speeds are equal.
 export const hasCoefficient = (id: string, mode: Mode) => adsLaw(id, mode)?.kind === 'distance'
 
+// Real magnification for this player's field of view.
+export function magnification(p: Profile, stop: Stop) {
+  const { vertical } = screen(p)
+  if (stop.cut) return half(vertical) / half(vertical * stop.cut)
+  // Call of Duty weapons store an absolute angle: 65 at 4:3 for a pistol. It equals 80.7 at
+  // 16:9, so an independent sight zooms in more the wider the view from the hip is.
+  if (isCod(p.id) && p.adsFov === 'independent')
+    return Math.max(1, (stop.zoom * half(vertical)) / (half(65) * 0.75))
+  return stop.zoom
+}
 // k of the default menu value. Every law is proportional to the value except PUBG.
 function unit(p: Profile, l: Law, stop: Stop, hip: number) {
+  const zoom = magnification(p, stop)
   if (l.kind === 'pubg') {
     // Both sliders are exponents, and the speed follows the field of view.
-    const angle = (360 / Math.PI) * Math.atan(half(p.fov) / stop.zoom)
-    return (10 ** ((l.value - hip) / game(p.id).decade) * angle * stop.zoom) / p.fov
+    const angle = (360 / Math.PI) * Math.atan(half(p.fov) / zoom)
+    return (10 ** ((l.value - hip) / game(p.id).decade) * angle * zoom) / p.fov
   }
   if (l.kind === 'distance') {
     const at = (p.coefficient / l.scale) * half(screen(p).vertical)
-    return at ? (Math.atan(at / stop.zoom) * stop.zoom) / Math.atan(at) : 1
+    return at ? (Math.atan(at / zoom) * zoom) / Math.atan(at) : 1
   }
   return l.value / stop.match!
 }
@@ -173,6 +193,11 @@ const scopes: Record<string, number[]> = {
   fn: [2, 4],
   tarkov: [3, 6, 10],
 }
+// Games where a pistol has no sights to aim over: only rifles or single heroes zoom in.
+const hipOnly = ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals', 'ql']
+export const pistolAims = (id: string) => !hipOnly.includes(id)
+// Pistol zoom where a source gives one. The rest keep the hip field of view.
+const pistols: Record<string, number> = { halo: 1.4, destiny: 1.4, hunt: 1.5 }
 // The zoom for the corner of the screen: one number even when a setting covers a range.
 export const zoomName = ({ label, zoom }: Stop) => (/[–+]/.test(label) ? zoom + 'x' : label)
 // Sights available on the range. The pistol uses the weakest one, the rifle starts at 2x.
@@ -180,5 +205,5 @@ export function sights(id: string, mode: Mode, scoped: boolean): Stop[] {
   const stops = adsLaw(id, mode)?.stops ?? []
   const fit = stops.filter((s) => s.zoom >= 1.9 === scoped)
   if (scoped) return fit.length ? fit : each(scopes[id] ?? [2, 4, 6, 8])
-  return fit.length ? [fit[0]] : each([1])
+  return fit.length ? [fit[0]] : each([pistols[id] ?? 1])
 }

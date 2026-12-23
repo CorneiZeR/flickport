@@ -172,6 +172,8 @@ export function profile(id: string, dpi = 800) {
     // Values of the aiming menu that differ from its defaults, see ads.ts.
     ads: {} as Record<string, number>,
     coefficient: id.startsWith('bf') ? 133 : 1.33,
+    // Call of Duty: whether the field of view with a sight follows the slider.
+    adsFov: 'independent' as 'independent' | 'affected',
     curve: (menu?.curves[0] ?? 'standard') as Curve,
     auto: true,
     inner:

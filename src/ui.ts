@@ -157,8 +157,15 @@ function curveInput(p: Profile) {
   )
 }
 function aiming(p: Profile, mode: Mode, from: boolean) {
+  // Both settings change how far a sight zooms in, so they stay next to the multipliers.
+  const view = isCod(p.id)
+    ? `<div class="grid view">${cameraInput(p)}${choice(t.adsFov, 'adsFov', p.adsFov, [
+        ['independent', t.independent],
+        ['affected', t.affected],
+      ])}</div>`
+    : ''
   const law = adsLaw(p.id, mode)
-  if (!law) return `<div class="ads"><h3>${t.ads}</h3><p>${t.adsNone}</p></div>`
+  if (!law) return `<div class="ads"><h3>${t.ads}</h3><p>${t.adsNone}</p>${view}</div>`
   const names: Record<string, string> = { ads: 'ADS', zoom: t.adsZoom, scoped: t.adsScoped }
   const cells = law.keys.map(({ key, label }) => {
     const text = law.keys.length < 3 && names[key] ? names[key] : label
@@ -166,7 +173,7 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${law.min}" max="${law.max}" required></span></label>`
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
-  return `<div class="ads"><h3>${t.ads}</h3><div class="zooms">${cells.join('')}</div></div>`
+  return `<div class="ads"><h3>${t.ads}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
 }
 export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: boolean) {
   const p = pair[side],
@@ -272,7 +279,7 @@ function options(p: Profile, mode: Mode, side: string) {
     input(label, key, (p[key] as number) / zoneFactor(p, key), min, max, suffix, step)
   const bf = p.id.startsWith('bf')
   const camera =
-    cameraInput(p) +
+    (isCod(p.id) ? '' : cameraInput(p)) +
     (hasCoefficient(p.id, mode)
       ? field(t.coefficient, 'coefficient', 0, bf ? 500 : 5, '', bf ? '1' : '0.01')
       : '')
