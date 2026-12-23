@@ -299,7 +299,10 @@ function controls() {
   $('field').classList.toggle('running', active)
 }
 // Relative addresses would point elsewhere once a tab changes the page address.
-for (const el of document.querySelectorAll<HTMLLinkElement>('link[href]')) el.href = el.href + ''
+for (const el of document.querySelectorAll<HTMLLinkElement | HTMLAnchorElement>(
+  'link[href], footer a[href]',
+))
+  el.href = el.href + ''
 for (const el of document.querySelectorAll<HTMLImageElement>('.intro img')) el.src = el.src + ''
 function changeMode(m: Mode) {
   stop()
@@ -875,12 +878,15 @@ function openLink() {
   }
   if (mode === 'pad') data.to.auto = true
 }
+// The privacy page links here to change the decision.
+const storageAsked = location.hash === '#storage'
+if (storageAsked) history.replaceState(null, '', location.pathname + location.search)
 openLink()
 render()
 // Ask once whether settings may be kept. The footer link brings the question back.
 function askStorage() {
   const box = $('consent')
-  box.innerHTML = `<h2>${t.storage}</h2><p>${t.storageText}</p>
+  box.innerHTML = `<h2>${t.storage}</h2><p>${t.storageText} <a href="${($('privacy') as HTMLAnchorElement).href}">${$('privacy').textContent}</a></p>
     <div><button id="keep">${t.storageYes}</button><button id="forget">${t.storageNo}</button></div>`
   box.setAttribute('aria-label', t.storageLink)
   box.hidden = false
@@ -899,7 +905,8 @@ $('storage').onclick = () => {
   askStorage()
   $('keep').focus()
 }
-if (!answer()) askStorage()
+if (!answer() || storageAsked) askStorage()
+if (storageAsked) $('keep').focus()
 void loadRange()
 requestAnimationFrame(frame)
 new ResizeObserver(() =>

@@ -24,6 +24,7 @@ import {
 
 export const pages = { en, ru, es, de, fr, zh }
 const ui = { en: uiEn, ru: uiRu, es: uiEs, de: uiDe, fr: uiFr, zh: uiZh }
+import { privacy, updated } from './src/i18n/privacy.ts'
 export type Site = { url: string; repo: string; tribute: string }
 
 // Static, crawlable content. Numbers come from the same model as the converter,
@@ -237,6 +238,8 @@ export function render(html: string, lang: Lang, kind: Kind, site: Site) {
     '%noscript%': escape(p.noscript),
     '%nav%': escape(p.nav),
     '%legal%': escape(p.legal),
+    '%privacy%': escape(privacy[lang].h1),
+    '%privacyUrl%': root(lang, kind) + privacyPath(lang),
     '<!--head-->': head(lang, kind, site),
     '<!--seo-->': content(lang, kind),
     '<!--tabs-->': tabs(lang, kind),
@@ -245,4 +248,70 @@ export function render(html: string, lang: Lang, kind: Kind, site: Site) {
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(key, () => value)
   // Pages in folders reach shared files through the site root.
   return html.replace(/(href|src)="\.\//g, '$1="' + root(lang, kind))
+}
+
+export const privacyPath = (lang: Lang) => folder(lang) + 'privacy/'
+// A plain page built from the same template, without the app and its scripts.
+export function renderPrivacy(html: string, lang: Lang, site: Site) {
+  const p = privacy[lang]
+  const up = '../'.repeat(privacyPath(lang).split('/').length - 1)
+  const home = up + folder(lang)
+  const url = site.url + privacyPath(lang)
+  const targets: Record<string, string> = {
+    storage: home + '#storage',
+    pages:
+      'https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection',
+    github: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
+    issues: site.repo + '/issues',
+  }
+  const linked = (text: string) =>
+    escape(text).replace(/\[(.+?)\]\((\w+)\)/g, (_, label: string, name: string) => {
+      if (!targets[name]) throw new Error('Unknown link on the privacy page: ' + name)
+      return `<a href="${escape(targets[name])}">${label}</a>`
+    })
+  const date = new Date(updated).toLocaleDateString(langs[lang].tag, {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  })
+  const meta = [
+    `<title>${escape(p.title)}</title>`,
+    `<meta name="description" content="${escape(p.description)}" />`,
+    `<link rel="canonical" href="${url}" />`,
+    ...codes.map(
+      (c) => `<link rel="alternate" hreflang="${langs[c].tag}" href="${site.url + privacyPath(c)}" />`,
+    ),
+    `<link rel="alternate" hreflang="x-default" href="${site.url + privacyPath('en')}" />`,
+  ]
+  const main = `<main class="wrap policy">
+      <a class="back" href="${home}">← ${escape(p.back)}</a>
+      <h1>${escape(p.h1)}</h1>
+      <p class="updated">${escape(p.date)}: <time datetime="${updated}">${date}</time></p>
+      ${p.sections.map(([heading, ...text]) => `<h2>${escape(heading)}</h2>${text.map((x) => `<p>${linked(x)}</p>`).join('')}`).join('\n      ')}
+      <nav aria-label="${escape(p.languages)}">${codes
+        .map(
+          (c) =>
+            `<a href="${up + privacyPath(c)}" lang="${langs[c].tag}" hreflang="${langs[c].tag}"${c === lang ? ' aria-current="page"' : ''}>${langs[c].name}</a>`,
+        )
+        .join('')}</nav>
+    </main>`
+  const fill: Record<string, string> = {
+    '%lang%': langs[lang].tag,
+    ' data-kind="%kind%"': '',
+    '%nav%': escape(pages[lang].nav),
+    '%legal%': escape(pages[lang].legal),
+    '%privacy%': escape(p.h1),
+    '%privacyUrl%': './',
+    '<!--head-->': meta.join('\n    '),
+    '<!--links-->': links(lang, site),
+  }
+  html = html
+    .replace(/<main[\s\S]*<\/main>/, () => main)
+    .replace(/\s*<section id="consent"[\s\S]*?<\/section>/, '')
+    .replace(/\s*<button id="storage"[\s\S]*?<\/button>/, '')
+    .replace(/\s*<script type="module"[\s\S]*?<\/script>/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+    // Shared files first, so that links filled in below keep their own paths.
+    .replace(/(href|src)="\.\//g, '$1="' + up)
+  for (const [key, value] of Object.entries(fill)) html = html.replaceAll(key, () => value)
+  return html
 }

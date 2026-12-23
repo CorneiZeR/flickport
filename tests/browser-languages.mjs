@@ -57,6 +57,23 @@ try {
   await refusal.locator('#storage').click()
   await refusal.locator('#forget').click()
   assert.deepEqual(await kept(), ['flickport.storage'])
+  // The privacy page is reachable after switching tabs and leads back to the choice.
+  await refusal.locator('#pad').click()
+  await refusal.waitForURL((url) => url.pathname === '/controller/')
+  await refusal.locator('#privacy').click()
+  await refusal.waitForURL(base + 'privacy/')
+  for (const [code, [, folder]] of Object.entries(expected)) {
+    const response = await refusal.goto(base + folder + 'privacy/')
+    assert.equal(response.status(), 200)
+    assert.equal(await refusal.locator('html').getAttribute('lang'), code === 'zh' ? 'zh-CN' : code)
+    assert.equal(await refusal.locator('.policy h2').count(), 6)
+    assert.doesNotMatch(await refusal.content(), /%\w+%|<!--(head|links|tabs|seo)-->|\]\(/)
+  }
+  await refusal.goto(base + 'ru/privacy/')
+  await refusal.locator('.policy a[href$="#storage"]').click()
+  await refusal.waitForURL((url) => url.pathname === '/ru/' && !url.hash)
+  await refusal.locator('#keep').click()
+  assert.ok((await kept()).includes('flickport.v1'))
   await strict.close()
   await Promise.all(
     Object.values(expected).map(async ([locale, path, heading]) => {
