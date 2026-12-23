@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   adsFactor,
   adsLaw,
+  adsValue,
   convertAds,
   magnification,
   nearest,
@@ -118,7 +119,7 @@ test('The aiming multiplier of the game works with a pistol too', () => {
       const p = profile(id),
         [stop] = sights(id, mode, false)
       const before = sightFactor(p, mode, stop, 50)
-      p.ads[stop.key] = law.value / 2
+      p.ads[stop.key] = adsValue(p, law, stop.key) / 2
       assert.ok(sightFactor(p, mode, stop, 50) < before * 0.8, id + ' ' + mode)
     }
   // Turn rates 260 from the hip and 90 with a sight, then the zoom.

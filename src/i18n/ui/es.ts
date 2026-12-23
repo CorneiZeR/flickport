@@ -85,6 +85,9 @@ const es: Ui = {
   boost: 'Impulso horizontal',
   boostY: 'Impulso vertical',
   ramp: 'Tiempo de aceleración',
+  zoomBoost: 'Impulso horizontal al apuntar',
+  zoomBoostY: 'Impulso vertical al apuntar',
+  zoomRamp: 'Tiempo de aceleración al apuntar',
   graph: 'Respuesta del stick',
   rightStick: 'Stick derecho',
   response: 'Respuesta',
@@ -134,6 +137,7 @@ const es: Ui = {
   ads: 'Multiplicador al apuntar',
   adsNone:
     'La fórmula de apuntado de este juego no está publicada. En el campo de tiro, la velocidad en la mira es la misma que sin apuntar.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Campo de visión al apuntar',
   independent: 'Independiente',
   affected: 'Afectado',
@@ -264,6 +268,8 @@ const es: Ui = {
     curve:
       'Cómo responde la cámara al inclinar el stick. Lineal: media inclinación da media velocidad. Con otras curvas, una inclinación leve suele girar más despacio y es más fácil apuntar. Elige la misma que en el juego.',
     ads: 'Velocidad de la cámara al apuntar con la mira. Un número mayor es más rápido. Cada aumento (1x, 2x, 4x) puede tener su valor. ¿No lo has cambiado en el juego? Tampoco lo toques aquí.',
+    focal:
+      'Si una mira con más aumento frena la cámara según su zoom. Ponlo como en el juego, por separado para el ratón y el mando. Lo normal es activado.',
     adsFov:
       'Qué se ve por la mira si cambias el campo de visión. Independiente: la mira siempre muestra lo mismo. Afectado: cuanto más amplia es la vista normal, más amplia es la de la mira. Pon lo mismo que en el juego.',
     coefficient:
@@ -304,7 +310,7 @@ const es: Ui = {
     cod: 'Los multiplicadores se calculan para el tipo de sensibilidad ADS Relative. Con Legacy las miras no coincidirán.',
     uni: 'Los multiplicadores al apuntar se calculan con Uniform Soldier Aiming activado.',
     finals:
-      'Activa Mouse Focal Length Sensitivity Scaling. Los multiplicadores al apuntar se calculan para ese modo.',
+      'Pon Focal Length Sensitivity Scaling aquí igual que en el juego. De ello depende la conversión de los multiplicadores al apuntar.',
     destiny: 'Desactiva Mouse Smoothing en los ajustes del juego.',
     delta:
       'La velocidad sin apuntar depende del campo de visión y del coeficiente de distancia del monitor. Usa ambos valores del juego. Pon ADS Sensitivity Type en MDV.',

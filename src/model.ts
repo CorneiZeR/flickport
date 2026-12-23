@@ -215,6 +215,8 @@ export function profile(id: string, dpi = 800) {
     coefficient: id.startsWith('bf') ? 133 : 1.33,
     // Call of Duty: whether the field of view with a sight follows the slider.
     adsFov: 'independent' as 'independent' | 'affected',
+    // THE FINALS: whether the speed with a sight follows its zoom.
+    focal: true,
     curve: (menu?.curves[0] ?? 'standard') as Curve,
     auto: true,
     inner:
@@ -229,9 +231,13 @@ export function profile(id: string, dpi = 800) {
     axial: 0,
     // Menu defaults: the Standard preset in Battlefield 6, the slider in 2042.
     acceleration: id === 'bf6' ? 70 : id === 'bf2042' ? 50 : 0,
-    boost: 0,
+    boost: id === 'finals' ? 220 : 0,
     boostY: 0,
     ramp: 0.5,
+    // THE FINALS: the same three settings while aiming.
+    zoomBoost: 40,
+    zoomBoostY: 40,
+    zoomRamp: 1,
     timed: false,
     measured: false,
     a: g.id === 'bf3' ? 0.04 : id === 'wardogs' ? 0.5 : g.offset ? 5 : 1,
@@ -258,7 +264,14 @@ export function restore({
     saved.resolution = aspect < 1.5 ? '1440x1080' : '1728x1080'
   if (!sizeOf(saved.resolution)) delete saved.resolution
   const old = saved.vertical === undefined && corrected.includes(saved.id)
-  return { ...fresh, ...saved, ...(old ? { fov: fresh.fov } : {}) }
+  // The boost of THE FINALS used to start at 0. A value matched by hand stays.
+  const unboosted = saved.zoomBoost === undefined && !saved.boost && saved.auto !== false
+  return {
+    ...fresh,
+    ...saved,
+    ...(old ? { fov: fresh.fov } : {}),
+    ...(unboosted ? { boost: fresh.boost } : {}),
+  }
 }
 export function defaults(mode: Mode) {
   const mouse = mode === 'mouse'
@@ -606,10 +619,22 @@ export function matchControls(from: Profile, to: Profile) {
     to.boost = convert(from.boost)
     to.boostY = convert(from.boostY)
     to.ramp = from.ramp
+    if (hasZoomBoost(to.id)) {
+      const sight = boostAt(from, 1)
+      to.zoomBoost = convert(sight.x)
+      to.zoomBoostY = convert(sight.y)
+      to.zoomRamp = sight.ramp
+    }
   }
 }
 export const hasBoost = (id: string) =>
   ['finals', 'boost'].includes(controllerMenu(id)?.acceleration ?? '')
+export const hasZoomBoost = (id: string) => id === 'finals'
+// Boost settings at this share of aiming. Other games use the same ones with a sight.
+function boostAt(p: Profile, aim: number) {
+  const at = (hip: number, sight: number) => (hasZoomBoost(p.id) ? hip + (sight - hip) * aim : hip)
+  return { x: at(p.boost, p.zoomBoost), y: at(p.boostY, p.zoomBoostY), ramp: at(p.ramp, p.zoomRamp) }
+}
 export const boostMax = (id: string) => (id === 'fn' ? 100 : 500)
 // Degrees per second in one point of boost. Fortnite and ARC Raiders show it in the units of
 // the look speed, so it is assumed to follow the same scale.
@@ -621,26 +646,30 @@ export function rampTurn(p: Profile, previous: number, wanted: number, top: numb
   const limit = Math.abs(previous) + (1200 / 260) * top * dt
   return Math.sign(wanted) * Math.min(Math.abs(wanted), limit)
 }
-export function stick(p: Profile, x: number, y: number, held: number) {
+// `aim` runs from 0 at the hip to 1 on the sight.
+export function stick(p: Profile, x: number, y: number, held: number, aim = 0) {
   const axis = (v: number) =>
     (Math.sign(v) * Math.max(0, Math.abs(v) - p.axial / 100)) / (1 - p.axial / 100)
   x = axis(x)
   y = axis(y)
   const r = Math.hypot(x, y)
   const outer = r >= p.outer / 100
-  const ramp = outer ? (p.ramp === 0 ? 1 : clamp(held / (p.ramp * 1000), 0, 1)) : 0
+  const grown = (seconds: number) =>
+    outer ? (seconds === 0 ? 1 : clamp(held / (seconds * 1000), 0, 1)) : 0
+  const ramp = grown(p.ramp)
+  const boost = boostAt(p, aim)
   const scale = r ? response(p, r) / r : 0
   const finals = p.id === 'finals'
   const apex = p.id === 'apex' ? clamp(held / apexBoost.ramp, 0, 1) * apexBoost.yaw : 0
-  const extra = hasBoost(p.id) ? boostRate(p) * ramp : 0
+  const extra = hasBoost(p.id) ? boostRate(p) * grown(boost.ramp) : 0
   const acceleration = finals ? p.acceleration / 100 : diceGain(p)
   const gain = (1 + acceleration * ramp) / (1 + acceleration)
   return {
     x: x * scale * gain,
     y: y * scale * (finals ? gain : 1),
     outer,
-    extraX: extra ? x * scale * p.boost * extra : outer ? x * scale * apex : 0,
-    extraY: y * scale * p.boostY * extra,
+    extraX: extra ? x * scale * boost.x * extra : outer ? x * scale * apex : 0,
+    extraY: y * scale * boost.y * extra,
   }
 }
 export function verticalConversion(data: Pair) {

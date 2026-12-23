@@ -783,6 +783,7 @@ for (const side of sides) {
         if (side === 'to') p.auto = false
       }
       if (name === 'adsFov') p.adsFov = field.value === 'affected' ? 'affected' : 'independent'
+      if (name === 'focal') p.focal = field.value === 'true'
       if (name === 'smoothing') p.smoothing = field.value === 'true'
       render()
       return
@@ -795,7 +796,18 @@ for (const side of sides) {
     const value = factor === 1 ? field.valueAsNumber : Math.round(field.valueAsNumber * factor)
     if (
       mode === 'pad' &&
-      ['inner', 'outer', 'axial', 'acceleration', 'boost', 'boostY', 'ramp'].includes(name)
+      [
+        'inner',
+        'outer',
+        'axial',
+        'acceleration',
+        'boost',
+        'boostY',
+        'ramp',
+        'zoomBoost',
+        'zoomBoostY',
+        'zoomRamp',
+      ].includes(name)
     ) {
       if (side === 'to') {
         p.auto = false
@@ -1049,7 +1061,7 @@ function controller(dt: number) {
   const data = pair(),
     horizontal = conversion(data, 'pad'),
     vertical = verticalConversion(data)
-  const v = stick(data[sides[live]], gp.axes[2] ?? 0, gp.axes[3] ?? 0, held)
+  const v = stick(data[sides[live]], gp.axes[2] ?? 0, gp.axes[3] ?? 0, held, aim)
   held = v.outer ? held + dt * 1000 : 0
   const p = data[sides[live]]
   const top = live ? horizontal.output : horizontal.input

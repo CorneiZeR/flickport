@@ -85,6 +85,9 @@ const de: Ui = {
   boost: 'Horizontaler Boost',
   boostY: 'Vertikaler Boost',
   ramp: 'Anlaufzeit',
+  zoomBoost: 'Horizontaler Boost beim Zielen',
+  zoomBoostY: 'Vertikaler Boost beim Zielen',
+  zoomRamp: 'Anlaufzeit beim Zielen',
   graph: 'Stick-Reaktion',
   rightStick: 'Rechter Stick',
   response: 'Reaktion',
@@ -136,6 +139,7 @@ const de: Ui = {
   ads: 'Multiplikator beim Zielen',
   adsNone:
     'Die Zielformel dieses Spiels ist nicht veröffentlicht. Auf dem Schießstand bleibt die Geschwindigkeit am Fadenkreuz wie aus der Hüfte.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Sichtfeld beim Zielen',
   independent: 'Unabhängig',
   affected: 'Abhängig',
@@ -267,6 +271,8 @@ const de: Ui = {
     curve:
       'Wie die Kamera auf die Neigung des Sticks reagiert. Linear: halbe Neigung, halbe Geschwindigkeit. Bei anderen Kurven dreht eine leichte Neigung meist langsamer, das erleichtert das Zielen. Wähle dieselbe wie im Spiel.',
     ads: 'Kameratempo beim Blick durchs Visier. Eine höhere Zahl ist schneller. Jede Vergrößerung (1x, 2x, 4x) kann einen eigenen Wert haben. Im Spiel nie geändert? Dann lass es auch hier.',
+    focal:
+      'Ob ein stärkeres Visier die Kamera passend zur Vergrößerung verlangsamt. Stelle es wie im Spiel ein, getrennt für Maus und Controller. Meist ist es an.',
     adsFov:
       'Was du im Visier siehst, wenn du das Sichtfeld änderst. Unabhängig: im Visier immer gleich. Abhängig: Je weiter die normale Sicht, desto weiter auch im Visier. Stelle es wie im Spiel ein.',
     coefficient:
@@ -307,7 +313,7 @@ const de: Ui = {
     cod: 'Die Multiplikatoren gelten für den ADS-Empfindlichkeitstyp Relative. Mit Legacy stimmen die Visiere nicht überein.',
     uni: 'Die Multiplikatoren beim Zielen gelten mit eingeschaltetem Uniform Soldier Aiming.',
     finals:
-      'Schalte Mouse Focal Length Sensitivity Scaling ein. Die Multiplikatoren beim Zielen sind dafür berechnet.',
+      'Stelle Focal Length Sensitivity Scaling hier wie im Spiel ein. Davon hängt ab, wie die Multiplikatoren beim Zielen umgerechnet werden.',
     destiny: 'Schalte Mouse Smoothing in den Spieleinstellungen aus.',
     delta:
       'Die Geschwindigkeit aus der Hüfte hängt vom Sichtfeld und vom Monitordistanz-Koeffizienten ab. Trage beide wie im Spiel ein. Stelle ADS Sensitivity Type auf MDV.',

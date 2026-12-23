@@ -34,6 +34,8 @@ export type Law = {
   step: number
   kind: 'linear' | 'distance' | 'pubg' | 'angle'
   scale: number
+  // The game can turn off scaling with the zoom, and then the value applies to the turn speed.
+  focal?: boolean
   // 'angle': speed follows the field of view itself, measured at this aspect ratio.
   basis?: number
 }
@@ -120,16 +122,19 @@ const apex = law(
   [0.1, 10, 0.1],
 )
 const rivals = law([{ zoom: 2, label: '2x', key: 'ads', match: 1 }], 1, [0.01, 10, 0.01])
-// With Mouse Focal Length Sensitivity Scaling on. The scoped slider goes up to 200, default 150.
-const finals = law(
-  [
-    { zoom: 1, label: '1x', key: 'ads', match: 100 },
-    { zoom: 8, label: '8x', key: 'scoped', match: 100 },
-  ],
+// Iron sights and most optics zoom in 1.5x. Only the SR-84 has the 8x scope.
+const finalsStops: Stop[] = [
+  { zoom: 1.5, label: '1x', key: 'ads', match: 100 },
+  { zoom: 8, label: '8x', key: 'scoped', match: 100 },
+]
+const finals = law(finalsStops, 100, [1, 100, 1], { focal: true }, { scoped: { value: 150, max: 200 } })
+// Defaults come from saved profiles, the limits repeat the mouse ones. See RESEARCH.md.
+const finalsPad = law(
+  finalsStops,
   100,
   [1, 100, 1],
-  {},
-  { scoped: { value: 150, max: 200 } },
+  { focal: true },
+  { ads: { value: 60 }, scoped: { value: 60, max: 200 } },
 )
 const destiny = law(
   [1.4, 2, 4, 5].map((zoom) => ({ zoom, label: zoom + 'x', key: 'ads', match: 1 })),
@@ -193,17 +198,15 @@ export function adsLaw(id: string, mode: Mode): Law | null {
   if (id.startsWith('bf')) return battlefield
   if (id === 'ow') return overwatch
   if (id === 'r6') return siege
+  if (id === 'finals') return mode === 'pad' ? finalsPad : finals
   // The stick settings of the remaining games use other, unpublished scales.
   if (mode === 'pad') return null
   if (id === 'cs2' || id === 'csgo') return source([45, 40, 15, 10])
   if (id === 'tf2') return source([20])
   return (
-    (
-      { val: valorant, apex, rivals, pubg, finals, destiny, fn: fortnite, rust, delta } as Record<
-        string,
-        Law
-      >
-    )[id] ?? null
+    ({ val: valorant, apex, rivals, pubg, destiny, fn: fortnite, rust, delta } as Record<string, Law>)[
+      id
+    ] ?? null
   )
 }
 // Menu name of the coefficient: a position on the screen where both speeds are equal.
@@ -241,7 +244,7 @@ function unit(p: Profile, l: Law, stop: Stop, hip: number) {
     return at ? (Math.atan(at / zoom) * zoom) / Math.atan(at) : 1
   }
   // The multiplier is a share of the hip speed when the sight has a fixed angle.
-  if (stop.angle) return (l.value / stop.match!) * zoom
+  if (stop.angle || (l.focal && !p.focal)) return (l.value / stop.match!) * zoom
   return l.value / stop.match!
 }
 export const adsValue = (p: Profile, l: Law, key: string) =>

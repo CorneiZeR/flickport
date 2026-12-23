@@ -40,6 +40,7 @@ import {
   game,
   games,
   hasBoost,
+  hasZoomBoost,
   limits,
   canStretch,
   picture,
@@ -147,6 +148,9 @@ const shared: Record<string, Help> = {
   cmB: 'path',
   seconds: 'time',
   seconds2: 'time',
+  zoomBoost: 'boost',
+  zoomBoostY: 'boostY',
+  zoomRamp: 'ramp',
 }
 // Stands after the control, so that the label still belongs to the control.
 function help(name: string, key: string) {
@@ -201,6 +205,12 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ])}</div>`
     : ''
   const law = adsLaw(p.id, mode)
+  const scaling = law?.focal
+    ? `<div class="grid view">${choice(t.focal, 'focal', String(p.focal), [
+        ['true', t.on],
+        ['false', t.off],
+      ])}</div>`
+    : ''
   if (!law) return `<div class="ads"><h3>${t.ads}</h3><p>${t.adsNone}</p>${view}</div>`
   const names: Record<string, string> = { ads: 'ADS', zoom: t.adsZoom, scoped: t.adsScoped }
   const cells = law.keys.map(({ key, label, min, max }) => {
@@ -209,7 +219,7 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${min}" max="${max}" required></span></label>`
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
-  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
+  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}${scaling}</div>`
 }
 // Resolution and scaling of one game, shown in the settings of the range.
 export function pictureInput(p: Profile, side: string, own: boolean) {
@@ -414,7 +424,12 @@ function options(p: Profile, mode: Mode, side: string, sens: number) {
             : '') +
           field(t.boost, 'boost', 0, boostMax(p.id), p.id === 'fn' ? '%' : '') +
           field(t.boostY, 'boostY', 0, boostMax(p.id), p.id === 'fn' ? '%' : '') +
-          field(t.ramp, 'ramp', 0, 5, t.s, p.id === 'fn' ? '0.01' : '0.1')
+          field(t.ramp, 'ramp', 0, 5, t.s, p.id === 'fn' ? '0.01' : '0.1') +
+          (hasZoomBoost(p.id)
+            ? field(t.zoomBoost, 'zoomBoost', 0, boostMax(p.id)) +
+              field(t.zoomBoostY, 'zoomBoostY', 0, boostMax(p.id)) +
+              field(t.zoomRamp, 'zoomRamp', 0, 5, t.s, '0.1')
+            : '')
         : ''
   // The target ratio is a result and is shown with the other hints.
   const ratio = m.ratio && side === 'from' ? field(t.ratio, 'ratio', 1, 100, '%', '0.1') : ''
