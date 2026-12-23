@@ -100,6 +100,8 @@ try {
       assert.equal(await tab.locator('#pad').getAttribute('aria-current'), 'page')
       await tab.locator('#resultY').waitFor()
       assert.ok(await tab.evaluate(() => window.kept))
+      const icon = await tab.locator('link[rel=icon]').evaluate((link) => link.href)
+      assert.equal(new URL(icon).pathname, '/mark.svg')
       const other = path === 'fr/' ? 'es' : 'fr'
       await tab.locator('#lang').selectOption(other)
       await tab.waitForURL((url) => url.pathname === `/${other}/controller/`)

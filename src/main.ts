@@ -302,6 +302,9 @@ function controls() {
         : t.padWaiting
   $('field').classList.toggle('running', active)
 }
+// Relative addresses would point elsewhere once a tab changes the page address.
+for (const el of document.querySelectorAll<HTMLLinkElement>('link[href]')) el.href = el.href + ''
+for (const el of document.querySelectorAll<HTMLImageElement>('.intro img')) el.src = el.src + ''
 function changeMode(m: Mode) {
   stop()
   mode = m
