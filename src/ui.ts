@@ -1,0 +1,362 @@
+import {
+  createElement,
+  Mouse,
+  Gamepad2,
+  Settings2,
+  Volume2,
+  VolumeX,
+  ArrowLeftRight,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+  Expand,
+  Shrink,
+  Crosshair,
+  Play,
+  Pause,
+  Search,
+  X,
+  Ruler,
+  SlidersHorizontal,
+} from 'lucide'
+import {
+  zoneFactor,
+  controllerMenu,
+  isCod,
+  curveMenuName,
+  mouseLabel,
+  fovMatters,
+  hasMouseCalibration,
+  cameraMenu,
+} from './menus'
+import { picker, t } from './i18n'
+import { game, games, limits, type Mode, type Profile, type Pair } from './model'
+const icons = {
+  Mouse,
+  Gamepad2,
+  Settings2,
+  Volume2,
+  VolumeX,
+  ArrowLeftRight,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  RotateCcw,
+  Expand,
+  Shrink,
+  Crosshair,
+  Play,
+  Pause,
+  Search,
+  X,
+  Ruler,
+  SlidersHorizontal,
+}
+export function icon(name: keyof typeof icons, size = 18) {
+  const el = createElement(icons[name])
+  el.setAttribute('width', String(size))
+  el.setAttribute('height', String(size))
+  el.setAttribute('stroke-width', '1.85')
+  el.setAttribute('aria-hidden', 'true')
+  return el.outerHTML
+}
+const logos = import.meta.glob<string>('./logos/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+export function mark(id: string) {
+  // The name is always printed next to the logo, so the image stays decorative.
+  return `<img class="mark" src="${logos[`./logos/${id}.webp`]}" alt="" width="64" height="36" decoding="async">`
+}
+export const tabs = `
+<div class="tabs" role="group" aria-label="${t.device}"><button id="mouse">${icon('Mouse')}${t.mouse}</button><button id="pad">${icon('Gamepad2', 21)}${t.pad}</button></div>
+<button id="audio" class="square"></button>
+${picker}`
+export const page = `
+<div id="status" hidden></div>
+<section class="pair" aria-label="${t.games}">
+  <article id="from"></article>
+  <button id="swap" title="${t.swap}" aria-label="${t.swap}">${icon('ArrowLeftRight', 20)}</button>
+  <article id="to"></article>
+</section>
+<div id="warnings" role="status" hidden></div>
+<section id="range" aria-label="${t.range}">
+  <div class="sim">
+    <div id="field"><canvas id="canvas" aria-label="${t.canvas}"></canvas>
+      <div class="hud">
+        <div class="chip" id="fps" title="${t.fps}"><b>—</b> FPS</div>
+        <div class="switch" role="group" aria-label="${t.whose}">
+          <button id="live0"></button><kbd title="${t.switchSettings}">Q</kbd><button id="live1"></button>
+        </div>
+        <div class="tools">
+          <button id="reset" title="${t.reset} (R)" aria-label="${t.reset}">${icon('RotateCcw', 18)}</button>
+          <button id="settings" >${icon('Settings2', 19)}</button>
+          <button id="targets" title="${t.rangeSettings}" aria-label="${t.rangeSettings}">${icon('SlidersHorizontal', 18)}</button>
+          <button id="expand" title="${t.fullscreen}" aria-label="${t.fullscreen}">${icon('Expand', 18)}</button>
+        </div>
+        <div class="aim"></div><div class="hit"></div>
+        <div class="live" id="live" aria-live="polite"></div>
+        <div class="chip turn" id="turn"></div>
+      </div>
+      <div class="loading" id="loading"><i></i>${t.loading}</div>
+    </div>
+    <div class="controls"><div id="tips"></div><button id="start" class="primary"></button>
+    <div id="device"></div></div>
+  </div>
+</section>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+`
+export function input(
+  label: string,
+  key: string,
+  value: number,
+  min: number,
+  max: number,
+  suffix = '',
+  step = 'any',
+) {
+  return `<label>${label}<span class="input"><input type="number" title="${min} – ${max}" inputmode="decimal" data-key="${key}" value="${value}" step="${step}" min="${min}" max="${max}" required>${suffix ? '<em>' + suffix + '</em>' : ''}</span></label>`
+}
+function output(label: string, id: string, suffix = '') {
+  return `<label>${label}<span class="input result"><output id="${id}" aria-live="polite"></output>${suffix ? '<em>' + suffix + '</em>' : ''}<button type="button" class="copy" data-copy="${id}" aria-label="${t.copy}" title="${t.copy}">${icon('Copy', 17)}</button></span></label>`
+}
+function choice(
+  label: string,
+  key: string,
+  value: string,
+  items: readonly (readonly [string, string])[],
+) {
+  return `<label>${label}<select data-key="${key}">${items.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`
+}
+function cameraInput(p: Profile) {
+  if (p.id === 'cs2' || p.id === 'csgo')
+    return choice(t.aspect, 'aspect', String(p.aspect), [
+      [String(16 / 9), '16:9'],
+      [String(4 / 3), '4:3 ' + t.stretched],
+      [String(16 / 10), '16:10 ' + t.stretched],
+    ])
+  const menu = cameraMenu(p.id)
+  return menu ? input(t.fov, 'fov', p.fov, menu.min, menu.max, '°', '1') : ''
+}
+function curveInput(p: Profile) {
+  const menu = controllerMenu(p.id)!
+  if (!menu.curves.length) return ''
+  return choice(
+    p.id === 'r6' ? t.rotation : t.curve,
+    'curve',
+    p.curve,
+    menu.curves.map((c) => [c, t.curves[c]] as const),
+  )
+}
+export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: boolean) {
+  const p = pair[side],
+    g = game(p.id),
+    from = side === 'from',
+    mouse = mode === 'mouse'
+  const { min, max, step } = limits(p, mode)
+  const menu = controllerMenu(p.id)
+  const bf = p.id.startsWith('bf')
+  const pct = (bf && (!mouse || p.id !== 'bf3')) || p.id === 'fn'
+  const sensitivity = (text: string, y = false) =>
+    from
+      ? input(
+          text,
+          y ? 'y' : 'sens',
+          y ? pair.y : pair.sens,
+          min,
+          max,
+          pct ? '%' : '',
+          mouse && step < 1 ? 'any' : String(step),
+        )
+      : output(text, y ? 'resultY' : 'result', pct ? '%' : '')
+  const label =
+    p.id === 'bf3' && mouse
+      ? t.profileSens
+      : p.id === 'bf3'
+        ? t.joystickSens
+        : bf
+          ? t.infantrySens
+          : p.id === 'finals'
+            ? t.lookSens
+            : t.sens
+  const curve = mouse ? '' : curveInput(p)
+  const showCamera = mouse && fovMatters(p.id)
+  const fields = mouse
+    ? [
+        sensitivity(label),
+        input(t.dpi, 'dpi', p.dpi, 1, 100000, '', '1'),
+        showCamera ? cameraInput(p) : '',
+      ]
+    : [
+        menu?.axes ? sensitivity(t.horizontal) : sensitivity(bf ? label : t.lookSens),
+        menu?.axes ? sensitivity(t.vertical, true) : '',
+        curve,
+      ]
+  return `<div class="eyebrow"><i></i>${from ? t.from : t.to}</div>
+    <button class="select" data-pick="${side}">${mark(p.id)}<span>${g.name}</span>${icon('ChevronDown', 19)}</button>
+    <div class="fields count-${fields.filter(Boolean).length} ${mouse ? '' : 'sticks'}">${fields.join('')}</div>
+    <div class="meta"><span>${icon(mouse ? 'Ruler' : 'RotateCcw', 16)}<b id="${side}Distance"></b>${mouse ? t.cmTurn : t.sTurn}</span>
+      <button data-advanced="${side}" aria-expanded="${advanced}">${t.more} ${icon(advanced ? 'ChevronUp' : 'ChevronDown', 16)}</button></div>
+    ${advanced ? options(p, mode, side) : ''}`
+}
+function note(id: string) {
+  const notes: Record<string, string | undefined> = t.notes
+  const text = notes[id] ?? (id.startsWith('bf') ? t.notes.bf : '')
+  return text && `<p>${text}</p>`
+}
+function options(p: Profile, mode: Mode, side: string) {
+  const g = game(p.id)
+  const field = (label: string, key: keyof Profile, min: number, max: number, suffix = '', step = '1') =>
+    input(label, key, (p[key] as number) / zoneFactor(p, key), min, max, suffix, step)
+  const camera = cameraInput(p)
+  if (mode === 'mouse') {
+    const cod = hasMouseCalibration(p.id)
+    return `<div class="extra">
+      <p class="menu-name">${mouseLabel(p.id)}</p>
+      ${note(p.id)}
+      <div class="grid">${fovMatters(p.id) ? '' : camera}${
+        p.id === 'r6' ? field(t.unit, 'unit', 0.000001, 1, '', 'any') : ''
+      }
+        ${
+          cod
+            ? field(t.accel, 'accel', 0, 100, '', '0.01') +
+              field(t.filtering, 'filtering', 0, 10) +
+              (p.id === 'bo4'
+                ? ''
+                : choice(t.smoothing, 'smoothing', String(p.smoothing), [
+                    ['false', t.off],
+                    ['true', t.on],
+                  ]))
+            : ''
+        }
+      </div>
+      ${cod ? `<p>${t.processing}</p>` : ''}
+      ${calibration(p, mode)}
+    </div>`
+  }
+  const m = controllerMenu(p.id)!
+  let zone = ''
+  switch (m.zone) {
+    case 'decimal':
+      zone =
+        field(t.stickMin, 'inner', 0, 0.99, '', '0.01') + field(t.stickMax, 'outer', 0.01, 1, '', '0.01')
+      break
+    case 'threshold':
+      zone = field(t.stickMin, 'inner', 0, 50) + field(t.stickMax, 'outer', 1, 100)
+      break
+    case 'dice':
+      zone =
+        field(t.centerDead, 'inner', 0, 95, '%') +
+        field(t.axialDead, 'axial', 0, 95, '%') +
+        field(t.maxInput, 'outer', 1, 100, '%')
+      break
+    case 'finals':
+      zone = field(t.innerDead, 'inner', 0, 95)
+      break
+    case 'percent':
+      zone = field(t.rightDead, 'inner', 0, 95, '%')
+      break
+  }
+  const accel =
+    m.acceleration === 'dice'
+      ? field(p.id === 'bf1' || p.id === 'bfV' ? t.stickAccel : t.sideAccel, 'acceleration', 0, 100, '%')
+      : m.acceleration === 'finals'
+        ? field(t.lookAccel, 'acceleration', 0, 100, '%') +
+          field(t.boost, 'boost', 0, 500) +
+          field(t.boostY, 'boostY', 0, 500) +
+          field(t.ramp, 'ramp', 0, 5, t.s, '0.1')
+        : ''
+  return `<div class="extra">
+    <p class="menu-name">${m.label}${m.curves.length ? ' · ' + curveMenuName(p.id) : ''}</p>
+    <div class="grid">${zone}${accel}${camera}</div>
+    <div class="graph"><svg viewBox="0 0 240 80" aria-label="${t.graph}">
+    <path d="M0 40h240M60 0v80M120 0v80M180 0v80M0 80L240 0" fill="none" stroke="#363a41"/>
+    <path id="curve-${side}" fill="none" stroke="#bef64b" stroke-width="2"/>
+    <circle id="point-${side}" cx="0" cy="80" r="4" fill="white"/></svg>
+    <span>${t.rightStick}<b id="raw-${side}">0%</b>${t.response}<b id="out-${side}">0%</b></span></div>
+    <p>${t.graphNote} ${m.curves.length ? '' : t.fixedNote}</p>
+    ${side === 'to' && (zone || accel || m.curves.length) ? '<button class="sync" id="sync">' + (p.auto ? t.autoOn : t.autoOff) + '</button>' : ''}
+    ${calibration(p, mode)}
+  </div>`
+}
+function calibration(p: Profile, mode: Mode) {
+  const mouse = mode === 'mouse',
+    enabled = mouse ? p.measured : p.timed
+  const { min, max, step } = limits(p, mode)
+  const sens = (label: string, key: 'a' | 'b' | 'ref' | 'ref2') =>
+    input(label, key, p[key], min, max, '', mouse ? 'any' : String(step))
+  return `<div class="measure"><label class="toggle"><input data-key="${mouse ? 'measured' : 'timed'}" type="checkbox" ${enabled ? 'checked' : ''}>${t.measure}</label>
+    ${
+      enabled
+        ? mouse
+          ? `<p>${t.measureMouse}</p>
+    <div class="grid">${sens(t.sensN(1), 'a')}${input(t.pathN(1), 'cmA', p.cmA, 0.01, 10000, t.cm)}${sens(t.sensN(2), 'b')}${input(t.pathN(2), 'cmB', p.cmB, 0.01, 10000, t.cm)}</div>`
+          : `<p>${t.measurePad}</p>
+     <div class="grid">${sens(t.sens, 'ref')}${input(t.turnTime, 'seconds', p.seconds, 0.05, 120, t.s)}${p.second ? sens(t.sensN(2), 'ref2') + input(t.turnTime2, 'seconds2', p.seconds2, 0.05, 120, t.s) : ''}</div>
+     <label class="toggle"><input data-key="second" type="checkbox" ${p.second ? 'checked' : ''}>${t.second}</label>`
+        : ''
+    }
+  </div>`
+}
+// Search terms in any interface language.
+const aliases: Record<string, string> = {
+  cs2: 'кс2 counter strike контр страйк 反恐精英',
+  csgo: 'ксго 反恐精英',
+  val: 'валорант 无畏契约 瓦罗兰特',
+  apex: 'апекс 英雄',
+  fn: 'фортнайт 堡垒之夜',
+  ow: 'овервотч overwatch 守望先锋',
+  r6: 'осада сидж siege радуга 彩虹六号 围攻',
+  tarkov: 'тарков 塔科夫',
+  pubg: 'пубг пабг 绝地求生',
+  destiny: 'дестини 命运',
+  rust: 'раст 腐蚀',
+  rivals: 'марвел ривалс 漫威争锋',
+  deadlock: 'дедлок',
+  delta: 'дельта форс 三角洲行动',
+  arc: 'арк рейдерс',
+  hunt: 'хант 猎杀对决',
+  halo: 'хало 光环',
+  tf2: 'тф2 军团要塞',
+  finals: 'файналс 最终决战',
+  bf6: 'бф6',
+  bfV: 'battlefield 5',
+  mw: 'mw1 modern warfare 1',
+  mw2: 'modern warfare 2',
+  mw3: 'modern warfare 3',
+  wz: 'cod warzone варзон 战区',
+}
+const series = (id: string) =>
+  isCod(id) ? 'колда калл оф дьюти 使命召唤' : id.startsWith('bf') ? 'батлфилд батла 战地' : ''
+export function gameList(query: string, current: string, mode: Mode) {
+  const clean = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+  return (
+    games
+      .filter((g) => mode === 'mouse' || controllerMenu(g.id))
+      .filter((g) =>
+        clean(
+          g.name +
+            ' ' +
+            g.id +
+            ' ' +
+            g.tag +
+            ' ' +
+            g.name.replace('Call of Duty:', 'cod').replace('Battlefield V', 'bf5') +
+            ' ' +
+            (aliases[g.id] ?? '') +
+            ' ' +
+            series(g.id),
+        ).includes(clean(query)),
+      )
+      .map(
+        (g) =>
+          `<button data-game="${g.id}">${mark(g.id)}${g.name}${g.id === current ? icon('Check') : ''}</button>`,
+      )
+      .join('') || `<p>${t.notFound}</p>`
+  )
+}

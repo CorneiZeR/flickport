@@ -1,0 +1,842 @@
+import '@fontsource-variable/inter'
+import './style.css'
+import {
+  conversion,
+  defaults,
+  game,
+  games,
+  limits,
+  mouseGain,
+  padTrust,
+  matchControls,
+  verticalConversion,
+  screen,
+  filterMouse,
+  initialSensitivity,
+  profile,
+  stick,
+  speed,
+  response,
+  type Mode,
+  type Profile,
+} from './model'
+import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
+import { card, gameList, icon, page, tabs } from './ui'
+import { buttons, layout, shortName, type Labels } from './gamepad'
+import { openLanguage, t } from './i18n'
+import type { Lang } from './i18n/langs'
+import { play } from './sound'
+import { readLink, writeLink } from './link'
+import type { createRange } from './range'
+
+const $ = (id: string) => document.getElementById(id)!
+$('app').innerHTML = page
+$('modes').innerHTML = tabs
+const canvas = $('canvas') as HTMLCanvasElement
+const modal = $('modal') as HTMLDialogElement
+const sides = ['from', 'to'] as const
+const advanced = { from: false, to: false }
+const key = 'flickport.v1'
+const initial = () => ({
+  values: {} as Record<string, { sens: number; y: number }>,
+  profiles: {} as Record<string, Profile>,
+  mouse: defaults('mouse'),
+  pad: defaults('pad'),
+  audio: true,
+  raw: true,
+  factor: 1,
+  interval: 3,
+  dot: '#baff38',
+  linked: true,
+  labels: 'auto' as Labels,
+  // Claw grip: shoulder buttons and triggers trade places.
+  claw: false,
+})
+let config = initial()
+try {
+  const c = JSON.parse(localStorage.getItem(key) ?? 'null')
+  if (
+    c &&
+    /^[#][0-9a-f]{6}$/i.test(c.dot) &&
+    ['mouse', 'pad'].every((m) => sides.every((k) => games.some((g) => g.id === c[m]?.[k]?.id)))
+  )
+    config = { ...initial(), ...c }
+  // Fields added in later releases get their default value.
+  for (const m of ['mouse', 'pad'] as const)
+    for (const k of sides) config[m][k] = { ...profile(config[m][k].id), ...config[m][k] }
+} catch {
+  /* Local storage may be blocked. */
+}
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(config))
+  } catch {
+    /* session only */
+  }
+}
+let mode: Mode = 'mouse'
+// Index of the game whose settings drive the camera.
+let live = 0
+const stats = [
+  { hits: 0, shots: 0 },
+  { hits: 0, shots: 0 },
+]
+let active = false,
+  valid = true,
+  padName = '',
+  errorTimer = 0
+let expanded = false
+let range: Awaited<ReturnType<typeof createRange>> | undefined
+async function loadRange() {
+  try {
+    const { createRange } = await import('./range')
+    range = await createRange(canvas)
+    range.resize()
+    $('loading').remove()
+    controls()
+  } catch (e) {
+    console.error(e)
+    $('loading').remove()
+    $('field').classList.add('failed')
+    const message = document.createElement('p')
+    message.className = 'fail'
+    message.textContent =
+      e instanceof Error && e.message === 'ViewModelLoadError' ? t.modelFailed : t.webglFailed
+    $('field').append(message)
+  }
+}
+function pair() {
+  return config[mode]
+}
+function notify(msg: string) {
+  $('toast').textContent = msg
+  clearTimeout(errorTimer)
+  errorTimer = window.setTimeout(() => ($('toast').textContent = ''), 3500)
+}
+function fmt(n: number, places = 3) {
+  return Number(n.toFixed(places)).toString()
+}
+function display(n: number, p: Profile) {
+  const step = limits(p, mode).step
+  return step === 0.01 ? n.toFixed(2) : fmt(n, 6)
+}
+function reset() {
+  range?.reset()
+  for (const s of stats) s.hits = s.shots = 0
+  updateSwitch()
+}
+function updateSwitch() {
+  const data = pair()
+  const a = conversion(data, mode)
+  sides.forEach((s, i) => {
+    const value = i ? a.result : data.sens
+    const { hits, shots } = stats[i]
+    const button = $('live' + i)
+    button.setAttribute('aria-pressed', String(live === i))
+    button.innerHTML = `<span>${game(data[s].id).name.replace('Call of Duty: ', '')}</span><small>${valid ? display(value, data[s]) : '—'}<i></i>${hits} / ${shots}${shots ? ' · ' + Math.round((100 * hits) / shots) + '%' : ''}</small>`
+  })
+  $('turn').hidden = !valid
+  if (valid) {
+    const turn = 360 / (live ? a.output : a.input)
+    $('turn').textContent =
+      (mode === 'mouse' ? `${turn.toFixed(2)} ${t.cm}` : `≈ ${turn.toFixed(2)} ${t.s}`) + ' ' + t.perTurn
+  }
+}
+function setLive(next: number, announce = true) {
+  if (live === next) return
+  live = next
+  held = 0
+  filtered = { x: 0, y: 0 }
+  updateSwitch()
+  if (!announce) return
+  if (config.audio) play('switch')
+  const label = $('live')
+  label.textContent = game(pair()[sides[live]].id).name
+  label.classList.remove('show')
+  void label.offsetWidth
+  label.classList.add('show')
+}
+function render() {
+  const data = pair()
+  $('settings').title = mode === 'pad' ? t.padSettings : t.mouseSettings
+  $('settings').setAttribute('aria-label', $('settings').title)
+  if (mode === 'pad' && data.to.auto) matchControls(data.from, data.to)
+  for (const name of ['mouse', 'pad']) $(name).setAttribute('aria-pressed', String(name === mode))
+  sides.forEach((s) => ($(s).innerHTML = card(s, data, mode, advanced[s])))
+  $('audio').innerHTML = icon(config.audio ? 'Volume2' : 'VolumeX', 20)
+  $('audio').title = config.audio ? t.soundOff : t.soundOn
+  $('audio').setAttribute('aria-label', $('audio').title)
+  $('audio').setAttribute('aria-pressed', String(config.audio))
+  $('status').hidden = mode === 'mouse'
+  updateStatus()
+  document.documentElement.style.setProperty('--aim', config.dot)
+  calculate()
+}
+function updateStatus() {
+  if (mode === 'pad') $('status').textContent = padName ? t.connected(shortName(padName)) : t.connect
+}
+function calculate() {
+  const data = pair()
+  const { from, to } = data,
+    mouse = mode === 'mouse'
+  const a = conversion(data, mode),
+    b = mouse ? { ...a, ratio: null } : verticalConversion(data)
+  const warnings: string[] = []
+  valid = !document.querySelector('.pair input:invalid') && a.input > 0 && a.output > 0
+  if (!mouse && (from.inner >= from.outer || to.inner >= to.outer)) {
+    valid = false
+    warnings.push(t.warn.stick)
+  }
+  if (mouse && [from, to].some((p) => p.measured && (p.a >= p.b || p.cmA <= p.cmB))) {
+    valid = false
+    warnings.push(t.warn.path)
+  }
+  if (
+    !mouse &&
+    [from, to].some((p) => p.timed && p.second && (p.ref2 <= p.ref || p.seconds2 >= p.seconds))
+  ) {
+    valid = false
+    warnings.push(t.warn.time)
+  }
+  if (!mouse && (!Number.isFinite(b.output) || b.output <= 0 || b.input <= 0)) valid = false
+  if (!mouse)
+    for (const side of sides) {
+      const p = data[side]
+      if (advanced[side] && p.outer > p.inner) {
+        const path = Array.from(
+          { length: 101 },
+          (_, i) => (i ? 'L' : 'M') + i * 2.4 + ' ' + (80 - 80 * response(p, i / 100)),
+        ).join(' ')
+        $('curve-' + side).setAttribute('d', path)
+      }
+    }
+  if (!valid && active) stop()
+  if (!valid && !warnings.length) {
+    const bad = document.querySelector<HTMLInputElement>('.pair input:invalid')
+    warnings.push(
+      bad ? t.warn.limits(bad.min, bad.max, bad.step === 'any' ? '' : bad.step) : t.warn.invalid,
+    )
+  }
+  if (valid) {
+    if (a.outside || (!mouse && b.outside)) warnings.push(t.warn.outside)
+    if (Math.abs(a.error) > 0.005)
+      warnings.push(t.warn.rounding((a.error > 0 ? '+' : '') + a.error.toFixed(2)))
+    if (!mouse && Math.abs(b.error) > 0.005) warnings.push(t.warn.vertical(b.error.toFixed(2)))
+    const rough = mouse
+      ? [from, to].filter((p) => !p.measured && game(p.id).trust !== 'high').map((p) => game(p.id).name)
+      : []
+    if (rough.length) warnings.push(t.warn.rough([...new Set(rough)]))
+    if (mouse && to.id === 'r6' && !to.measured && !a.outside && Math.abs(a.error) > 0.005)
+      warnings.push(t.warn.siege(((to.unit * a.input) / a.output).toFixed(6)))
+    if (mouse && (!config.raw || [from, to].some((p) => p.accel || p.filtering || p.smoothing)))
+      warnings.push(t.warn.processed)
+    if (mouse && [from, to].some((p) => p.measured)) warnings.push(t.warn.measured)
+    if (!mouse) {
+      if (b.ratio !== null) warnings.push(t.warn.setRatio(b.ratio))
+      if (controllerMenu(from.id)?.ratio) warnings.push(t.warn.usedRatio(from.ratio))
+      if (
+        !controllerMenu(to.id)?.axes &&
+        !controllerMenu(to.id)?.ratio &&
+        Math.abs(b.input - a.input) > 0.001
+      )
+        warnings.push(t.warn.oneAxis)
+      const unknown = [
+        padTrust(from, data.sens) === 'unknown' ? game(from.id).name : '',
+        padTrust(to, a.result) === 'unknown' ? game(to.id).name : '',
+      ].filter(Boolean)
+      if (unknown.length && from.id !== to.id) warnings.push(t.warn.unknown(unknown))
+      else if (isCod(from.id) !== isCod(to.id)) warnings.push(t.warn.community)
+      if (from.id === 'apex' && from.id !== to.id) warnings.push(t.warn.extraYaw)
+      if (to.id === 'apex') {
+        const round = (n: number) => Math.min(500, Math.round(n / 10) * 10)
+        warnings.push(t.warn.alc(round(a.input), round(b.input)))
+      }
+      if (controllerMenu(to.id)?.curves.length && to.auto && from.curve !== to.curve)
+        warnings.push(t.warn.curve)
+      if (from.boost || from.boostY || to.boost || to.boostY) warnings.push(t.warn.boost)
+    }
+    config.values[mode + from.id] = { sens: data.sens, y: data.y }
+    for (const side of sides) {
+      const p = data[side]
+      config.profiles[mode + side + p.id] = { ...p }
+    }
+    save()
+  }
+  $('result').textContent = valid ? display(a.result, to) : '—'
+  if (!mouse && $('resultY')) $('resultY').textContent = valid ? display(b.result, to) : '—'
+  $('fromDistance').textContent = valid
+    ? (!mouse && !from.timed ? '≈ ' : '') + (360 / a.input).toFixed(2)
+    : '—'
+  $('toDistance').textContent = valid
+    ? (!mouse && !to.timed ? '≈ ' : '') + (360 / a.output).toFixed(2)
+    : '—'
+  $('warnings').hidden = !warnings.length
+  $('warnings').textContent = warnings.join('\n')
+  document.querySelectorAll<HTMLButtonElement>('.copy,#swap').forEach((el) => (el.disabled = !valid))
+  updateSwitch()
+  controls()
+}
+function controls() {
+  const mouse = mode === 'mouse'
+  const names = buttons(config.labels, padName, config.claw)
+  $('start').innerHTML = icon(active ? 'Pause' : 'Play', 18) + (active ? t.stop : t.start)
+  ;($('start') as HTMLButtonElement).disabled = !valid || !range
+  $('tips').innerHTML = mouse
+    ? icon('Mouse', 17) + `<span>${t.tips(t.lmb, t.rmbOr('<kbd>Q</kbd>'))}</span>`
+    : icon('Gamepad2') +
+      `<span>${t.tips(`<kbd>${names.fire}</kbd>`, `<kbd>${names.change}</kbd>`)}</span>`
+  $('device').innerHTML = active
+    ? `<kbd>${mouse ? 'Esc' : names.back}</kbd> ${t.finish}`
+    : mouse
+      ? `<kbd>R</kbd> ${t.resetShort}`
+      : padName
+        ? t.padReady
+        : t.padWaiting
+  $('field').classList.toggle('running', active)
+}
+function changeMode(m: Mode) {
+  stop()
+  mode = m
+  advanced.from = advanced.to = false
+  render()
+  reset()
+  share()
+}
+$('mouse').onclick = () => changeMode('mouse')
+$('pad').onclick = () => changeMode('pad')
+$('audio').onclick = () => {
+  config.audio = !config.audio
+  render()
+  save()
+  if (config.audio) play('hit')
+}
+$('lang').onchange = (e) => openLanguage((e.target as HTMLSelectElement).value as Lang)
+$('reset').onclick = reset
+sides.forEach((_, i) => ($('live' + i).onclick = () => setLive(i)))
+function expand() {
+  expanded = !expanded
+  $('range').classList.toggle('expanded', expanded)
+  document.body.classList.toggle('wide', expanded)
+  $('expand').innerHTML = icon(expanded ? 'Shrink' : 'Expand', 18)
+  $('expand').title = expanded ? t.collapse : t.fullscreen
+  $('expand').setAttribute('aria-label', $('expand').title)
+}
+$('expand').onclick = expand
+$('swap').onclick = () => {
+  const data = pair()
+  const { result } = conversion(data, mode),
+    vertical = mode === 'pad' ? verticalConversion(data) : null
+  if (mode === 'mouse' && data.from.dpi !== data.to.dpi) config.factor = 1
+  ;[data.from, data.to] = [data.to, data.from]
+  data.sens = result
+  if (vertical) {
+    data.y = vertical.result
+    data.from.ratio = vertical.ratio ?? 100
+    data.to.auto = false
+  }
+  render()
+  reset()
+  share()
+}
+function dialog(title: string, content: string) {
+  stop()
+  modal.innerHTML = `<div class="top"><h2>${title}</h2><button id="close" aria-label="${t.close}">${icon('X', 20)}</button></div>${content}`
+  $('close').onclick = () => modal.close()
+  modal.showModal()
+}
+modal.onclick = (e) => {
+  if (e.target !== modal) return
+  const r = modal.getBoundingClientRect()
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
+    modal.close()
+}
+$('settings').onclick = () => {
+  if (mode === 'pad') {
+    padDialog()
+    return
+  }
+  dialog(
+    t.mouseSettings,
+    `
+    <label class="toggle"><input id="raw" type="checkbox" ${config.raw ? 'checked' : ''}>${t.raw}</label>
+    <p>${t.rawOn}</p>
+    <p>${t.rawOff}</p>
+    <h3>${t.scale}</h3>
+    <p>${t.scaleNote(fmt(config.factor, 5))}</p>
+    <button class="primary" id="calibrate">${t.calibrate}</button>
+    <button class="muted" id="clearFactor">${t.clearScale}</button>`,
+  )
+  $('raw').onchange = (e) => {
+    config.raw = (e.target as HTMLInputElement).checked
+    config.factor = 1
+    modal.close()
+    calculate()
+  }
+  $('clearFactor').onclick = () => {
+    config.factor = 1
+    modal.close()
+    calculate()
+  }
+  $('calibrate').onclick = () => {
+    if (mode !== 'mouse' || !valid || !range) {
+      notify(t.chooseMouse)
+      return
+    }
+    modal.close()
+    void capture(true)
+  }
+}
+function padDialog() {
+  const text = () => {
+    const now = buttons(config.labels, padName, config.claw)
+    $('clawLabel').textContent = t.claw(now.bumpers, now.triggers)
+    $('clawNote').textContent = t.clawNote(now.fire, now.change)
+    controls()
+    save()
+  }
+  const options = [
+    ['auto', t.labelsAuto],
+    ['xbox', 'Xbox'],
+    ['ps', 'PlayStation'],
+  ]
+  dialog(
+    t.padSettings,
+    `<label class="toggle"><input id="claw" type="checkbox" ${config.claw ? 'checked' : ''}><span id="clawLabel"></span></label>
+    <p id="clawNote"></p>
+    <label>${t.labels}<select id="labels">${options.map(([id, name]) => `<option value="${id}" ${config.labels === id ? 'selected' : ''}>${name}</option>`).join('')}</select></label>
+    <p>${t.labelsNote}</p>`,
+  )
+  $('claw').onchange = (e) => {
+    config.claw = (e.target as HTMLInputElement).checked
+    text()
+  }
+  $('labels').onchange = (e) => {
+    config.labels = (e.target as HTMLSelectElement).value as Labels
+    text()
+  }
+  text()
+}
+$('targets').onclick = () => {
+  dialog(
+    t.rangeSettings,
+    `<label>${t.interval}<select id="interval">
+  ${[0, 1, 2, 3, 5, 10].map((n) => `<option value="${n}" ${config.interval === n ? 'selected' : ''}>${n ? n + ' ' + t.s : t.onHit}</option>`).join('')}</select></label>
+  <label>${t.aimColor}<input type="color" value="${config.dot}" id="color"></label>
+  <p>${t.rangeNote}</p>`,
+  )
+  $('interval').onchange = (e) => {
+    config.interval = Number((e.target as HTMLSelectElement).value)
+    save()
+  }
+  $('color').oninput = (e) => {
+    config.dot = (e.target as HTMLInputElement).value
+    document.documentElement.style.setProperty('--aim', config.dot)
+    save()
+  }
+}
+function pick(side: (typeof sides)[number]) {
+  const data = pair(),
+    p = data[side]
+  dialog(
+    side === 'from' ? t.from : t.to,
+    `<div class="input filter">${icon('Search')}<input id="query" autofocus aria-label="${t.search}" placeholder="${t.search}…"></div><div id="list"></div>`,
+  )
+  const search = $('query') as HTMLInputElement
+  const filter = () => ($('list').innerHTML = gameList(search.value, p.id, mode))
+  filter()
+  search.oninput = filter
+  search.focus()
+  $('list').onclick = (e) => {
+    const id = (e.target as Element).closest('button')?.dataset.game
+    if (!id) return
+    modal.close()
+    if (id === p.id) return
+    const saved = config.profiles[mode + side + id]
+    data[side] = saved
+      ? { ...profile(id), ...saved, dpi: p.dpi, measured: saved.measured && saved.dpi === p.dpi }
+      : profile(id, p.dpi)
+    if (mode === 'pad' && side === 'to') data.to.auto = true
+    if (side === 'from') {
+      const menu = controllerMenu(id)
+      const previous = config.values[mode + id]
+      if (previous) Object.assign(data, previous)
+      else if (mode === 'pad' && menu) {
+        data.sens = menu.x
+        data.y = menu.y
+      } else data.sens = initialSensitivity(id)
+      if (mode === 'pad') data.to.auto = true
+    }
+    render()
+    reset()
+    share()
+  }
+}
+for (const side of sides) {
+  const el = $(side)
+  el.onclick = async (e) => {
+    const button = (e.target as Element).closest('button')
+    if (!button) return
+    if (button.id === 'sync') {
+      pair().to.auto = true
+      render()
+    }
+    if (button.dataset.pick) pick(side)
+    if (button.dataset.advanced) {
+      advanced[side] = !advanced[side]
+      render()
+    }
+    if (button.dataset.copy) {
+      const value = $(button.dataset.copy).textContent!
+      try {
+        await navigator.clipboard.writeText(value)
+        button.innerHTML = icon('Check', 17)
+        setTimeout(() => (button.innerHTML = icon('Copy', 17)), 1300)
+      } catch {
+        notify(t.copyFailed(value))
+      }
+    }
+  }
+  el.oninput = (e) => {
+    const field = e.target as HTMLInputElement
+    const name = field.dataset.key
+    if (!name) return
+    const data = pair(),
+      p = data[side]
+    if (field.type === 'checkbox') {
+      if (name === 'second') p.second = field.checked
+      if (name === 'timed') {
+        // Start from the current estimate, so enabling the option changes nothing.
+        if (field.checked && !p.timed) {
+          p.seconds = Number((360 / speed(p, p.ref, 'pad')).toFixed(3))
+          p.seconds2 = Number((360 / speed(p, p.ref2, 'pad')).toFixed(3))
+        }
+        p.timed = field.checked
+      }
+      if (name === 'measured') {
+        if (field.checked && !p.measured) {
+          p.cmA = Number((360 / speed(p, p.a, 'mouse')).toFixed(4))
+          p.cmB = Number((360 / speed(p, p.b, 'mouse')).toFixed(4))
+        }
+        p.measured = field.checked
+      }
+      render()
+      return
+    }
+    if (field.tagName === 'SELECT') {
+      if (name === 'curve') {
+        p.curve = field.value as Curve
+        if (side === 'to') p.auto = false
+      }
+      if (name === 'aspect') p.aspect = Number(field.value)
+      if (name === 'smoothing') p.smoothing = field.value === 'true'
+      render()
+      return
+    }
+    if (!field.validity.valid) {
+      calculate()
+      return
+    }
+    const factor = zoneFactor(p, name)
+    const value = factor === 1 ? field.valueAsNumber : Math.round(field.valueAsNumber * factor)
+    if (
+      mode === 'pad' &&
+      ['inner', 'outer', 'axial', 'acceleration', 'boost', 'boostY', 'ramp'].includes(name)
+    ) {
+      if (side === 'to') {
+        p.auto = false
+        if ($('sync')) $('sync').textContent = t.autoOff
+      }
+    }
+    if (name === 'sens' || name === 'y') data[name] = value
+    else if (name in p) {
+      let redraw = false
+      Object.assign(p, { [name]: value })
+      if (name === 'fov' && p.measured) {
+        p.measured = false
+        redraw = true
+      }
+      if (name === 'dpi') {
+        if (p.measured || (side === 'from' && config.linked && data.to.measured)) {
+          p.measured = false
+          if (side === 'from' && config.linked) data.to.measured = false
+          notify(t.dpiChanged)
+          redraw = true
+        }
+        if (side === 'to') config.linked = data.from.dpi === value
+        if (side === 'from') {
+          config.factor = 1
+          if (config.linked) {
+            data.to.dpi = value
+            ;($('to').querySelector('[data-key="dpi"]') as HTMLInputElement).value = String(value)
+          }
+        }
+      }
+      if (redraw) {
+        render()
+        return
+      }
+    }
+    if (mode === 'pad' && side === 'from' && data.to.auto) {
+      matchControls(data.from, data.to)
+      $('to').innerHTML = card('to', data, mode, advanced.to)
+    }
+    calculate()
+  }
+}
+let filtered = { x: 0, y: 0 }
+let next = 0,
+  previous = 0,
+  held = 0,
+  calibrating = false,
+  travel = 0,
+  lastMouse = 0
+function begin() {
+  reset()
+  active = true
+  previous = performance.now()
+  lastMouse = 0
+  next = previous + config.interval * 1000
+  held = 0
+  filtered = { x: 0, y: 0 }
+  controls()
+}
+function stop() {
+  active = calibrating = false
+  if (document.pointerLockElement === canvas) document.exitPointerLock()
+  controls()
+}
+async function capture(measure = false) {
+  if (!canvas.requestPointerLock) {
+    notify(t.noLock)
+    return
+  }
+  calibrating = measure
+  travel = 0
+  try {
+    const pending = canvas.requestPointerLock({ unadjustedMovement: config.raw })
+    if (!pending && config.raw) notify(t.rawUnconfirmed)
+    await pending
+  } catch {
+    calibrating = false
+    notify(t.lockFailed)
+  }
+}
+document.addEventListener('pointerlockchange', () => {
+  if (document.pointerLockElement !== canvas) {
+    active = calibrating = false
+    controls()
+    return
+  }
+  if (calibrating) notify(t.swipe)
+  else begin()
+})
+document.addEventListener('pointerlockerror', () => notify(t.lockError))
+function pad() {
+  try {
+    return Array.from(navigator.getGamepads?.() ?? []).find(
+      (p) => p?.connected && p.mapping === 'standard',
+    )
+  } catch {
+    return null
+  }
+}
+function start() {
+  if (active) {
+    stop()
+    return
+  }
+  if (!valid || !range) return
+  if (!expanded) $('range').scrollIntoView({ block: 'nearest' })
+  if (mode === 'mouse') void capture()
+  else if (pad()) begin()
+  else notify(t.needPad)
+}
+$('start').onclick = start
+canvas.onclick = () => {
+  if (!active && !calibrating) start()
+}
+function shoot() {
+  if (!active || !range) return
+  const hit = range.shoot()
+  stats[live].shots++
+  if (hit) stats[live].hits++
+  if (config.audio) play(hit ? 'hit' : 'shot')
+  updateSwitch()
+}
+document.addEventListener('mousedown', (e) => {
+  if (document.pointerLockElement !== canvas || !active) return
+  if (e.button === 0) shoot()
+  if (e.button === 2) setLive(1 - live)
+})
+canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+document.addEventListener('mousemove', (e) => {
+  if (document.pointerLockElement !== canvas) return
+  if (calibrating) {
+    travel += e.movementX
+    return
+  }
+  if (!active || mode !== 'mouse') return
+  const data = pair(),
+    a = conversion(data, 'mouse')
+  const k = (2.54 * config.factor) / data.from.dpi
+  const speed =
+    (k * Math.hypot(e.movementX, e.movementY) * 1000) / Math.max(0.5, e.timeStamp - lastMouse)
+  lastMouse = e.timeStamp
+  const p = data[sides[live]],
+    gain = k * (live ? a.output : a.input) * mouseGain(p, speed)
+  filtered.x = filterMouse(p, filtered.x, e.movementX)
+  filtered.y = filterMouse(p, filtered.y, e.movementY)
+  range?.rotate(filtered.x * gain, filtered.y * gain)
+})
+document.addEventListener('keydown', (e) => {
+  if (modal.open) return
+  if (calibrating && e.code === 'Space') {
+    e.preventDefault()
+    stop()
+    if (travel < 10) {
+      notify(t.tooShort)
+      return
+    }
+    config.factor = (10 * config.mouse.from.dpi) / (2.54 * travel)
+    save()
+    notify(t.measuredScale(fmt(config.factor, 5)))
+    return
+  }
+  if (e.code === 'Escape') {
+    if (active || calibrating) stop()
+    else if (expanded) expand()
+  }
+  if (e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey || e.altKey) return
+  if (e.code === 'KeyR') reset()
+  if ((e.code === 'KeyQ' || (active && e.code === 'Tab')) && !e.repeat) {
+    e.preventDefault()
+    setLive(1 - live)
+  }
+})
+window.addEventListener('blur', stop)
+new ResizeObserver(() => {
+  range?.resize()
+}).observe(canvas)
+let trigger = false,
+  shoulder = false
+function controller(dt: number) {
+  const gp = pad()
+  if ((gp?.id ?? '') !== padName) {
+    padName = gp?.id ?? ''
+    updateStatus()
+    controls()
+  }
+  const radius = Math.min(1, Math.hypot(gp?.axes[2] ?? 0, gp?.axes[3] ?? 0))
+  for (const s of sides)
+    if (advanced[s] && valid) {
+      const value = response(pair()[s], radius)
+      const point = $('point-' + s)
+      if (
+        point.getAttribute('cx') === String(radius * 240) &&
+        point.getAttribute('cy') === String(80 - value * 80)
+      )
+        continue
+      point.setAttribute('cx', String(radius * 240))
+      point.setAttribute('cy', String(80 - value * 80))
+      $('raw-' + s).textContent = Math.round(radius * 100) + '%'
+      $('out-' + s).textContent = Math.round(value * 100) + '%'
+    }
+  if (!active) return
+  if (!gp || gp.buttons[1]?.pressed) {
+    stop()
+    return
+  }
+  const data = pair(),
+    horizontal = conversion(data, 'pad'),
+    vertical = verticalConversion(data)
+  const v = stick(data[sides[live]], gp.axes[2] ?? 0, gp.axes[3] ?? 0, held)
+  held = v.outer ? held + dt * 1000 : 0
+  range?.rotate(
+    dt * (v.x * (live ? horizontal.output : horizontal.input) + v.extraX),
+    dt * (v.y * (live ? vertical.output : vertical.input) + v.extraY),
+  )
+  const map = layout(config.claw)
+  const change = map.change.some((i) => gp.buttons[i]?.pressed)
+  if (change && !shoulder) setLive(1 - live)
+  shoulder = change
+  const pressed = !!gp.buttons[map.fire]?.pressed
+  if (pressed && !trigger) shoot()
+  trigger = pressed
+}
+function frame(now: number) {
+  const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
+  previous = now
+  if (mode === 'pad') controller(dt)
+  if (active && config.interval && now >= next) {
+    range?.relocate(Math.floor(Math.random() * 4))
+    next = now + 1000 * config.interval
+  }
+  if (range && visible) {
+    const p = pair()[sides[live]]
+    const { vertical, stretch } = screen(p)
+    range.draw(vertical, stretch, dt)
+    $('field').classList.toggle('success', range.state.flash > 0)
+    measure(now)
+  } else counted = 0
+  requestAnimationFrame(frame)
+}
+// Rendering pauses while the range is scrolled out of view.
+let visible = true
+new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(canvas)
+let counted = 0,
+  since = 0,
+  slow = 0,
+  quality = 1
+function measure(now: number) {
+  if (!counted++) {
+    since = now
+    return
+  }
+  const elapsed = now - since
+  if (elapsed < 500) return
+  const rate = ((counted - 1) * 1000) / elapsed
+  $('fps').innerHTML = `<b>${Math.round(rate)}</b> FPS<span>${(1000 / rate).toFixed(1)} ${t.ms}</span>`
+  counted = 1
+  since = now
+  // Two seconds below 50 FPS reduce the internal resolution by a step.
+  slow = rate < 50 ? slow + 1 : 0
+  if (slow >= 4 && quality > 0.5) {
+    slow = 0
+    quality -= 0.125
+    range?.setQuality(quality)
+  }
+}
+function share() {
+  const { from, to } = pair()
+  document.title = t.title(game(from.id).name, game(to.id).name)
+  writeLink({ from: from.id, to: to.id, mode })
+}
+function openLink() {
+  const link = readLink(location.search)
+  if (!link) return
+  mode = link.mode
+  const data = pair()
+  for (const side of sides) {
+    const id = link[side]
+    if (id && id !== data[side].id) data[side] = profile(id, data[side].dpi)
+  }
+  const { min, max } = limits(data.from, mode)
+  const menu = controllerMenu(data.from.id)
+  if (link.from) {
+    data.sens = mode === 'pad' ? menu!.x : initialSensitivity(data.from.id)
+    data.y = menu?.y ?? data.y
+  }
+  if (link.sens !== null && link.sens >= min && link.sens <= max) data.sens = link.sens
+  if (link.dpi) {
+    data.from.dpi = data.to.dpi = link.dpi
+    config.linked = true
+  }
+  if (mode === 'pad') data.to.auto = true
+}
+openLink()
+render()
+void loadRange()
+requestAnimationFrame(frame)
+new ResizeObserver(() =>
+  document.documentElement.style.setProperty('--swap-y', $('from').offsetHeight + 'px'),
+).observe($('from'))

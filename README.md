@@ -1,0 +1,88 @@
+<div align="center">
+  <img src="public/mark.svg" width="72" height="72" alt="">
+  <h1>Flickport</h1>
+  <p><b>Move your aim from one game to another and test it right away.</b><br>
+  Mouse and controller sensitivity converter for 35 shooters with a 3D range in the browser.</p>
+  <p>
+    <a href="https://opalkotree.github.io/flickport/"><b>Open Flickport</b></a> ·
+    <a href="https://github.com/OpalkoTree/flickport/issues/new/choose">Report a problem</a> ·
+    <a href="https://github.com/OpalkoTree/flickport/discussions">Discussions</a>
+  </p>
+  <p>
+    <a href="https://github.com/OpalkoTree/flickport/actions/workflows/pages.yml"><img src="https://github.com/OpalkoTree/flickport/actions/workflows/pages.yml/badge.svg" alt="Build status"></a>
+  </p>
+  <a href="https://opalkotree.github.io/flickport/"><img src="docs/screenshot.png" width="860" alt="Converting 1.5 in Counter-Strike 2 to 0.471 in VALORANT, with the 3D range below"></a>
+</div>
+
+## What it does
+
+- **Converts mouse sensitivity** through the real rotation per count, so cm/360° stays the same. It accounts for DPI, the setting step and, in games where it matters, field of view.
+- **Converts controller settings** for consoles and PC: sensitivity, response curves and deadzones. Where a game's stick speed is not published, the site says so and lets you enter your own measurement.
+- **Lets you compare both games on one range.** Press `Q` or a controller button while shooting, and only the settings change. Targets and view direction stay put.
+- **Shows the right buttons.** RT and LB on Xbox controllers, R2 and L1 on DualSense and DualShock. A claw grip option swaps triggers and shoulder buttons.
+- **Speaks six languages:** English, Russian, Spanish, German, French and Simplified Chinese. The language follows your browser.
+
+There is no server, account or tracking. Settings stay in your browser.
+
+## Controls
+
+| Action | Mouse and keyboard | Xbox | PlayStation | Claw grip |
+| --- | --- | --- | --- | --- |
+| Shoot | Left click | RT | R2 | RB / R1 |
+| Switch game | Right click, Q or Tab | LB / RB | L1 / R1 | LT / RT, L2 / R2 |
+| Reset | R | — | — | — |
+| Finish | Esc | B | ○ | B / ○ |
+
+## Accuracy
+
+Mouse rotation per count is `offset + yaw × sensitivity`, and the distance for a full turn is `914.4 / (DPI × degrees per count)`. The result is rounded to the step of the in-game setting, and the remaining error is shown under the cards.
+
+Controller turn speed has been measured for only some games. Coefficients, sources and known gaps are listed in [RESEARCH.md](./RESEARCH.md). Scoped aim, aim assist, recoil and input lag are not modelled.
+
+**Found a wrong number?** [Open an issue](https://github.com/OpalkoTree/flickport/issues/new/choose) with the game, your settings and the measured distance or time for one full turn.
+
+## Link to a pair of games
+
+`?from=cs2&to=val&sens=1.5&dpi=800`. Add `&mode=pad` for a controller. Game ids are listed in [`src/model.ts`](./src/model.ts).
+
+## Development
+
+You need Node.js 24.
+
+```sh
+npm ci
+npm run dev
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Formulas, scales, controller names and character anatomy |
+| `npm run test:browser` | Full scenarios in an installed Google Chrome |
+| `npm run build` | Type check and build into `dist` |
+
+| Path | Contents |
+| --- | --- |
+| `src/model.ts`, `src/menus.ts` | Formulas, scales and in-game menu options |
+| `src/main.ts`, `src/ui.ts`, `src/gamepad.ts` | State, input and markup |
+| `src/i18n/ui`, `src/i18n/page` | Interface and page text, one file per language |
+| `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects |
+| `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hand and pistol |
+| `seo.ts`, `vite.config.ts` | Page for each language, structured data and sitemap |
+| `scripts/prepare_models.py` | Rebuilds `src/models/view.glb` from the source models |
+
+Translations are type-checked, so a missing string fails the build. Fixes from native speakers are welcome.
+
+### Deployment
+
+Every push to `main` is tested, built and published to GitHub Pages by [`pages.yml`](./.github/workflows/pages.yml). Optional repository variables:
+
+| Variable | Purpose |
+| --- | --- |
+| `SITE_URL` | Address of a custom domain |
+| `TRIBUTE_URL` | Donation link in the footer, hidden while empty |
+
+## Credits
+
+The pistol is based on the G2 Combat model by Michael Karel. The interface uses [Three.js](https://threejs.org), [Lucide](https://lucide.dev) and [Inter](https://rsms.me/inter/).
+
+Flickport is not affiliated with any game publisher. Game names and logos belong to their owners and are used only to identify the games. Logos come from official Steam pages, Simple Icons and Wikimedia Commons, and the Black Ops 4 image is from its cover on Wikipedia. If you own the rights and want one removed, open an issue.

@@ -1,0 +1,35 @@
+name: Wrong conversion
+description: The converted sensitivity does not match the game
+labels: [accuracy]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in any language.
+  - type: input
+    id: games
+    attributes:
+      label: Games
+      placeholder: Counter-Strike 2 → VALORANT
+    validations:
+      required: true
+  - type: dropdown
+    id: device
+    attributes:
+      label: Input device
+      options: [Mouse, Controller]
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings
+      description: Sensitivity in both games, DPI or response curve and deadzones, field of view. A link from the address bar helps.
+    validations:
+      required: true
+  - type: textarea
+    id: measured
+    attributes:
+      label: What did you measure in the game?
+      description: Mouse distance or time for one full turn in each game, and how you measured it.
+    validations:
+      required: true

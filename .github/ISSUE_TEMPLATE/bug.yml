@@ -1,0 +1,19 @@
+name: Something is broken
+description: The site, the 3D range, a controller or a translation does not work properly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in any language.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Steps, what you expected and what you saw. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, system and controller
+      placeholder: Chrome 150, Windows 11, DualSense over USB

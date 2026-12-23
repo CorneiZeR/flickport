@@ -1,0 +1,48 @@
+<!doctype html><title>range harness</title
+><style>
+  body {
+    margin: 0;
+  }
+  canvas {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }</style
+><canvas id="c"></canvas>
+<script type="module">
+  import * as T from 'three'
+  import { createRange } from '/src/range.ts'
+  const r = await createRange(document.getElementById('c'))
+  r.resize()
+  window.r = r
+  window.view = (yaw, pitch, fov = 74, settle = 1) => {
+    r.reset()
+    r.rotate(-yaw, -pitch)
+    for (let i = 0; i < settle * 60; i++) {
+      r.body.update(r.state.yaw, 1 / 60)
+    }
+    for (let i = 0; i < 40; i++) r.draw(fov, 1, 1 / 60)
+  }
+  // Inspect the full body from outside, or the hand from (x, y, z) in weapon space.
+  window.outside = (x, y, z, at = [0, 0.85, 0.2], yaw = 0) => {
+    view(0, 0)
+    r.body.update(yaw, 0)
+    const c = new T.PerspectiveCamera(38, innerWidth / innerHeight, 0.05, 200)
+    c.position.set(x, y, z)
+    c.lookAt(...at)
+    r.renderer.clear()
+    r.renderer.render(r.scene, c)
+  }
+  window.hand = (x, y, z) => {
+    view(0, 0)
+    const { hand, scene } = r.avatar
+    const c = new T.PerspectiveCamera(26, innerWidth / innerHeight, 0.01, 4)
+    hand.updateWorldMatrix(true, true)
+    c.position.copy(hand.localToWorld(new T.Vector3(x, y, z)))
+    c.lookAt(hand.localToWorld(new T.Vector3(0, 0, -0.03)))
+    r.renderer.clear()
+    r.renderer.render(scene, c)
+  }
+  view(0, 0)
+  document.title = 'ready'
+</script>

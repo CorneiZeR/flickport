@@ -1,0 +1,162 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+
+const server = await createServer({ server: { host: '127.0.0.1', port: 5190 } })
+await server.listen()
+const browser = await chromium.launch({
+  channel: process.env.CHROME_CHANNEL || 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const page = await browser.newPage({ locale: 'en-US', viewport: { width: 1366, height: 850 } })
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  page.setDefaultTimeout(5000)
+  await page.goto(server.resolvedUrls.local[0])
+  const get = (selector) => page.locator(selector)
+  await get('#result').waitFor()
+  assert.equal(await get('#result').innerText(), '5.00')
+  await get('#from [data-key=sens]').fill('1.2')
+  await get('#to [data-key=dpi]').fill('1600')
+  assert.equal(await get('#result').innerText(), '2.00')
+  await get('#swap').click()
+  assert.equal(await get('#result').innerText(), '1.2')
+  await get('#swap').click()
+  await get('#to .select').click()
+  await get('#query').fill('bf6')
+  await get('[data-game=bf6]').click()
+  await get('#to [data-key=dpi]').fill('800')
+  assert.equal(await get('#result').innerText(), '13.9')
+  await get('#from [data-key=sens]').fill('0')
+  assert.ok(await get('#start').isDisabled())
+  await get('#from [data-key=sens]').fill('1.5')
+  await page.reload()
+  await get('#start').waitFor()
+  assert.match(await get('#to .select').innerText(), /Battlefield 6/)
+  await get('#start').click()
+  await get('#field.running').waitFor()
+  assert.match(await get('#fps').innerText(), /FPS/)
+  // Aim at the third sphere with CS2 1.5 × 0.022° per count.
+  await page.evaluate(() =>
+    document.dispatchEvent(new MouseEvent('mousemove', { movementX: 381, movementY: -37 })),
+  )
+  await page.mouse.down()
+  await page.mouse.up()
+  assert.match(await get('#live0').innerText(), /1 \/ 1/)
+  // Settings switch without leaving the test and keep separate scores.
+  await page.keyboard.press('q')
+  assert.equal(await get('#live1').getAttribute('aria-pressed'), 'true')
+  assert.ok(await get('#field.running').isVisible())
+  await page.mouse.down()
+  await page.mouse.up()
+  assert.match(await get('#live1').innerText(), /\/ 1/)
+  assert.match(await get('#live0').innerText(), /1 \/ 1/)
+  await page.mouse.down({ button: 'right' })
+  await page.mouse.up({ button: 'right' })
+  assert.equal(await get('#live0').getAttribute('aria-pressed'), 'true')
+  await page.evaluate(() => document.exitPointerLock())
+  await page.waitForFunction(() => !document.pointerLockElement)
+  await get('#reset').click()
+  assert.match(await get('#live0').innerText(), /0 \/ 0/)
+  await get('#audio').click()
+  assert.equal(await get('#audio').getAttribute('aria-pressed'), 'false')
+  await get('#pad').click()
+  assert.equal(await get('#result').innerText(), '1.60')
+  await get('#from [data-advanced]').click()
+  await get('#from [data-key=curve]').selectOption('dynamic')
+  assert.equal(await get('#to [data-key=curve]').inputValue(), 'dynamic')
+  assert.equal(await get('#from [data-key=power]').count(), 0)
+  assert.equal(await get('#from [data-key=boost]').count(), 0)
+  await get('#to .select').click()
+  assert.equal(await get('[data-game=cs2]').count(), 0)
+  await get('[data-game=finals]').click()
+  assert.equal(await get('#to [data-key=curve] option[value=dynamic]').count(), 0)
+  assert.equal(await get('#to [data-key=curve] option[value=sinusoidal]').count(), 1)
+  await get('#to .select').click()
+  await get('[data-game=bf6]').click()
+  assert.equal(await get('#resultY').count(), 0)
+  assert.equal(await get('#to [data-key=curve]').inputValue(), 'dynamic')
+  await get('#to .select').click()
+  await get('[data-game=wz]').click()
+  await get('#from [data-key=inner]').fill('49')
+  await get('#from [data-key=outer]').fill('40')
+  assert.ok(await get('#start').isDisabled())
+  await get('#from [data-key=inner]').fill('6')
+  await page.evaluate(() => {
+    window.mock = {
+      id: 'Test',
+      connected: true,
+      mapping: 'standard',
+      axes: [0, 0, 0.7, 0],
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false })),
+    }
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [window.mock] })
+  })
+  await get('#start').click()
+  await page.evaluate(() => (window.mock.buttons[7].pressed = true))
+  await page.waitForFunction(() => /\/ 1/.test(document.querySelector('#live0').textContent))
+  await page.evaluate(() => (window.mock.buttons[5].pressed = true))
+  await page.waitForFunction(() => document.querySelector('#live1').ariaPressed === 'true')
+  await page.keyboard.press('Escape')
+  await get('#expand').click()
+  assert.ok(await get('.expanded').isVisible())
+  await page.keyboard.press('Escape')
+  await get('#mouse').click()
+  // Changing DPI after two-point calibration must invalidate measured centimetres.
+  await get('#from [data-advanced]').click()
+  for (const key of ['yaw', 'vertical', 'threshold', 'cap', 'fov', 'accel', 'power']) {
+    assert.equal(await get('#from [data-key=' + key + ']').count(), 0)
+  }
+  await get('#from [data-key=measured]').check()
+  await get('#from [data-key=cmA]').fill('60')
+  await get('#from [data-key=cmB]').fill('30')
+  assert.equal(await get('#fromDistance').innerText(), '40.00')
+  await get('#from [data-key=dpi]').fill('1000')
+  assert.ok(!(await get('#from [data-key=measured]').isChecked()))
+  await get('#settings').click()
+  await get('#raw').uncheck()
+  await get('#settings').click()
+  await get('#calibrate').click()
+  await page.waitForFunction(() => !!document.pointerLockElement)
+  await page.evaluate(() => document.dispatchEvent(new MouseEvent('mousemove', { movementX: 4000 })))
+  await page.keyboard.press('Space')
+  await page.waitForFunction(() => !document.pointerLockElement)
+  assert.ok((await get('#toast').textContent()).includes('0.98425'))
+  // Shared links select both games and the values.
+  const linked = await browser.newPage({ locale: 'en-US' })
+  await linked.goto(server.resolvedUrls.local[0] + '?from=val&to=cs2&sens=0.5&dpi=1600')
+  assert.match(await linked.locator('#from .select').innerText(), /VALORANT/)
+  assert.equal(await linked.locator('#result').innerText(), '1.591')
+  assert.equal(await linked.locator('#to [data-key=dpi]').inputValue(), '1600')
+  assert.equal(await linked.locator('h1').count(), 1)
+  assert.equal(await linked.locator('header').count(), 0)
+  assert.ok((await linked.locator('.pairs a').count()) > 10)
+  JSON.parse(await linked.locator('script[type="application/ld+json"]').textContent())
+  await linked.close()
+  const missingModel = await browser.newPage({ locale: 'en-US' })
+  await missingModel.route(/\.glb(\?|$)/, (route) =>
+    route.request().resourceType() === 'fetch' ? route.abort() : route.continue(),
+  )
+  await missingModel.goto(server.resolvedUrls.local[0])
+  await missingModel.locator('.fail').waitFor({ timeout: 5000 })
+  assert.match(await missingModel.locator('.fail').innerText(), /model/)
+  assert.equal(await missingModel.locator('#result').innerText(), '5.00')
+  await missingModel.close()
+  const fallback = await browser.newPage({ locale: 'en-US' })
+  await fallback.addInitScript(() => (HTMLCanvasElement.prototype.getContext = () => null))
+  await fallback.goto(server.resolvedUrls.local[0])
+  await fallback.locator('.fail').waitFor({ timeout: 5000 })
+  assert.equal(await fallback.locator('#result').innerText(), '5.00')
+  assert.ok(await fallback.locator('#start').isDisabled())
+  await fallback.close()
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 840 })
+    assert.ok(await page.evaluate(() => document.body.scrollWidth <= innerWidth), 'overflow ' + width)
+  }
+  assert.deepEqual(errors, [])
+  console.log('Browser smoke test passed')
+} finally {
+  await browser.close()
+  await server.close()
+}
