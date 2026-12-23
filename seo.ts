@@ -1,4 +1,4 @@
-import { codes, folder, langKey, langs, type Lang } from './src/i18n/langs.ts'
+import { codes, folder, langKey, langs, root, type Kind, type Lang } from './src/i18n/langs.ts'
 import en from './src/i18n/page/en.ts'
 import ru from './src/i18n/page/ru.ts'
 import es from './src/i18n/page/es.ts'
@@ -61,12 +61,36 @@ const padPairs = [
   ['fn', 'r6'],
   ['wz', 'finals'],
 ] as const
+const morePadPairs = [
+  ['mw2', 'wz'],
+  ['mw', 'wz'],
+  ['mw3', 'bo6'],
+  ['bo6', 'bo7'],
+  ['bo7', 'wz'],
+  ['wz', 'mw4'],
+  ['apex', 'bo7'],
+  ['ow', 'wz'],
+  ['bf6', 'wz'],
+  ['fn', 'wz'],
+  ['wz', 'arc'],
+  ['wz', 'destiny'],
+] as const
 const short = (id: string) => game(id).name.replace('Call of Duty: ', '')
 const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-function content(lang: Lang) {
+const questions = (title: string, faq: string[][]) => `<h2>${escape(title)}</h2>
+        <div class="faq">${faq.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>`
+
+function content(lang: Lang, kind: Kind) {
   const p = pages[lang]
+  if (kind === 'controller')
+    return `<section class="seo" aria-labelledby="pairs-title">
+        <h2 id="pairs-title">${escape(p.padPairs)}</h2>
+        <p class="pairs-note">${escape(p.padNote)} <a href="../">${escape(p.controller.back)}</a></p>
+        <ul class="pairs">${[...padPairs, ...morePadPairs].map((pair) => padItem(pair, '')).join('')}</ul>
+        ${questions(p.questions, p.controller.faq)}
+      </section>`
   const items = pairs.map(([from, to]) => {
     const sens = initialSensitivity(from)
     const { result } = conversion({ from: profile(from), to: profile(to), sens, y: 1 }, 'mouse')
@@ -76,14 +100,13 @@ function content(lang: Lang) {
         <h2 id="pairs-title">${escape(p.pairs)}</h2>
         <ul class="pairs">${items.join('')}</ul>
         <h2>${escape(p.padPairs)}</h2>
-        <p class="pairs-note">${escape(p.padNote)}</p>
-        <ul class="pairs">${padPairs.map(padItem).join('')}</ul>
-        <h2>${escape(p.questions)}</h2>
-        <div class="faq">${p.faq.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>
+        <p class="pairs-note">${escape(p.padNote)} <a href="controller/">${escape(p.controller.link)}</a></p>
+        <ul class="pairs">${padPairs.map((pair) => padItem(pair, 'controller/')).join('')}</ul>
+        ${questions(p.questions, p.faq)}
       </section>`
 }
 // The same starting values as the page opened by the link.
-function padItem([from, to]: readonly [string, string]) {
+function padItem([from, to]: readonly [string, string], path: string) {
   const { x, y } = controllerMenu(from)!
   const pair = { from: profile(from), to: profile(to), sens: x, y }
   matchControls(pair.from, pair.to)
@@ -92,10 +115,11 @@ function padItem([from, to]: readonly [string, string]) {
   const show = (n: number, p: typeof pair.from) =>
     limits(p, 'pad').step === 0.01 ? n.toFixed(2) : String(n)
   const value = known ? `<b>${show(x, pair.from)} → ${show(result, pair.to)}</b>` : ''
-  return `<li><a href="?from=${from}&amp;to=${to}&amp;mode=pad"><span>${short(from)} → ${short(to)}</span>${value}</a></li>`
+  return `<li><a href="${path}?from=${from}&amp;to=${to}"><span>${short(from)} → ${short(to)}</span>${value}</a></li>`
 }
-function structuredData(lang: Lang, url: string) {
+function structuredData(lang: Lang, kind: Kind, url: string) {
   const p = pages[lang]
+  const { faq } = kind === 'main' ? p : p.controller
   const graph = [
     {
       '@type': 'WebApplication',
@@ -106,11 +130,11 @@ function structuredData(lang: Lang, url: string) {
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript. WebGL 2 for the 3D range.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: p.about,
+      description: kind === 'main' ? p.about : p.controller.tagline,
     },
     {
       '@type': 'FAQPage',
-      mainEntity: p.faq.map(([name, text]) => ({
+      mainEntity: faq.map(([name, text]) => ({
         '@type': 'Question',
         name,
         acceptedAnswer: { '@type': 'Answer', text },
@@ -120,25 +144,27 @@ function structuredData(lang: Lang, url: string) {
   const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
   return `<script type="application/ld+json">${json.replaceAll('<', '\\u003c')}</script>`
 }
-// The first visit to the root page follows the browser language. A language
+// The first visit to an English page follows the browser language. A language
 // picked by hand wins afterwards. Folder pages never redirect.
-const detect = `<script>(function(){var c=${JSON.stringify(codes)},l=null;try{l=localStorage.getItem('${langKey}')}catch(e){}
+const detect = (
+  kind: Kind,
+) => `<script>(function(){var c=${JSON.stringify(codes)},l=null;try{l=localStorage.getItem('${langKey}')}catch(e){}
 if(c.indexOf(l)<0){l='en';var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var k=String(n[i]).slice(0,2).toLowerCase();if(c.indexOf(k)>=0){l=k;break}}}
-if(l!=='en')location.replace('./'+l+'/'+location.search+location.hash)})()</script>`
+if(l!=='en')location.replace('${root('en', kind)}'+l+'/${folder('en', kind)}'+location.search+location.hash)})()</script>`
 
-function head(lang: Lang, site: Site) {
-  const p = pages[lang]
-  const url = site.url + folder(lang)
+function head(lang: Lang, kind: Kind, site: Site) {
+  const p = kind === 'main' ? pages[lang] : pages[lang].controller
+  const url = site.url + folder(lang, kind)
   const text = (name: string, value: string) => `<meta ${name} content="${escape(value)}" />`
   return [
-    lang === 'en' ? detect : '',
+    lang === 'en' ? detect(kind) : '',
     `<title>${escape(p.title)}</title>`,
     text('name="description"', p.description),
     `<link rel="canonical" href="${url}" />`,
     ...codes.map(
-      (c) => `<link rel="alternate" hreflang="${langs[c].tag}" href="${site.url + folder(c)}" />`,
+      (c) => `<link rel="alternate" hreflang="${langs[c].tag}" href="${site.url + folder(c, kind)}" />`,
     ),
-    `<link rel="alternate" hreflang="x-default" href="${site.url}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${site.url + folder('en', kind)}" />`,
     text('property="og:type"', 'website'),
     text('property="og:site_name"', 'Flickport'),
     text('property="og:locale"', langs[lang].og),
@@ -149,7 +175,7 @@ function head(lang: Lang, site: Site) {
     text('property="og:image:width"', '1200'),
     text('property="og:image:height"', '630'),
     text('name="twitter:card"', 'summary_large_image'),
-    structuredData(lang, url),
+    structuredData(lang, kind, url),
   ]
     .filter(Boolean)
     .join('\n    ')
@@ -186,20 +212,21 @@ function links(lang: Lang, site: Site) {
     )
     .join('\n        ')
 }
-export function render(html: string, lang: Lang, site: Site) {
+export function render(html: string, lang: Lang, kind: Kind, site: Site) {
   const p = pages[lang]
   const fill: Record<string, string> = {
     '%lang%': langs[lang].tag,
-    '%h1%': escape(p.h1),
+    '%kind%': kind,
+    '%h1%': escape(kind === 'main' ? p.h1 : p.controller.h1),
     '%boot%': escape(p.boot),
     '%noscript%': escape(p.noscript),
     '%nav%': escape(p.nav),
     '%legal%': escape(p.legal),
-    '<!--head-->': head(lang, site),
-    '<!--seo-->': content(lang),
+    '<!--head-->': head(lang, kind, site),
+    '<!--seo-->': content(lang, kind),
     '<!--links-->': links(lang, site),
   }
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(key, () => value)
-  // Pages in a language folder reach shared files one level up.
-  return lang === 'en' ? html : html.replace(/(href|src)="\.\//g, '$1="../')
+  // Pages in folders reach shared files through the site root.
+  return html.replace(/(href|src)="\.\//g, '$1="' + root(lang, kind))
 }

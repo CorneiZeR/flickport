@@ -10,4 +10,11 @@ export const langs = {
 export type Lang = keyof typeof langs
 export const codes = Object.keys(langs) as Lang[]
 export const langKey = 'flickport.lang'
-export const folder = (lang: Lang) => (lang === 'en' ? '' : lang + '/')
+// The controller page is the same app that starts in controller mode.
+export type Kind = 'main' | 'controller'
+export const kinds: Kind[] = ['main', 'controller']
+export const folder = (lang: Lang, kind: Kind = 'main') =>
+  (lang === 'en' ? '' : lang + '/') + (kind === 'main' ? '' : kind + '/')
+// Relative path from a page back to the site root.
+export const root = (lang: Lang, kind: Kind) =>
+  '../'.repeat(folder(lang, kind).split('/').length - 1) || './'

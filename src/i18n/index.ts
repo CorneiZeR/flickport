@@ -1,4 +1,4 @@
-import { codes, folder, langKey, langs, type Lang } from './langs'
+import { codes, folder, langKey, langs, root, type Kind, type Lang } from './langs'
 import type { Ui } from './ui/en'
 
 const load: Record<Lang, () => Promise<{ default: Ui }>> = {
@@ -12,6 +12,7 @@ const load: Record<Lang, () => Promise<{ default: Ui }>> = {
 // The page itself defines the language. The root page redirects on first visit.
 const page = document.documentElement.lang.slice(0, 2) as Lang
 export const lang: Lang = codes.includes(page) ? page : 'en'
+export const kind: Kind = document.documentElement.dataset.kind === 'controller' ? 'controller' : 'main'
 export const t = (await load[lang]()).default
 
 export const picker = `<select id="lang" class="square" aria-label="${t.language}" title="${t.language}">${codes
@@ -26,5 +27,5 @@ export function openLanguage(next: Lang) {
   } catch {
     /* Without storage the choice lasts for this page only. */
   }
-  location.href = (lang === 'en' ? './' : '../') + folder(next) + location.search
+  location.href = root(lang, kind) + folder(next, kind) + location.search
 }

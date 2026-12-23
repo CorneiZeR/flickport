@@ -1132,3 +1132,7 @@ dialog input[type='color'] {
   font-size: 13px;
   line-height: 1.55;
 }
+.pairs-note a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}

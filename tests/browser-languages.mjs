@@ -23,6 +23,12 @@ try {
     fr: ['fr-CA', 'fr/', /^Convertisseur/],
     zh: ['zh-CN', 'zh/', /^鼠标/],
   }
+  // A first visit to the controller page also follows the browser language.
+  const visitor = await browser.newContext({ locale: 'de-DE' })
+  const landing = await visitor.newPage()
+  await landing.goto(base + 'controller/?from=wz&to=apex')
+  await landing.waitForURL(base + 'de/controller/?from=wz&to=apex')
+  await visitor.close()
   await Promise.all(
     Object.values(expected).map(async ([locale, path, heading]) => {
       const context = await browser.newContext({ locale, viewport: { width: 320, height: 800 } })
@@ -38,7 +44,7 @@ try {
       if (path === '') {
         // Static controller numbers match the converter opened by the same link.
         const items = await tab
-          .locator('.pairs a[href*="mode=pad"]:has(b)')
+          .locator('.pairs a[href^="controller/"]:has(b)')
           .evaluateAll((links) =>
             links.map((a) => [a.getAttribute('href'), a.querySelector('b').textContent.split(' → ')[1]]),
           )
@@ -63,6 +69,31 @@ try {
           'overflow ' + locale,
         )
       }
+      // The controller page has its own text and keeps the language.
+      await tab.goto(base + path + 'controller/')
+      await tab.locator('#resultY').waitFor()
+      assert.equal(await tab.locator('#pad').getAttribute('aria-pressed'), 'true')
+      assert.match(await tab.title(), /Xbox.*PlayStation/)
+      assert.ok(
+        (await tab.locator('link[rel=canonical]').getAttribute('href')).endsWith(
+          '/' + path + 'controller/',
+        ),
+      )
+      assert.equal(await tab.locator('.pairs a').count(), 24)
+      assert.ok(await tab.locator('.intro img').evaluate((img) => img.naturalWidth > 0))
+      assert.ok(await tab.evaluate(() => document.body.scrollWidth <= innerWidth), 'overflow ' + locale)
+      await tab.locator('#mouse').click()
+      assert.match(tab.url(), /mode=mouse/)
+      await tab.locator('#pad').click()
+      assert.ok(!tab.url().includes('mode='))
+      const other = path === 'fr/' ? 'es' : 'fr'
+      await tab.locator('#lang').selectOption(other)
+      await tab.waitForURL((url) => url.pathname === `/${other}/controller/`)
+      await tab.locator('#resultY').waitFor()
+      await tab.locator('.pairs-note a').click()
+      await tab.waitForURL((url) => url.pathname === `/${other}/`)
+      await tab.locator('#lang').selectOption(path ? path.slice(0, 2) : 'en')
+      await tab.waitForURL((url) => url.pathname === '/' + path)
       const next = path === 'de/' ? 'en' : 'de'
       await tab.locator('#lang').selectOption(next)
       await tab.waitForURL((url) => url.pathname === (next === 'en' ? '/' : '/de/'))

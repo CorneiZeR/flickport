@@ -5,6 +5,7 @@
   Sensitivity converter for mouse, Xbox and PlayStation controllers. 35 shooters and a 3D range in the browser.</p>
   <p>
     <a href="https://opalkotree.github.io/flickport/"><b>Open Flickport</b></a> ·
+    <a href="https://opalkotree.github.io/flickport/controller/"><b>Controller version</b></a> ·
     <a href="https://github.com/OpalkoTree/flickport/issues/new/choose">Report a problem</a> ·
     <a href="https://github.com/OpalkoTree/flickport/discussions">Discussions</a> ·
     <a href="https://web.tribute.tg/d/XhX">Support the project</a>
@@ -44,7 +45,7 @@ Controller turn speed has been measured for only some games. Coefficients, sourc
 
 ## Link to a pair of games
 
-`?from=cs2&to=val&sens=1.5&dpi=800`. Add `&mode=pad` for a controller. Game ids are listed in [`src/model.ts`](./src/model.ts).
+`?from=cs2&to=val&sens=1.5&dpi=800`. For controllers, use the same parameters at [`/controller/`](https://opalkotree.github.io/flickport/controller/). Game ids are listed in [`src/model.ts`](./src/model.ts).
 
 ## Development
 

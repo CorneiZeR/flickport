@@ -23,7 +23,7 @@ import {
 import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
 import { card, gameList, icon, page, tabs } from './ui'
 import { buttons, layout, shortName, type Labels } from './gamepad'
-import { openLanguage, t } from './i18n'
+import { kind, openLanguage, t } from './i18n'
 import type { Lang } from './i18n/langs'
 import { play } from './sound'
 import { readLink, writeLink } from './link'
@@ -74,7 +74,9 @@ function save() {
     /* session only */
   }
 }
-let mode: Mode = 'mouse'
+// The mode this page opens with.
+const home: Mode = kind === 'controller' ? 'pad' : 'mouse'
+let mode = home
 // Index of the game whose settings drive the camera.
 let live = 0
 const stats = [
@@ -809,10 +811,10 @@ function measure(now: number) {
 function share() {
   const { from, to } = pair()
   document.title = t.title(game(from.id).name, game(to.id).name)
-  writeLink({ from: from.id, to: to.id, mode })
+  writeLink({ from: from.id, to: to.id, mode }, home)
 }
 function openLink() {
-  const link = readLink(location.search)
+  const link = readLink(location.search, home)
   if (!link) return
   mode = link.mode
   const data = pair()

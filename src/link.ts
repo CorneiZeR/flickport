@@ -10,10 +10,11 @@ export type Link = {
 }
 
 // ?from=cs2&to=val&sens=1.5&dpi=800&mode=mouse
-export function readLink(search: string): Link | null {
+export function readLink(search: string, home: Mode): Link | null {
   const query = new URLSearchParams(search)
   if (!['from', 'to', 'mode'].some((k) => query.has(k))) return null
-  const mode: Mode = query.get('mode') === 'pad' ? 'pad' : 'mouse'
+  const asked = query.get('mode')
+  const mode: Mode = asked === 'pad' || asked === 'mouse' ? asked : home
   const known = (name: string) => {
     const id = query.get(name)
     return games.some((g) => g.id === id) && (mode === 'mouse' || controllerMenu(id!)) ? id : null
@@ -31,8 +32,8 @@ export function readLink(search: string): Link | null {
     dpi: dpi && Number.isInteger(dpi) && dpi <= 100000 ? dpi : null,
   }
 }
-export function writeLink({ from, to, mode }: { from: string; to: string; mode: Mode }) {
+export function writeLink({ from, to, mode }: { from: string; to: string; mode: Mode }, home: Mode) {
   const query = new URLSearchParams({ from, to })
-  if (mode === 'pad') query.set('mode', mode)
+  if (mode !== home) query.set('mode', mode)
   history.replaceState(null, '', '?' + query)
 }

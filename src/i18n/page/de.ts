@@ -28,18 +28,6 @@ const de: Page = {
       'Teile den CS2-Wert durch 3,18. Zum Beispiel entspricht 1,5 in CS2 bei gleicher DPI 0,471 in VALORANT. Der Rechner macht das für jedes Spielepaar und berücksichtigt unterschiedliche DPI und die Schrittweite der Einstellung.',
     ],
     [
-      'Wie rechne ich die Controller-Empfindlichkeit auf Xbox oder PlayStation um?',
-      'Öffne den Tab „Controller“, wähle dein aktuelles Spiel, gib dessen Empfindlichkeit ein und wähle das neue Spiel. Das Ergebnis gilt für Xbox, PlayStation und PC. Zum Rechnen musst du keinen Controller anschließen, nur zum Testen auf dem Schießstand.',
-    ],
-    [
-      'Passt dieselbe Empfindlichkeit auf Xbox und PlayStation?',
-      'Beginne im selben Spiel mit denselben Zahlen. Die Sticks unterscheiden sich in Position, Widerstand und Abnutzung. Prüfe daher nach einem Controllerwechsel die Totzone: Senke sie, bis sich die Kamera von selbst bewegt, und erhöhe sie dann leicht.',
-    ],
-    [
-      'Wie rechne ich die alte Call-of-Duty-Empfindlichkeit 1–20 in die neue Skala um?',
-      'Modern Warfare II und III nutzen eine Skala von 1 bis 20, Warzone sowie Black Ops 6 und 7 einen Multiplikator von 0,10 bis 4,00. Zum Beispiel entspricht 6 auf der alten Skala 1,60 auf der neuen.',
-    ],
-    [
       'Was sind cm/360° und eDPI?',
       'Cm/360° ist der Mausweg für eine volle Drehung. Diese Zahl lässt sich zwischen allen Spielen vergleichen. eDPI ist DPI mal Empfindlichkeit. Vergleiche sie nur innerhalb eines Spiels, denn jedes Spiel hat seine eigene Einheit.',
     ],
@@ -56,5 +44,37 @@ const de: Page = {
       'Nein. Behalte deine DPI bei und ändere nur die Empfindlichkeit im Spiel. Falls die DPI abweicht, gib sie beim Zielspiel ein, und das Ergebnis wird neu berechnet.',
     ],
   ],
+  controller: {
+    title: 'Controller-Sensitivity-Rechner für Xbox und PlayStation — Flickport',
+    description:
+      'Kostenloser Controller-Sensitivity-Rechner für Xbox, DualSense und DualShock 4. Übertrage Einstellungen aus Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch 2, Battlefield 6 und Siege samt Reaktionskurven und Totzonen und teste sie in 3D.',
+    h1: 'Controller-Sensitivity-Rechner',
+    tagline:
+      'Übertrage Controller-Empfindlichkeit, Reaktionskurve und Totzonen in ein anderes Spiel auf Xbox, PlayStation oder PC.',
+    link: 'Controller-Rechner öffnen',
+    back: 'Sensitivity-Rechner für die Maus',
+    faq: [
+      [
+        'Wie rechne ich die Controller-Empfindlichkeit auf Xbox oder PlayStation um?',
+        'Öffne den Tab „Controller“, wähle dein aktuelles Spiel, gib dessen Empfindlichkeit ein und wähle das neue Spiel. Das Ergebnis gilt für Xbox, PlayStation und PC. Zum Rechnen musst du keinen Controller anschließen, nur zum Testen auf dem Schießstand.',
+      ],
+      [
+        'Passt dieselbe Empfindlichkeit auf Xbox und PlayStation?',
+        'Beginne im selben Spiel mit denselben Zahlen. Die Sticks unterscheiden sich in Position, Widerstand und Abnutzung. Prüfe daher nach einem Controllerwechsel die Totzone: Senke sie, bis sich die Kamera von selbst bewegt, und erhöhe sie dann leicht.',
+      ],
+      [
+        'Wie rechne ich die alte Call-of-Duty-Empfindlichkeit 1–20 in die neue Skala um?',
+        'Modern Warfare II und III nutzen eine Skala von 1 bis 20, Warzone sowie Black Ops 6 und 7 einen Multiplikator von 0,10 bis 4,00. Zum Beispiel entspricht 6 auf der alten Skala 1,60 auf der neuen.',
+      ],
+      [
+        'Wie genau ist die Umrechnung für Controller?',
+        'Das hängt von den Spielen ab. Für Overwatch 2 ist die Drehgeschwindigkeit gemessen, für Call of Duty und die mittleren Stufen von Apex Legends gibt es öffentliche Messungen. Bei anderen Spielen ist das Ergebnis ein Ausgangspunkt: Stoppe eine volle Drehung im Spiel und trage die Zeit unter „Erweitert“ ein.',
+      ],
+      [
+        'Wie teste ich den Claw-Griff?',
+        'Öffne auf dem Schießstand die Controller-Einstellungen und schalte den Tastentausch ein. Dann schießt R1 oder RB, und die Trigger wechseln das Spiel.',
+      ],
+    ],
+  },
 }
 export default de
