@@ -1,0 +1,26 @@
+name: Change proposal
+description: A new game, a missing setting or another concrete change to the site
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: You can write in any language. For questions and loose ideas use Discussions.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or inconvenient?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should change?
+      description: For a new game or setting, include the range and step from the game menu, the default value and a source for the formula.
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contribution
+      options:
+        - label: I want to open a pull request for this

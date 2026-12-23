@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:browser": "node tests/browser.mjs && node tests/browser-languages.mjs && node tests/browser-gamepad.mjs && node tests/browser-games.mjs",
-    "format": "prettier --write src tests seo.ts vite.config.ts index.html tsconfig.json"
+    "test:pages": "node tests/browser-languages.mjs",
+    "format": "prettier --write src tests seo.ts vite.config.ts index.html tsconfig.json",
+    "format:check": "prettier --check src tests seo.ts vite.config.ts index.html tsconfig.json"
   },
   "type": "module",
   "private": true,
