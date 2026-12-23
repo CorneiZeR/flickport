@@ -117,6 +117,9 @@ const en = {
     time: 'Use a higher sensitivity for the second measurement. The turn time must get shorter.',
     limits: (min: string, max: string, step: string) =>
       `Allowed range: ${min} to ${max}${step ? `, step ${step}` : ''}.`,
+    whole: (min: string, max: string) => `Whole numbers only, from ${min} to ${max}.`,
+    newScale:
+      'A value like 1.75 belongs to the newer 0.10–4.00 scale. Pick Warzone, Black Ops 6, Black Ops 7 or Modern Warfare 4 to enter it.',
     invalid: 'Check the values. The speed must be greater than zero.',
     outside: 'The speed is outside the target game’s scale. The closest value is shown.',
     rounding: (error: string) => `Horizontal speed difference after rounding: ${error}%.`,
@@ -206,7 +209,7 @@ const en = {
     destiny: 'Turn off Mouse Smoothing in the game settings.',
     r6: 'MouseSensitivityMultiplierUnit is in the GameSettings.ini file. The default is 0.02.',
     pubg: 'The menu scale is not linear, and speed depends on the first-person field of view.',
-    arc: 'Sources disagree on the scale range. If the menu rejects a fraction, round it.',
+    arc: 'The menu scale is 0–100. If it rejects a fraction, round it.',
     rust: 'Speed depends on the field of view. Enter your graphics.fov value.',
   },
 }

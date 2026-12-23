@@ -120,6 +120,9 @@ const de: Ui = {
     time: 'Wähle für die zweite Messung eine höhere Empfindlichkeit. Die Drehzeit muss kürzer werden.',
     limits: (min, max, step) =>
       `Erlaubter Bereich: ${min} bis ${max}${step ? `, Schrittweite ${step}` : ''}.`,
+    whole: (min, max) => `Nur ganze Zahlen von ${min} bis ${max}.`,
+    newScale:
+      'Ein Wert wie 1,75 gehört zur neuen Skala von 0,10 bis 4,00. Wähle dafür Warzone, Black Ops 6, Black Ops 7 oder Modern Warfare 4.',
     invalid: 'Prüfe die Werte. Die Geschwindigkeit muss größer als null sein.',
     outside:
       'Die Geschwindigkeit liegt außerhalb der Skala des Zielspiels. Der nächstliegende Wert wird angezeigt.',
@@ -214,7 +217,7 @@ const de: Ui = {
     destiny: 'Schalte Mouse Smoothing in den Spieleinstellungen aus.',
     r6: 'MouseSensitivityMultiplierUnit steht in der Datei GameSettings.ini. Der Standardwert ist 0,02.',
     pubg: 'Die Menüskala ist nicht linear, und die Geschwindigkeit hängt vom Sichtfeld der Egoperspektive ab.',
-    arc: 'Die Quellen nennen unterschiedliche Skalenbereiche. Wenn das Menü keine Nachkommastellen annimmt, runde den Wert.',
+    arc: 'Die Skala im Menü reicht von 0 bis 100. Wenn es keine Dezimalzahl annimmt, runde den Wert.',
     rust: 'Die Geschwindigkeit hängt vom Sichtfeld ab. Gib deinen Wert für graphics.fov ein.',
   },
 }

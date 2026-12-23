@@ -45,6 +45,23 @@ try {
   await sony.evaluate(() => (window.mock.buttons[7].pressed = true))
   await sony.waitForFunction(() => document.querySelector('#live1').ariaPressed === 'true')
   await sony.close()
+  // 1.75 works on the new Call of Duty scale and is explained on the old one.
+  const scale = await browser.newPage({ locale: 'en-US' })
+  for (const typed of ['1.75', '1,75']) {
+    await scale.goto(base + 'controller/?from=wz&to=bo6')
+    const field = scale.locator('#from [data-key=sens]')
+    await field.fill('')
+    await field.pressSequentially(typed)
+    assert.equal(await scale.locator('#result').innerText(), '1.75')
+    await scale.goto(base + 'controller/?from=mw3&to=wz')
+    await field.fill('')
+    await field.pressSequentially(typed)
+    assert.match(
+      await scale.locator('#warnings').innerText(),
+      /Whole numbers only.*1 to 20[^]*0\.10–4\.00/,
+    )
+  }
+  await scale.close()
   assert.deepEqual(errors, [])
   console.log('gamepad test passed')
 } finally {

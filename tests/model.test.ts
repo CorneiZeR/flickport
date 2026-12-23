@@ -249,6 +249,17 @@ test('Every pad pair produces valid native settings at the example sensitivities
     }
 })
 
+test('1.75 is accepted exactly where the game has a fractional scale', () => {
+  const fits = (id: string, mode: 'mouse' | 'pad') => {
+    const { min, max, step } = limits(profile(id), mode)
+    return min <= 1.75 && max >= 1.75 && Math.abs(1.75 / step - Math.round(1.75 / step)) < 1e-6
+  }
+  const pads = games.filter((g) => controllerMenu(g.id) && fits(g.id, 'pad')).map((g) => g.id)
+  assert.deepEqual(pads.sort(), ['bo6', 'bo7', 'bocw', 'mw4', 'wz'])
+  for (const id of ['finals', 'destiny', 'r6', 'pubg'])
+    assert.equal(limits(profile(id), 'mouse').step, 1)
+  assert.equal(limits(profile('arc'), 'mouse').max, 100)
+})
 test('Every game has a logo', async () => {
   const { access } = await import('node:fs/promises')
   for (const g of games) await access(new URL(`../src/logos/${g.id}.webp`, import.meta.url))

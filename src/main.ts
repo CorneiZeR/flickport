@@ -217,9 +217,13 @@ function calculate() {
   if (!valid && active) stop()
   if (!valid && !warnings.length) {
     const bad = document.querySelector<HTMLInputElement>('.pair input:invalid')
-    warnings.push(
-      bad ? t.warn.limits(bad.min, bad.max, bad.step === 'any' ? '' : bad.step) : t.warn.invalid,
-    )
+    if (!bad) warnings.push(t.warn.invalid)
+    else if (bad.step === '1') warnings.push(t.warn.whole(bad.min, bad.max))
+    else warnings.push(t.warn.limits(bad.min, bad.max, bad.step === 'any' ? '' : bad.step))
+    // Call of Duty moved from 1–20 to 0.10–4.00, so the two are easy to mix up.
+    const typed = bad && ['sens', 'y'].includes(bad.dataset.key!) ? bad.valueAsNumber : NaN
+    if (!mouse && game(from.id).pad === 'legacy' && typed <= 4 && typed % 1)
+      warnings.push(t.warn.newScale)
   }
   if (valid) {
     if (a.outside || (!mouse && b.outside)) warnings.push(t.warn.outside)

@@ -131,7 +131,6 @@ add('pubg', 'PUBG: Battlegrounds', 'PUBG', '#f2a93b', 0.00444444444, {
 add('delta', 'Delta Force', 'DF', '#8ed0a9', 0.01, { step: 0.01, trust: 'medium' })
 add('arc', 'ARC Raiders', 'ARC', '#ff8f6b', 0.001360975, {
   step: 0.01,
-  max: 1000,
   trust: 'medium',
 })
 add('hunt', 'Hunt: Showdown 1896', 'HS', '#c9ab7b', 0.0429718, { step: 0.01, max: 20, trust: 'medium' })

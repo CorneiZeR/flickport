@@ -27,7 +27,7 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 | Hunt: Showdown 1896 | 0 | 0.0429718 | 0.01–20 / 0.01 | — | medium |
 | Halo Infinite | 0 | 0.0225 | 0.1–10 / 0.1 | — | medium |
 | Delta Force | 0 | 0.01 | 0.01–100 / 0.01 | — | medium |
-| ARC Raiders | 0 | 0.001360975 | sources disagree | — | medium |
+| ARC Raiders | 0 | 0.001360975 | 0–100 / fractions not confirmed | — | medium |
 | Quake Live | 0 | 0.022 | — | — | medium |
 | Rust | 0 | 0.0015 × FOV | 0.01–10 / 0.01 | affects speed | medium |
 | PUBG | 0 | 0.004444 × 10^(s/50) × FOV/80 | 1–100 / 1 | affects speed | medium |
@@ -37,9 +37,11 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 - **THE FINALS.** The `FOV / 90` factor applied to the 2023 beta. Since release, field of view does not change hipfire speed.
 - **BF1, BF4, BFV, BF2042.** The menu step is 0.1, not 1.
 - **Field of view.** Each angle is converted from the game's own reference: vertical, horizontal at 16:9 or at 4:3.
+- **Whole numbers only.** THE FINALS, Destiny 2, Siege and PUBG round or reject fractions in the menu. THE FINALS and Siege keep them in their settings files.
+- **ARC Raiders.** The menu scale is 0–100 with a default of 50. No source confirms that it accepts fractions.
 - **Siege.** `MouseSensitivityMultiplierUnit` allows an exact match even though the slider only takes whole numbers.
 
-Sources: [aiming.pro formulas](https://aiming.pro/mouse-sensitivity-calculator/battlefield-6), [steamdb.com](https://steamdb.com/en/tools/sens-converter/battlefield-6), [ConvertSens](https://www.convertsens.com/methodology), [Ubisoft on Siege](https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/6kY6b5JByBY3P6vQWWinla/fov-and-input-sensitivity), [Battlefield files](https://gist.github.com/Jotunn/91e7493ffec3a6319005f182843d27ed), [BF6 update 1.1.3.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-1-3-0), [THE FINALS discussion](https://www.mouse-sensitivity.com/forums/topic/8704-the-finals/).
+Sources: [ARC Raiders settings](https://arcraiders.wiki/wiki/Settings), [aiming.pro formulas](https://aiming.pro/mouse-sensitivity-calculator/battlefield-6), [steamdb.com](https://steamdb.com/en/tools/sens-converter/battlefield-6), [ConvertSens](https://www.convertsens.com/methodology), [Ubisoft on Siege](https://www.ubisoft.com/en-us/game/rainbow-six/siege/news-updates/6kY6b5JByBY3P6vQWWinla/fov-and-input-sensitivity), [Battlefield files](https://gist.github.com/Jotunn/91e7493ffec3a6319005f182843d27ed), [BF6 update 1.1.3.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-1-3-0), [THE FINALS discussion](https://www.mouse-sensitivity.com/forums/topic/8704-the-finals/).
 
 ## Controller
 
@@ -53,6 +55,7 @@ Speed at full stick deflection, degrees per second.
 | Other games | No published data | needs a measurement |
 
 - The CoD 1–20 → 0.60–4.00 table matches the [official Black Ops 6 notes](https://www.callofduty.com/ca/en/patchnotes/2024/11/call-of-duty-black-ops-6-season-01-patch-notes) exactly. The change is also confirmed for [Warzone](https://www.callofduty.com/patchnotes/2024/11/call-of-duty-bo6-warzone-season-01-patch-notes). BO7 and MW4 launched with the new scale, and equal numbers between them are an assumption.
+- Fractions on a controller are confirmed only for Call of Duty: 0.01 steps on the 0.10–4.00 scale and [quarter steps from 0.25 to 14 in Cold War](https://www.callofduty.com/blog/2020/11/Black-Ops-Cold-War-Controls-and-Settings-PlayStation). MW (2019), MWII and MWIII use whole numbers from 1 to 20. For other games no source shows fractional values. Overwatch has [two decimals for the mouse](https://overwatch.blizzard.com/en-us/news/patch-notes/live/2016/07/), its notes do not mention the controller.
 - Apex sensitivities 1, 2, 6, 7 and 8 are extrapolated. Advanced Look Controls set the exact speed, and the site shows the values to enter.
 - THE FINALS, ARC Raiders, every Battlefield, Siege, Fortnite, Destiny 2, Cold War and BO4 use a nominal speed on the range. The site says so and offers to enter the turn time.
 - Players report that Destiny 2 uses a nonlinear scale. Two measurements work better there.

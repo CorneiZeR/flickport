@@ -118,6 +118,9 @@ const fr: Ui = {
     time: 'Augmentez la sensibilité pour la seconde mesure. La durée du tour doit diminuer.',
     limits: (min, max, step) =>
       `Plage autorisée : de ${min} à ${max}${step ? `, par pas de ${step}` : ''}.`,
+    whole: (min, max) => `Nombres entiers uniquement, de ${min} à ${max}.`,
+    newScale:
+      'Une valeur comme 1,75 correspond à la nouvelle échelle de 0,10 à 4,00. Pour la saisir, choisissez Warzone, Black Ops 6, Black Ops 7 ou Modern Warfare 4.',
     invalid: 'Vérifiez les valeurs. La vitesse doit être supérieure à zéro.',
     outside: 'La vitesse sort de l’échelle du jeu cible. La valeur la plus proche est affichée.',
     rounding: (error) => `Écart de vitesse horizontale après arrondi : ${error} %.`,
@@ -210,7 +213,7 @@ const fr: Ui = {
     destiny: 'Désactivez Mouse Smoothing dans les réglages du jeu.',
     r6: 'MouseSensitivityMultiplierUnit se trouve dans le fichier GameSettings.ini. La valeur par défaut est 0,02.',
     pubg: 'L’échelle du menu n’est pas linéaire et la vitesse dépend du champ de vision à la première personne.',
-    arc: 'Les sources divergent sur la plage de l’échelle. Si le menu refuse les décimales, arrondissez.',
+    arc: 'L’échelle du menu va de 0 à 100. S’il refuse les décimales, arrondissez la valeur.',
     rust: 'La vitesse dépend du champ de vision. Indiquez votre valeur graphics.fov.',
   },
 }

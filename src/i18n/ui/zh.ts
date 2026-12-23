@@ -113,6 +113,9 @@ const zh: Ui = {
     path: '第二次测量请提高灵敏度，鼠标移动距离应当变短。',
     time: '第二次测量请提高灵敏度，转一圈的时间应当变短。',
     limits: (min, max, step) => `允许范围：${min} 至 ${max}${step ? `，步长 ${step}` : ''}。`,
+    whole: (min, max) => `只能输入 ${min} 至 ${max} 的整数。`,
+    newScale:
+      '1.75 这样的数值属于 0.10–4.00 的新标尺。请选择 Warzone、Black Ops 6、Black Ops 7 或 Modern Warfare 4 后再输入。',
     invalid: '请检查输入的数值，速度必须大于零。',
     outside: '速度超出目标游戏的可调范围，已显示最接近的数值。',
     rounding: (error) => `取整后的水平速度偏差：${error}%。`,
@@ -198,7 +201,7 @@ const zh: Ui = {
     destiny: '请在游戏设置中关闭 Mouse Smoothing。',
     r6: 'MouseSensitivityMultiplierUnit 位于 GameSettings.ini 文件中，默认值为 0.02。',
     pubg: '菜单刻度不是线性的，速度取决于第一人称视野。',
-    arc: '各来源给出的刻度范围不一致。如果菜单不接受小数，请取整。',
+    arc: '菜单标尺为 0–100。如果不接受小数，请取整。',
     rust: '速度取决于视野，请填写你的 graphics.fov 数值。',
   },
 }
