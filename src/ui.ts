@@ -203,10 +203,10 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
   const law = adsLaw(p.id, mode)
   if (!law) return `<div class="ads"><h3>${t.ads}</h3><p>${t.adsNone}</p>${view}</div>`
   const names: Record<string, string> = { ads: 'ADS', zoom: t.adsZoom, scoped: t.adsScoped }
-  const cells = law.keys.map(({ key, label }) => {
+  const cells = law.keys.map(({ key, label, min, max }) => {
     const text = law.keys.length < 3 && names[key] ? names[key] : label
     return from
-      ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${law.min}" max="${law.max}" required></span></label>`
+      ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${min}" max="${max}" required></span></label>`
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
   return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`

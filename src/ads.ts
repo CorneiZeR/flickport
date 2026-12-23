@@ -23,9 +23,11 @@ export type Stop = {
   // The sight a shared setting is matched for. The first one by default.
   main?: boolean
 }
+type Range = { value: number; min: number; max: number }
 export type Law = {
   stops: Stop[]
-  keys: { key: string; label: string }[]
+  // Every menu setting has its own default and limits, usually the ones of the law.
+  keys: ({ key: string; label: string } & Range)[]
   value: number
   min: number
   max: number
@@ -43,6 +45,7 @@ function law(
   value: number,
   [min, max, step]: [number, number, number],
   options: Partial<Law> = {},
+  ranges: Record<string, Partial<Range>> = {},
 ): Law {
   const keys = [...new Set(stops.map((s) => s.key))].map((key) => ({
     key,
@@ -50,6 +53,10 @@ function law(
       .filter((s) => s.key === key)
       .map((s) => s.label)
       .join(' · '),
+    value,
+    min,
+    max,
+    ...ranges[key],
   }))
   return { stops, keys, value, min, max, step, kind: 'linear', scale: 1, ...options }
 }
@@ -113,7 +120,7 @@ const apex = law(
   [0.1, 10, 0.1],
 )
 const rivals = law([{ zoom: 2, label: '2x', key: 'ads', match: 1 }], 1, [0.01, 10, 0.01])
-// With Mouse Focal Length Sensitivity Scaling on. Values above 100 are not possible then.
+// With Mouse Focal Length Sensitivity Scaling on. The scoped slider goes up to 200, default 150.
 const finals = law(
   [
     { zoom: 1, label: '1x', key: 'ads', match: 100 },
@@ -121,6 +128,8 @@ const finals = law(
   ],
   100,
   [1, 100, 1],
+  {},
+  { scoped: { value: 150, max: 200 } },
 )
 const destiny = law(
   [1.4, 2, 4, 5].map((zoom) => ({ zoom, label: zoom + 'x', key: 'ads', match: 1 })),
@@ -235,7 +244,8 @@ function unit(p: Profile, l: Law, stop: Stop, hip: number) {
   if (stop.angle) return (l.value / stop.match!) * zoom
   return l.value / stop.match!
 }
-export const adsValue = (p: Profile, l: Law, key: string) => p.ads[key] ?? l.value
+export const adsValue = (p: Profile, l: Law, key: string) =>
+  p.ads[key] ?? l.keys.find((k) => k.key === key)?.value ?? l.value
 export function adsFactor(p: Profile, l: Law, stop: Stop, hip: number) {
   const value = adsValue(p, l, stop.key)
   const share = l.kind === 'pubg' ? 10 ** ((value - l.value) / game(p.id).decade) : value / l.value
@@ -261,14 +271,14 @@ export function convertAds(from: Profile, to: Profile, mode: Mode, hipFrom: numb
     dst = adsLaw(to.id, mode)
   const result: Record<string, number> = {}
   if (!dst) return result
-  for (const { key } of dst.keys) {
+  for (const { key, min, max } of dst.keys) {
     // One setting for several sights follows the first of them.
     const stop = dst.stops.find((s) => s.key === key && s.main) ?? dst.stops.find((s) => s.key === key)!
     const k = src ? adsFactor(from, src, counterpart(src.stops, stop), hipFrom) : 1
     const share = k / unit(to, dst, stop, hipTo)
     const raw =
       dst.kind === 'pubg' ? dst.value + game(to.id).decade * Math.log10(share) : dst.value * share
-    result[key] = Number(clamp(Math.round(raw / dst.step) * dst.step, dst.min, dst.max).toFixed(3))
+    result[key] = Number(clamp(Math.round(raw / dst.step) * dst.step, min, max).toFixed(3))
   }
   return result
 }
