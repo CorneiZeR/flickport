@@ -9,7 +9,7 @@ export type Link = {
   dpi: number | null
 }
 
-// ?from=cs2&to=val&sens=1.5&dpi=800&mode=mouse
+// ?from=cs2&to=val&sens=1.5&dpi=800. Older links may also carry &mode=pad.
 export function readLink(search: string, home: Mode): Link | null {
   const query = new URLSearchParams(search)
   if (!['from', 'to', 'mode'].some((k) => query.has(k))) return null
@@ -32,8 +32,7 @@ export function readLink(search: string, home: Mode): Link | null {
     dpi: dpi && Number.isInteger(dpi) && dpi <= 100000 ? dpi : null,
   }
 }
-export function writeLink({ from, to, mode }: { from: string; to: string; mode: Mode }, home: Mode) {
+export function writeLink({ from, to }: { from: string; to: string }) {
   const query = new URLSearchParams({ from, to })
-  if (mode !== home) query.set('mode', mode)
   history.replaceState(null, '', '?' + query)
 }

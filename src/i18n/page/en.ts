@@ -50,8 +50,6 @@ const en = {
     h1: 'Controller sensitivity converter',
     tagline:
       'Move your controller sensitivity, response curve and deadzones to another game on Xbox, PlayStation or PC.',
-    link: 'Open the controller converter',
-    back: 'Mouse sensitivity converter',
     faq: [
       [
         'How do I convert controller sensitivity on Xbox or PlayStation?',

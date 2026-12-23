@@ -51,8 +51,6 @@ const fr: Page = {
     h1: 'Convertisseur de sensibilité manette',
     tagline:
       'Transférez la sensibilité de la manette, la courbe de réponse et les zones mortes vers un autre jeu sur Xbox, PlayStation ou PC.',
-    link: 'Ouvrir le convertisseur pour manette',
-    back: 'Convertisseur de sensibilité souris',
     faq: [
       [
         'Comment convertir la sensibilité de la manette sur Xbox ou PlayStation ?',

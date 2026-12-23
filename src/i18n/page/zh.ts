@@ -47,8 +47,6 @@ const zh: Page = {
       '免费手柄灵敏度转换器，支持 Xbox 手柄、DualSense 和 DualShock 4。可转换使命召唤：战区、黑色行动 7、Apex、堡垒之夜、守望先锋 2、战地 6 和彩虹六号：围攻的灵敏度、响应曲线与死区，并在 3D 靶场中测试。',
     h1: '手柄灵敏度转换器',
     tagline: '将手柄灵敏度、响应曲线和死区转换到 Xbox、PlayStation 或 PC 上的另一款游戏。',
-    link: '打开手柄灵敏度转换器',
-    back: '鼠标灵敏度转换器',
     faq: [
       [
         '如何在 Xbox 或 PlayStation 上转换手柄灵敏度？',

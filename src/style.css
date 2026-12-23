@@ -162,7 +162,13 @@ h1 {
   border-radius: 11px;
   background: #18191c;
 }
-.tabs button {
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+  text-decoration: none;
   height: 35px;
   font-size: 13px;
   color: var(--muted);
@@ -170,10 +176,10 @@ h1 {
   font-weight: 570;
   border-radius: 7px;
 }
-.tabs button:hover {
+.tabs a:hover {
   color: white;
 }
-.tabs button[aria-pressed='true'] {
+.tabs a[aria-current] {
   background: var(--green);
   color: #141802;
   box-shadow: 0 1px 4px #0002;
@@ -906,7 +912,7 @@ dialog input[type='color'] {
     height: 36px;
     top: 59px;
   }
-  .tabs button {
+  .tabs a {
     padding-inline: 12px;
   }
 }
@@ -920,7 +926,7 @@ dialog input[type='color'] {
     margin-bottom: 16px;
     gap: 17px;
   }
-  .tabs button {
+  .tabs a {
     flex: 1;
   }
   h1 {
@@ -1131,8 +1137,4 @@ dialog input[type='color'] {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.55;
-}
-.pairs-note a {
-  color: var(--green);
-  text-underline-offset: 3px;
 }

@@ -28,6 +28,9 @@ try {
   const landing = await visitor.newPage()
   await landing.goto(base + 'controller/?from=wz&to=apex')
   await landing.waitForURL(base + 'de/controller/?from=wz&to=apex')
+  // Links made before the separate page existed still open the right mode.
+  await landing.goto(base + 'de/?from=wz&to=apex&mode=pad')
+  await landing.waitForURL(base + 'de/controller/?from=wz&to=apex')
   await visitor.close()
   await Promise.all(
     Object.values(expected).map(async ([locale, path, heading]) => {
@@ -72,7 +75,7 @@ try {
       // The controller page has its own text and keeps the language.
       await tab.goto(base + path + 'controller/')
       await tab.locator('#resultY').waitFor()
-      assert.equal(await tab.locator('#pad').getAttribute('aria-pressed'), 'true')
+      assert.equal(await tab.locator('#pad').getAttribute('aria-current'), 'page')
       assert.match(await tab.title(), /Xbox.*PlayStation/)
       assert.ok(
         (await tab.locator('link[rel=canonical]').getAttribute('href')).endsWith(
@@ -82,15 +85,26 @@ try {
       assert.equal(await tab.locator('.pairs a').count(), 24)
       assert.ok(await tab.locator('.intro img').evaluate((img) => img.naturalWidth > 0))
       assert.ok(await tab.evaluate(() => document.body.scrollWidth <= innerWidth), 'overflow ' + locale)
+      // Tabs move between the two pages without reloading the range.
+      const title = await tab.locator('h1').innerText()
+      await tab.evaluate(() => (window.kept = true))
       await tab.locator('#mouse').click()
-      assert.match(tab.url(), /mode=mouse/)
-      await tab.locator('#pad').click()
-      assert.ok(!tab.url().includes('mode='))
+      await tab.waitForURL((url) => url.pathname === '/' + path)
+      await tab.waitForFunction((old) => document.querySelector('h1').innerText !== old, title)
+      assert.match(await tab.locator('h1').innerText(), heading)
+      assert.equal(await tab.locator('#resultY').count(), 0)
+      assert.equal(await tab.locator('.pairs').count(), 2)
+      await tab.goBack()
+      await tab.waitForFunction((old) => document.querySelector('h1').innerText === old, title)
+      assert.equal(new URL(tab.url()).pathname, '/' + path + 'controller/')
+      assert.equal(await tab.locator('#pad').getAttribute('aria-current'), 'page')
+      await tab.locator('#resultY').waitFor()
+      assert.ok(await tab.evaluate(() => window.kept))
       const other = path === 'fr/' ? 'es' : 'fr'
       await tab.locator('#lang').selectOption(other)
       await tab.waitForURL((url) => url.pathname === `/${other}/controller/`)
       await tab.locator('#resultY').waitFor()
-      await tab.locator('.pairs-note a').click()
+      await tab.locator('#mouse').click()
       await tab.waitForURL((url) => url.pathname === `/${other}/`)
       await tab.locator('#lang').selectOption(path ? path.slice(0, 2) : 'en')
       await tab.waitForURL((url) => url.pathname === '/' + path)

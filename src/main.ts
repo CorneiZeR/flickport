@@ -23,8 +23,8 @@ import {
 import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
 import { card, gameList, icon, page, tabs } from './ui'
 import { buttons, layout, shortName, type Labels } from './gamepad'
-import { kind, openLanguage, t } from './i18n'
-import type { Lang } from './i18n/langs'
+import { address, kind, lang, openLanguage, t } from './i18n'
+import type { Kind, Lang } from './i18n/langs'
 import { play } from './sound'
 import { readLink, writeLink } from './link'
 import type { createRange } from './range'
@@ -74,9 +74,10 @@ function save() {
     /* session only */
   }
 }
-// The mode this page opens with.
-const home: Mode = kind === 'controller' ? 'pad' : 'mouse'
-let mode = home
+// Each mode has its own page, so the address always matches the active tab.
+const modeOf = (page: Kind): Mode => (page === 'controller' ? 'pad' : 'mouse')
+const kindOf = (m: Mode): Kind => (m === 'pad' ? 'controller' : 'main')
+let mode = modeOf(kind())
 // Index of the game whose settings drive the camera.
 let live = 0
 const stats = [
@@ -163,7 +164,12 @@ function render() {
   $('settings').title = mode === 'pad' ? t.padSettings : t.mouseSettings
   $('settings').setAttribute('aria-label', $('settings').title)
   if (mode === 'pad' && data.to.auto) matchControls(data.from, data.to)
-  for (const name of ['mouse', 'pad']) $(name).setAttribute('aria-pressed', String(name === mode))
+  for (const name of ['mouse', 'pad'] as const) {
+    const tab = $(name) as HTMLAnchorElement
+    tab.href = address(lang, kindOf(name))
+    if (name === mode) tab.setAttribute('aria-current', 'page')
+    else tab.removeAttribute('aria-current')
+  }
   sides.forEach((s) => ($(s).innerHTML = card(s, data, mode, advanced[s])))
   $('audio').innerHTML = icon(config.audio ? 'Volume2' : 'VolumeX', 20)
   $('audio').title = config.audio ? t.soundOff : t.soundOn
@@ -299,13 +305,43 @@ function controls() {
 function changeMode(m: Mode) {
   stop()
   mode = m
+  document.documentElement.dataset.kind = kindOf(m)
   advanced.from = advanced.to = false
   render()
   reset()
-  share()
 }
-$('mouse').onclick = () => changeMode('mouse')
-$('pad').onclick = () => changeMode('pad')
+// Replace the text that differs between the pages. The range keeps running.
+async function loadText() {
+  const wanted = mode
+  try {
+    const response = await fetch(location.pathname)
+    if (!response.ok) throw new Error(String(response.status))
+    const next = new DOMParser().parseFromString(await response.text(), 'text/html')
+    if (wanted !== mode) return
+    for (const part of ['h1', '.seo', 'link[rel=canonical]', 'meta[name=description]'])
+      document.querySelector(part)!.replaceWith(next.querySelector(part)!)
+  } catch {
+    if (wanted === mode) location.reload()
+  }
+}
+for (const m of ['mouse', 'pad'] as const)
+  $(m).onclick = (e) => {
+    // Let the browser open a new tab or window when asked to.
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    if (m === mode) return
+    history.pushState(null, '', address(lang, kindOf(m)))
+    changeMode(m)
+    share()
+    void loadText()
+  }
+window.addEventListener('popstate', () => {
+  const m = modeOf(location.pathname.endsWith('/controller/') ? 'controller' : 'main')
+  if (m === mode) return
+  changeMode(m)
+  share()
+  void loadText()
+})
 $('audio').onclick = () => {
   config.audio = !config.audio
   render()
@@ -811,12 +847,17 @@ function measure(now: number) {
 function share() {
   const { from, to } = pair()
   document.title = t.title(game(from.id).name, game(to.id).name)
-  writeLink({ from: from.id, to: to.id, mode }, home)
+  writeLink({ from: from.id, to: to.id })
 }
 function openLink() {
-  const link = readLink(location.search, home)
+  const link = readLink(location.search, mode)
   if (!link) return
-  mode = link.mode
+  if (link.mode !== mode) {
+    const query = new URLSearchParams(location.search)
+    query.delete('mode')
+    location.replace(address(lang, kindOf(link.mode)) + '?' + query)
+    return
+  }
   const data = pair()
   for (const side of sides) {
     const id = link[side]

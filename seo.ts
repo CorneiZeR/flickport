@@ -5,6 +5,12 @@ import es from './src/i18n/page/es.ts'
 import de from './src/i18n/page/de.ts'
 import fr from './src/i18n/page/fr.ts'
 import zh from './src/i18n/page/zh.ts'
+import uiEn from './src/i18n/ui/en.ts'
+import uiRu from './src/i18n/ui/ru.ts'
+import uiEs from './src/i18n/ui/es.ts'
+import uiDe from './src/i18n/ui/de.ts'
+import uiFr from './src/i18n/ui/fr.ts'
+import uiZh from './src/i18n/ui/zh.ts'
 import { controllerMenu } from './src/menus.ts'
 import {
   conversion,
@@ -17,6 +23,7 @@ import {
 } from './src/model.ts'
 
 export const pages = { en, ru, es, de, fr, zh }
+const ui = { en: uiEn, ru: uiRu, es: uiEs, de: uiDe, fr: uiFr, zh: uiZh }
 export type Site = { url: string; repo: string; tribute: string }
 
 // Static, crawlable content. Numbers come from the same model as the converter,
@@ -87,7 +94,7 @@ function content(lang: Lang, kind: Kind) {
   if (kind === 'controller')
     return `<section class="seo" aria-labelledby="pairs-title">
         <h2 id="pairs-title">${escape(p.padPairs)}</h2>
-        <p class="pairs-note">${escape(p.padNote)} <a href="../">${escape(p.controller.back)}</a></p>
+        <p class="pairs-note">${escape(p.padNote)}</p>
         <ul class="pairs">${[...padPairs, ...morePadPairs].map((pair) => padItem(pair, '')).join('')}</ul>
         ${questions(p.questions, p.controller.faq)}
       </section>`
@@ -100,7 +107,7 @@ function content(lang: Lang, kind: Kind) {
         <h2 id="pairs-title">${escape(p.pairs)}</h2>
         <ul class="pairs">${items.join('')}</ul>
         <h2>${escape(p.padPairs)}</h2>
-        <p class="pairs-note">${escape(p.padNote)} <a href="controller/">${escape(p.controller.link)}</a></p>
+        <p class="pairs-note">${escape(p.padNote)}</p>
         <ul class="pairs">${padPairs.map((pair) => padItem(pair, 'controller/')).join('')}</ul>
         ${questions(p.questions, p.faq)}
       </section>`
@@ -212,6 +219,13 @@ function links(lang: Lang, site: Site) {
     )
     .join('\n        ')
 }
+// The script adds icons later. The links also work without it.
+function tabs(lang: Lang, kind: Kind) {
+  const t = ui[lang]
+  const link = (to: Kind, label: string) =>
+    `<a href="${root(lang, kind) + folder(lang, to)}"${to === kind ? ' aria-current="page"' : ''}>${escape(label)}</a>`
+  return `<nav class="tabs" aria-label="${escape(t.device)}">${link('main', t.mouse)}${link('controller', t.pad)}</nav>`
+}
 export function render(html: string, lang: Lang, kind: Kind, site: Site) {
   const p = pages[lang]
   const fill: Record<string, string> = {
@@ -224,6 +238,7 @@ export function render(html: string, lang: Lang, kind: Kind, site: Site) {
     '%legal%': escape(p.legal),
     '<!--head-->': head(lang, kind, site),
     '<!--seo-->': content(lang, kind),
+    '<!--tabs-->': tabs(lang, kind),
     '<!--links-->': links(lang, site),
   }
   for (const [key, value] of Object.entries(fill)) html = html.replaceAll(key, () => value)

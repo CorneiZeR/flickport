@@ -73,7 +73,7 @@ export function mark(id: string) {
   return `<img class="mark" src="${logos[`./logos/${id}.webp`]}" alt="" width="64" height="36" decoding="async">`
 }
 export const tabs = `
-<div class="tabs" role="group" aria-label="${t.device}"><button id="mouse">${icon('Mouse')}${t.mouse}</button><button id="pad">${icon('Gamepad2', 21)}${t.pad}</button></div>
+<nav class="tabs" aria-label="${t.device}"><a id="mouse">${icon('Mouse')}${t.mouse}</a><a id="pad">${icon('Gamepad2', 21)}${t.pad}</a></nav>
 <button id="audio" class="square"></button>
 ${picker}`
 export const page = `

@@ -51,8 +51,6 @@ const de: Page = {
     h1: 'Controller-Sensitivity-Rechner',
     tagline:
       'Übertrage Controller-Empfindlichkeit, Reaktionskurve und Totzonen in ein anderes Spiel auf Xbox, PlayStation oder PC.',
-    link: 'Controller-Rechner öffnen',
-    back: 'Sensitivity-Rechner für die Maus',
     faq: [
       [
         'Wie rechne ich die Controller-Empfindlichkeit auf Xbox oder PlayStation um?',

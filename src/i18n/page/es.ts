@@ -51,8 +51,6 @@ const es: Page = {
     h1: 'Conversor de sensibilidad de mando',
     tagline:
       'Lleva la sensibilidad del mando, la curva de respuesta y las zonas muertas a otro juego en Xbox, PlayStation o PC.',
-    link: 'Abrir el conversor para mando',
-    back: 'Conversor de sensibilidad de ratón',
     faq: [
       [
         '¿Cómo convierto la sensibilidad del mando en Xbox o PlayStation?',
