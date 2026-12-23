@@ -52,34 +52,78 @@ Controller turn speed has been measured for only some games. Coefficients, sourc
 
 ## How you can help
 
-The converter is only as good as what we know about each game. If you own one of them, you can help to fill the gaps, no coding needed.
+The converter is only as good as what we know about each game. If you play one of them, you can help, and you do not need to know anything about programming.
 
-**With Claude Code.** There is a skill that studies a game together with you. You change settings in the menu, Claude finds them in the settings files, helps you measure the turn speed and writes a report for an issue. It is one file, and you do not need to download the project.
+There are two ways: [tell us what you see in the game](#the-simple-way), or [study the game together with Claude](#together-with-claude), an AI assistant that does the technical part.
 
-1. Install [Claude Code](https://claude.com/claude-code) on the computer with the game.
-2. Install the skill. On Windows, in PowerShell:
+### The simple way
 
-   ```powershell
-   $skill = "$HOME\.claude\skills\game-settings"
-   New-Item -ItemType Directory -Force $skill
-   Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/OpalkoTree/flickport/main/.claude/skills/game-settings/SKILL.md -OutFile "$skill\SKILL.md"
-   ```
+[Open an issue](https://github.com/OpalkoTree/flickport/issues/new/choose) and write in any language. Useful things are screenshots of the mouse and controller settings, and the mouse distance or time for one full turn.
 
-   On Linux or macOS:
+### Together with Claude
 
-   ```sh
-   curl -fsSL --create-dirs -o ~/.claude/skills/game-settings/SKILL.md https://raw.githubusercontent.com/OpalkoTree/flickport/main/.claude/skills/game-settings/SKILL.md
-   ```
+You change settings in the game menu when Claude asks. Claude looks at how the settings file changed, does the math and writes a report for us.
 
-3. Create an empty folder, start `claude` in it and type `/game-settings` with the name of the game, for example `/game-settings Apex Legends`.
+**⚠️ First, save your own settings.** You will change them many times and reset them to the defaults once.
 
-To update the skill, run the same command again. To remove it, delete the `game-settings` folder.
+- Take a photo or a screenshot of **every** settings page: mouse, controller, aiming and field of view. Scroll to the end of each page.
+- Keep the pictures where you can find them later, for example on your phone.
+- If the game can save a settings profile or a preset, save one too.
+- When you finish, set everything back from the pictures.
 
-The skill only reads settings files. It does not touch the game itself, its memory or its anti-cheat, and it asks before posting anything. What Claude reads is processed by Anthropic, as with any use of Claude Code. You can read [the whole skill](./.claude/skills/game-settings/SKILL.md) before installing it.
+**What you need**
 
-If you also want to write code, for example to load settings straight from the game, the skill helps with a pull request. Only then you need a copy of the project, and the skill comes with it.
+- A computer with the game. A console will not work, use the simple way instead.
+- [Claude Code](https://claude.com/claude-code), installed by the instructions on its page. It needs a paid Claude plan or paid API access.
+- Some free time. You will close and start the game several times.
 
-**Without it.** Measure one full turn or describe the settings menu of your game in [an issue](https://github.com/OpalkoTree/flickport/issues/new/choose). What is missing is listed at the end of [RESEARCH.md](./RESEARCH.md).
+**Step 1. Add the skill.** A skill is a text file with instructions for Claude. You do this once.
+
+On Windows, open the Start menu, type `PowerShell` and press Enter. Copy all of this, paste it into the window and press Enter:
+
+```powershell
+$skill = "$HOME\.claude\skills\game-settings"
+New-Item -ItemType Directory -Force $skill
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/OpalkoTree/flickport/main/.claude/skills/game-settings/SKILL.md -OutFile "$skill\SKILL.md"
+```
+
+On Linux or macOS, open Terminal and paste this:
+
+```sh
+curl -fsSL --create-dirs -o ~/.claude/skills/game-settings/SKILL.md https://raw.githubusercontent.com/OpalkoTree/flickport/main/.claude/skills/game-settings/SKILL.md
+```
+
+**Step 2. Start Claude.** Paste these lines into the same window. They make a folder for the report and start Claude in it:
+
+```sh
+mkdir flickport-report
+cd flickport-report
+claude
+```
+
+The first time, Claude asks you to sign in and to confirm that you trust the folder.
+
+**Step 3. Name the game.** Type this with your game and press Enter:
+
+```text
+/game-settings Apex Legends
+```
+
+Then just answer and do what Claude asks, in your own language. If something is not clear, ask. You can stop at any moment, and an unfinished report is useful too.
+
+**Step 4. Send the report.** Claude shows you the text and asks before it posts anything. You can also copy it into [a new issue](https://github.com/OpalkoTree/flickport/issues/new) yourself. You need a free GitHub account for this.
+
+**Step 5. Set your settings back** from the pictures.
+
+**Is it safe?**
+
+- Claude is told only to read the settings files and to change nothing in the game folders. It must not touch the game itself, its memory or its anti-cheat.
+- Claude asks for permission before it runs commands. If a request looks strange, refuse it.
+- Measure turns only in a training mode or an offline match.
+- What Claude reads is sent to Anthropic, the company behind Claude. The report should have no account numbers or names in it, but look through it before you send it.
+- You can read [the whole skill](./.claude/skills/game-settings/SKILL.md) before you add it. To remove it, delete the `game-settings` folder inside `.claude/skills` in your user folder.
+
+If you do write code, the skill also helps with a pull request, for example to load settings straight from the game. What we do not know yet is listed at the end of [RESEARCH.md](./RESEARCH.md).
 
 ## Link to a pair of games
 

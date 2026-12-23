@@ -8,7 +8,7 @@ argument-hint: '[game]'
 
 The user has the game, you have the files. Together you find out what the settings are called, how they are stored and how fast they turn the camera. The game to study: $ARGUMENTS. If it is empty, ask.
 
-Talk to the user in their language. Write the report, code and pull request in English. Give one instruction at a time and wait for the answer: the user has to switch to the game and back.
+Assume that the user is a player, not a programmer. Use plain words, explain where to click, and do the technical part yourself. Do not ask them to read code or file formats. Talk to them in their language. Write the report, code and pull request in English. Give one instruction at a time and wait for the answer: the user has to switch to the game and back.
 
 ## Rules
 
@@ -25,7 +25,7 @@ Talk to the user in their language. Write the report, code and pull request in E
 
 Read `RESEARCH.md`, then the game in `src/model.ts`, `src/menus.ts` and `src/ads.ts`.
 
-The user does not need the repository for steps 1 to 5. If the current folder is not a clone of it, read these files from `https://raw.githubusercontent.com/OpalkoTree/flickport/main/<path>`, for example `.../main/RESEARCH.md`. Download them to a temporary folder with `curl` and search there, because a summary of a page can lose numbers. Do not clone anything at this point.
+The user does not need the repository for steps 1 to 6. If the current folder is not a clone of it, read these files from `https://raw.githubusercontent.com/OpalkoTree/flickport/main/<path>`, for example `.../main/RESEARCH.md`. Download them to a temporary folder with `curl` and search there, because a summary of a page can lose numbers. Do not clone anything at this point.
 
 Check open work at https://github.com/OpalkoTree/flickport/issues and `/pulls`, or with `gh issue list --repo OpalkoTree/flickport` and `gh pr list --repo OpalkoTree/flickport` if `gh` is available, so that nobody does the same thing twice.
 
@@ -40,13 +40,23 @@ Try the known path first: PCGamingWiki usually lists it under "Configuration fil
 - `<Steam>\userdata\<account number>\<app id>`
 - Steam on Linux: `steamapps/compatdata/<app id>/pfx/drive_c/users/steamuser`, then the same Windows folders
 
-Note the format: text (`ini`, `cfg`, `json`, `xml`) or binary. An Unreal save starts with `GVAS`. If the file is encrypted or the settings live on the server, stop here, write that down and go to step 4: the menu can still be described by hand.
+Note the format: text (`ini`, `cfg`, `json`, `xml`) or binary. An Unreal save starts with `GVAS`. If the file is encrypted or the settings live on the server, do not try to get around it. Write that down and do steps 3 to 5 from the menu only.
 
-On a console the files cannot be reached. Do steps 3 and 4 from the menu only.
+On a console the files cannot be reached. Do steps 3 to 5 from the menu only.
 
-## 3. Match the menu with the file
+## 3. Save the user's own settings
 
-Copy the settings files to a new temporary folder, outside the repository if there is one. This is the base snapshot. Then for each setting:
+Do this before the user changes anything, and do not go on without it.
+
+1. Ask the user to take a photo or a screenshot of every settings page that you will touch, scrolled to the end, and to save a profile or a preset if the game has them. Wait until they confirm that it is done.
+2. With the game closed, copy the settings files to `backup.local/<game>` in the current folder. Never overwrite a backup from an earlier run: use a new folder with the date.
+3. Tell the user the full path of the backup, and that the pictures are the main way back. The files are a reserve: cloud sync can replace them.
+
+If the user wants to stop at any later point, help them to restore their settings first.
+
+## 4. Match the menu with the file
+
+Copy the settings files to a new temporary folder. This is the base snapshot. Then for each setting:
 
 1. Ask for the exact English menu name, the current value and the unit shown.
 2. Ask the user to change only this setting, apply it and close the game.
@@ -55,14 +65,14 @@ Copy the settings files to a new temporary folder, outside the repository if the
 
 Save time: independent settings can be changed in one go if each gets a different, unusual value such as 37, 41 and 43.
 
-Get the limits from the menu: both ends of the slider and the smallest step. Get the defaults from the reset button. Before the reset, write down every value of the user and help to restore them at the end. Check whether the menu accepts fractions and whether the file keeps them.
+Get the limits from the menu: both ends of the slider and the smallest step. Get the defaults from the reset button. Reset only after step 3 is done, and warn the user right before it. Check whether the menu accepts fractions and whether the file keeps them.
 
 Settings to look for:
 
 - **Mouse:** sensitivity, separate vertical one, acceleration, smoothing, field of view and what it is measured by (vertical, horizontal at 16:9 or 4:3), multipliers for every sight, coefficient or scaling switches.
 - **Controller:** both sensitivities, response curve and all its options, inner, outer and axial deadzones, acceleration, boost and ramp-up time, the separate set while aiming, multipliers for every sight.
 
-## 4. Measure the speed
+## 5. Measure the speed
 
 A file says what a setting is, not how fast the camera turns. Without this step the game can be listed, but not converted. Look for a published formula first. If there is none or its confidence is low, measure in a training mode or an offline match, never in a live one. Use a mark on a wall as the start, and make several turns: ten turns make the error ten times smaller than one.
 
@@ -83,7 +93,7 @@ A file says what a setting is, not how fast the camera turns. Without this step 
 
 Give the error with every result, not only the number.
 
-## 5. Write the report
+## 6. Write the report
 
 Save it to `reports.local/<game>.md` in the current folder and tell the user the full path. In a clone of the repository Git ignores this folder.
 
@@ -107,7 +117,7 @@ Save it to `reports.local/<game>.md` in the current folder and tell the user the
 
 Check it once more for personal data. Then offer the user a choice: post it with `gh issue create --repo OpalkoTree/flickport`, or copy it by hand to a new issue at https://github.com/OpalkoTree/flickport/issues/new. For many people the work ends here, and it is already a full contribution.
 
-## 6. Turn it into code, if the user wants to
+## 7. Turn it into code, if the user wants to
 
 Only now the repository is needed. If the current folder is not a clone, ask the user where to put it, then fork and clone it with `gh repo fork OpalkoTree/flickport --clone`, or with `git clone` after a fork on the site. It needs Node.js 24 and `npm ci`.
 
@@ -125,4 +135,6 @@ Read `CONTRIBUTING.md` if it exists. Work in the fork, in a branch from a fresh 
 
 Add a test for each new formula. Then run `npm test`, `npm run build` and `npm run test:browser`, and report the real results.
 
-At the end remind the user to restore their own settings in the game, and delete the snapshots you made.
+## At the end
+
+Do this whenever the work stops, with or without code. Go through the settings you touched one by one, compare them with the values from the backup and help the user to set them back in the menu. Then delete the temporary snapshots you made. Keep the backup and tell the user where it is.
