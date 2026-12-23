@@ -50,6 +50,37 @@ Controller turn speed has been measured for only some games. Coefficients, sourc
 
 **Found a wrong number?** [Open an issue](https://github.com/OpalkoTree/flickport/issues/new/choose) with the game, your settings and the measured distance or time for one full turn.
 
+## How you can help
+
+The converter is only as good as what we know about each game. If you own one of them, you can help to fill the gaps, no coding needed.
+
+**With Claude Code.** There is a skill that studies a game together with you. You change settings in the menu, Claude finds them in the settings files, helps you measure the turn speed and writes a report for an issue. It is one file, and you do not need to download the project.
+
+1. Install [Claude Code](https://claude.com/claude-code) on the computer with the game.
+2. Install the skill. On Windows, in PowerShell:
+
+   ```powershell
+   $skill = "$HOME\.claude\skills\game-settings"
+   New-Item -ItemType Directory -Force $skill
+   Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/OpalkoTree/flickport/main/.claude/skills/game-settings/SKILL.md -OutFile "$skill\SKILL.md"
+   ```
+
+   On Linux or macOS:
+
+   ```sh
+   curl -fsSL --create-dirs -o ~/.claude/skills/game-settings/SKILL.md https://raw.githubusercontent.com/OpalkoTree/flickport/main/.claude/skills/game-settings/SKILL.md
+   ```
+
+3. Create an empty folder, start `claude` in it and type `/game-settings` with the name of the game, for example `/game-settings Apex Legends`.
+
+To update the skill, run the same command again. To remove it, delete the `game-settings` folder.
+
+The skill only reads settings files. It does not touch the game itself, its memory or its anti-cheat, and it asks before posting anything. What Claude reads is processed by Anthropic, as with any use of Claude Code. You can read [the whole skill](./.claude/skills/game-settings/SKILL.md) before installing it.
+
+If you also want to write code, for example to load settings straight from the game, the skill helps with a pull request. Only then you need a copy of the project, and the skill comes with it.
+
+**Without it.** Measure one full turn or describe the settings menu of your game in [an issue](https://github.com/OpalkoTree/flickport/issues/new/choose). What is missing is listed at the end of [RESEARCH.md](./RESEARCH.md).
+
 ## Link to a pair of games
 
 `?from=cs2&to=val&sens=1.5&dpi=800`. For controllers, use the same parameters at [`/controller/`](https://opalkotree.github.io/flickport/controller/). Game ids are listed in [`src/model.ts`](./src/model.ts).
@@ -103,3 +134,9 @@ Flickport is not affiliated with any game publisher. Game names and logos belong
 ## License
 
 The code is available under the [MIT License](./LICENSE). It does not cover the 3D models, game logos and images made from them. See [NOTICE.md](./NOTICE.md).
+
+## Volunteers
+
+These people test Flickport for free, purely out of enthusiasm. Thank you!
+
+- [**Stass**](https://github.com/MrStass) compared Battlefield 6 with the site on a controller, found that turning with acceleration was about 20% too fast, and pointed out missing settings ([#1](https://github.com/OpalkoTree/flickport/issues/1)).
