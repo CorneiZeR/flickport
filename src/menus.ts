@@ -123,7 +123,18 @@ export const controllerMenu = (id: string) => pads[id]
 export const isCod = (id: string) => id === 'wz' || id.startsWith('mw') || id.startsWith('bo')
 export const hasMouseCalibration = isCod
 // The FOV slider changes hipfire speed, so it belongs next to the sensitivity.
-export const fovMatters = (id: string) => id === 'pubg' || id === 'rust'
+export const fovMatters = (id: string) => ['pubg', 'rust', 'arc', 'delta'].includes(id)
+// Vertical mouse speed in the menu: a second sensitivity on the same scale, or a multiplier.
+type Vertical = { kind: 'axis' | 'ratio'; scale: number; min: number; max: number; step: number }
+export function mouseVertical(id: string): Vertical | undefined {
+  if (['fn', 'r6', 'arc'].includes(id)) return { kind: 'axis', scale: 1, min: 0, max: 100, step: 0.1 }
+  if (['bf6', 'bf2042', 'bfV'].includes(id))
+    return { kind: 'ratio', scale: 100, min: 1, max: 200, step: 1 }
+  if (id === 'delta') return { kind: 'ratio', scale: 1, min: 0.01, max: 6, step: 0.01 }
+  if (id === 'pubg' || (isCod(id) && id !== 'bo4'))
+    return { kind: 'ratio', scale: 1, min: 0.1, max: 4, step: 0.01 }
+  return undefined
+}
 export function mouseLabel(id: string) {
   if (id === 'finals') return 'Mouse look sensitivity'
   if (id === 'bf6') return 'Infantry Mouse Aim Sensitivity'
@@ -132,6 +143,8 @@ export function mouseLabel(id: string) {
   if (id.startsWith('bf')) return 'Soldier Mouse Aim Sensitivity'
   if (id === 'val') return 'Sensitivity: Aim'
   if (id === 'fn') return 'X-Axis Sensitivity'
+  if (id === 'arc') return 'Horizontal Sensitivity'
+  if (id === 'marathon' || id === 'destiny') return 'Look Sensitivity'
   if (id === 'r6') return 'Mouse Sensitivity Horizontal'
   return 'Mouse Sensitivity'
 }
@@ -143,7 +156,14 @@ export function cameraMenu(id: string): Camera | undefined {
   if (id === 'bf3') return { min: 60, max: 90, basis: 'vertical' }
   if (['bf1', 'bf4', 'bfV', 'bf2042'].includes(id)) return { min: 50, max: 105, basis: 'vertical' }
   if (isCod(id)) return { min: 60, max: 120, basis: 16 / 9 }
-  if (id === 'apex') return { min: 70, max: 110, basis: 4 / 3 }
+  if (id === 'apex' || id === 'titanfall') return { min: 70, max: 110, basis: 4 / 3 }
+  if (id === 'ql') return { min: 60, max: 130, basis: 4 / 3 }
+  if (id === 'arc') return { min: 60, max: 80, basis: 'vertical' }
+  if (id === 'delta' || id === 'wardogs') return { min: 60, max: 120, basis: 16 / 9 }
+  if (id === 'halo') return { min: 60, max: 120, basis: 16 / 9 }
+  if (id === 'hunt') return { min: 80, max: 110, basis: 16 / 9 }
+  if (id === 'deadlock') return { min: 75, max: 90, basis: 16 / 9 }
+  if (id === 'marathon') return { min: 55, max: 105, basis: 16 / 9 }
   if (id === 'tf2') return { min: 75, max: 90, basis: 4 / 3 }
   if (id === 'r6') return { min: 60, max: 90, basis: 'vertical' }
   if (id === 'ow') return { min: 80, max: 103, basis: 16 / 9 }

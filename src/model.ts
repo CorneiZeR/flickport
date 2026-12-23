@@ -1,5 +1,15 @@
-import { controllerMenu, cameraMenu, isCod, hasMouseCalibration, type Curve } from './menus.ts'
+import {
+  controllerMenu,
+  cameraMenu,
+  isCod,
+  hasMouseCalibration,
+  mouseVertical,
+  type Curve,
+} from './menus.ts'
 export type Mode = 'mouse' | 'pad'
+// What stays the same in both games: the hand movement for a full turn, or the speed of the
+// picture under the crosshair. They differ only when the fields of view differ.
+export type Match = 'turn' | 'view'
 type PadScale = 'legacy' | 'modern' | 'other'
 export interface Game {
   id: string
@@ -105,7 +115,7 @@ add('apex', 'Apex Legends', 'APX', '#f27364', 0.022, {
   step: 0.01,
   min: 0.1,
 })
-add('ow', 'Overwatch 2', 'OW2', '#ffb04d', 0.0066, { step: 0.01 })
+add('ow', 'Overwatch', 'OW', '#ffb04d', 0.0066, { step: 0.01 })
 add('fn', 'Fortnite', 'FN', '#87a6ff', 0.005555, {
   step: 0.1,
   fov: 80,
@@ -118,7 +128,7 @@ add('r6', 'Rainbow Six Siege', 'R6', '#dce2e6', 0.0057295779513, {
   step: 1,
   fov: 60,
 })
-add('rivals', 'Marvel Rivals', 'MR', '#f6d34a', 0.0175, { step: 0.01 })
+add('rivals', 'Marvel Rivals', 'MR', '#f6d34a', 0.0175, { step: 0.01, fov: 90 })
 add('deadlock', 'Deadlock', 'DL', '#d9b78f', 0.044, { step: 0.01, max: 20, fov: 90 })
 add('tarkov', 'Escape from Tarkov', 'EFT', '#b7b39c', 0.125, { step: 0.01, max: 5, fov: 60 })
 add('pubg', 'PUBG: Battlegrounds', 'PUBG', '#f2a93b', 0.00444444444, {
@@ -128,13 +138,38 @@ add('pubg', 'PUBG: Battlegrounds', 'PUBG', '#f2a93b', 0.00444444444, {
   fovUnit: 80,
   decade: 50,
 })
-add('delta', 'Delta Force', 'DF', '#8ed0a9', 0.01, { step: 0.01, trust: 'medium' })
+// Hipfire follows the field of view through the monitor distance coefficient, see multiplier().
+add('delta', 'Delta Force', 'DF', '#8ed0a9', 0.01, { step: 0.01, fov: 90, trust: 'medium' })
 add('arc', 'ARC Raiders', 'ARC', '#ff8f6b', 0.001360975, {
   step: 0.01,
+  fov: 70,
+  trust: 'medium',
+  fovUnit: 70,
+})
+add('hunt', 'Hunt: Showdown 1896', 'HS', '#c9ab7b', 0.0429718, {
+  step: 0.01,
+  max: 20,
+  fov: 85,
   trust: 'medium',
 })
-add('hunt', 'Hunt: Showdown 1896', 'HS', '#c9ab7b', 0.0429718, { step: 0.01, max: 20, trust: 'medium' })
-add('halo', 'Halo Infinite', 'HI', '#7fc6b2', 0.0225, { step: 0.1, max: 10, trust: 'medium' })
+add('halo', 'Halo Infinite', 'HI', '#7fc6b2', 0.0225, { step: 0.1, max: 10, fov: 78, trust: 'medium' })
+add('marathon', 'Marathon', 'MRT', '#c6ff3d', 0.0033, { step: 1, fov: 80, trust: 'medium' })
+// The slider has a base speed: 0.07 × (9 × sensitivity + 1) / 19.
+add('wardogs', 'WARDOGS', 'WD', '#d8a45c', (0.07 * 9) / 19, {
+  offset: 0.07 / 19,
+  step: 0.01,
+  min: 0.1,
+  max: 2,
+  fov: 90,
+  trust: 'medium',
+})
+add('titanfall', 'Titanfall 2', 'TF|2', '#e0713c', 0.022, { max: 20, fov: 70 })
+add('sandstorm', 'Insurgency: Sandstorm', 'SAND', '#c8a878', 0.14, {
+  step: 0.01,
+  max: 10,
+  fov: 106.26,
+  trust: 'medium',
+})
 add('rust', 'Rust', 'RST', '#e2714c', 0.0015, {
   step: 0.01,
   max: 10,
@@ -142,7 +177,7 @@ add('rust', 'Rust', 'RST', '#e2714c', 0.0015, {
   trust: 'medium',
   fovUnit: 1,
 })
-add('ql', 'Quake Live', 'QL', '#e35b4a', 0.022, { trust: 'medium' })
+add('ql', 'Quake Live', 'QL', '#e35b4a', 0.022, { fov: 100, trust: 'medium' })
 add('csgo', 'Counter-Strike: Global Offensive', 'GO', '#ffc96f', 0.022, {
   fov: 106.26,
 })
@@ -165,6 +200,10 @@ export function profile(id: string, dpi = 800) {
     fov: g.fov,
     aspect: 16 / 9,
     ratio: id === 'bf2042' ? 48 : 100,
+    // Vertical mouse speed as a share of the horizontal one.
+    vertical: 1,
+    // Delta Force: a separate multiplier for the horizontal axis.
+    horizontal: 1,
     filtering: 0,
     smoothing: false,
     accel: 0,
@@ -193,8 +232,8 @@ export function profile(id: string, dpi = 800) {
     ramp: 0.5,
     timed: false,
     measured: false,
-    a: g.id === 'bf3' ? 0.04 : g.offset ? 5 : 1,
-    b: g.id === 'bf3' ? 0.08 : g.offset ? 15 : 2,
+    a: g.id === 'bf3' ? 0.04 : id === 'wardogs' ? 0.5 : g.offset ? 5 : 1,
+    b: g.id === 'bf3' ? 0.08 : id === 'wardogs' ? 1 : g.offset ? 15 : 2,
     cmA: 50,
     cmB: 25,
     second: false,
@@ -205,11 +244,24 @@ export function profile(id: string, dpi = 800) {
   }
 }
 export type Profile = ReturnType<typeof profile>
+// Angles of these games were corrected later, so an old saved value is wrong.
+const corrected = ['arc', 'delta', 'rivals', 'halo', 'hunt', 'ql', 'deadlock']
+export function restore(saved: Partial<Profile> & { id: string }): Profile {
+  const fresh = profile(saved.id)
+  const old = saved.vertical === undefined && corrected.includes(saved.id)
+  return { ...fresh, ...saved, ...(old ? { fov: fresh.fov } : {}) }
+}
 export function defaults(mode: Mode) {
   const mouse = mode === 'mouse'
-  return { from: profile(mouse ? 'cs2' : 'mw3'), to: profile('wz'), sens: mouse ? 1.5 : 6, y: 6 }
+  return {
+    from: profile(mouse ? 'cs2' : 'mw3'),
+    to: profile('wz'),
+    sens: mouse ? 1.5 : 6,
+    y: 6,
+    match: 'turn' as Match,
+  }
 }
-export type Pair = ReturnType<typeof defaults>
+export type Pair = Omit<ReturnType<typeof defaults>, 'match'> & { match?: Match }
 export function limits(p: Profile, mode: Mode) {
   const g = game(p.id)
   if (mode === 'mouse') return { min: g.min, max: g.max, step: g.step }
@@ -231,6 +283,12 @@ export function screen(p: Profile) {
     stretch: 1,
   }
 }
+// How wide the picture is spread over the monitor. Speed divided by it is the speed of the
+// picture under the crosshair.
+export const spread = (p: Profile) => {
+  const { vertical, stretch } = screen(p)
+  return tangent(vertical) * stretch
+}
 export function initialSensitivity(id: string) {
   if (id === 'bf3') return 0.05
   if (id.startsWith('bf')) return 20
@@ -240,10 +298,12 @@ export function initialSensitivity(id: string) {
   if (id === 'rivals' || id === 'deadlock' || id === 'halo') return 2
   if (id === 'tarkov' || id === 'rust' || id === 'hunt') return 0.5
   if (id === 'arc') return 30
+  if (id === 'marathon') return 10
+  if (id === 'wardogs' || id === 'sandstorm') return 0.4
   if (id === 'finals') return 50
   if (id === 'cs2') return 1.5
   if (id === 'val') return 0.4
-  if (id === 'apex' || id === 'csgo' || id === 'tf2' || id === 'ql') return 2
+  if (id === 'apex' || id === 'csgo' || id === 'tf2' || id === 'ql' || id === 'titanfall') return 2
   return 5
 }
 // Full deflection, degrees per second, before any boost. Sources in RESEARCH.md.
@@ -295,6 +355,14 @@ export function padTrust(p: Profile, s: number): 'measured' | 'derived' | 'unkno
 const scalePoint = (g: Game, s: number) => (g.decade ? 10 ** (s / g.decade) : s)
 function multiplier(p: Profile) {
   const g = game(p.id)
+  if (p.id === 'delta') {
+    // Equal at the default 90°. A zero coefficient compares the angles at the crosshair.
+    const at = (angle: number) => (angle * 9) / 16
+    const wide = at(tangent(p.fov)),
+      base = at(tangent(90)),
+      c = p.coefficient
+    return p.horizontal * (c ? Math.atan(c * wide) / Math.atan(c * base) : wide / base)
+  }
   return (g.fovUnit ? p.fov / g.fovUnit : 1) * (p.id === 'r6' ? p.unit / 0.02 : 1)
 }
 // Express both inputs in physical units. Mouse = deg/cm, stick = deg/s at full deflection.
@@ -314,7 +382,31 @@ export function speed(p: Profile, s: number, mode: Mode, axis: Axis = 'x') {
 }
 export function conversion(pair: Pair, mode: Mode, s = pair.sens) {
   const { from, to } = pair
-  return convertSpeed(speed(from, s, mode), to, mode)
+  const input = speed(from, s, mode)
+  const share = mode === 'mouse' && pair.match === 'view' ? spread(to) / spread(from) : 1
+  // `input` stays the real speed of the source game, `wanted` is the goal for the target.
+  return { ...convertSpeed(input * share, to, mode), input, wanted: input * share }
+}
+// Vertical mouse speed of both games. Without a menu setting both axes are equal.
+export function mouseY(pair: Pair) {
+  const { from, to } = pair
+  const x = conversion(pair, 'mouse')
+  // Delta Force sets the axes apart, elsewhere the vertical value is a share of the horizontal.
+  const sideways = (p: Profile) => (p.id === 'delta' ? p.horizontal : 1)
+  const share = mouseVertical(from.id) ? from.vertical / sideways(from) : 1
+  const wanted = x.wanted * share
+  const menu = mouseVertical(to.id)
+  if (!menu) return { share, live: 1, value: null }
+  if (menu.kind === 'axis') {
+    const y = convertSpeed(wanted, to, 'mouse')
+    return { share, live: y.output / x.output, value: y.result }
+  }
+  const value = clamp(
+    Math.round(((wanted / x.output) * sideways(to) * menu.scale) / menu.step) * menu.step,
+    menu.min,
+    menu.max,
+  )
+  return { share, live: value / menu.scale / sideways(to), value: Number(value.toFixed(4)) }
 }
 function convertSpeed(input: number, to: Profile, mode: Mode, axis: Axis = 'x') {
   const { min, max, step } = limits(to, mode)

@@ -101,6 +101,13 @@ const de: Ui = {
     'Das Modell konnte nicht geladen werden. Lade die Seite neu. Der Rechner funktioniert weiterhin.',
   webglFailed:
     '3D konnte nicht gestartet werden. Prüfe WebGL 2 und die Hardwarebeschleunigung im Browser. Der Rechner funktioniert weiterhin.',
+  matchTitle: 'Gleich bleibt',
+  matchTurn: 'Volle Drehung',
+  matchView: 'Tempo am Fadenkreuz',
+  mouseY: 'Vertikale Empfindlichkeit',
+  mouseYRatio: 'Vertikaler Multiplikator',
+  mouseX: 'Horizontaler Multiplikator',
+  turned: 'Drehung seit dem letzten Zurücksetzen',
   perTurn: 'pro 360°',
   connected: (name) => `${name} verbunden`,
   connect:
@@ -151,6 +158,9 @@ const de: Ui = {
     measured: 'Deine Messungen für die aktuelle DPI und das aktuelle Sichtfeld werden verwendet.',
     setRatio: (value) => `Stelle im Zielspiel Vertical Aim Ratio auf ${value} %.`,
     usedRatio: (value) => `Für das Ausgangsspiel wird Vertical Aim Ratio ${value} % angenommen.`,
+    view: 'Abgeglichen wird die Bildbewegung am Fadenkreuz. Eine volle Drehung braucht in jedem Spiel einen anderen Mausweg.',
+    noVertical:
+      'Das Zielspiel hat keine eigene vertikale Mauseinstellung. Nach oben und unten gilt die horizontale Geschwindigkeit.',
     oneAxis:
       'Das Zielspiel hat eine gemeinsame Einstellung für beide Achsen. Die horizontale Geschwindigkeit hat Vorrang.',
     unknown: (names) =>
@@ -234,6 +244,12 @@ const de: Ui = {
     'Wie oft das Ziel von selbst den Platz wechselt. Bei der Treffer-Option wartet es auf deinen Schuss.',
   // One plain explanation for every setting, opened with the question mark next to it.
   help: {
+    match:
+      'Volle Drehung: Die Maus legt für 360° in beiden Spielen denselben Weg zurück. Gut für Drehungen und schnelle Zielwechsel. Tempo am Fadenkreuz: Kleine Bewegungen wirken auf dem Bildschirm gleich schnell, auch bei unterschiedlichem Sichtfeld. Gut zum Verfolgen von Zielen. Bei gleichem Sichtfeld gibt es keinen Unterschied.',
+    vertical:
+      'Mausgeschwindigkeit nach oben und unten. In manchen Spielen ist es eine zweite Empfindlichkeit, in anderen ein Multiplikator. Nimm den Wert aus dem Spiel. Nie geändert? Dann lass ihn so.',
+    horizontal:
+      'Ein eigener Multiplikator für seitliche Drehungen in den Mauseinstellungen von Delta Force. Üblich ist 1. Nimm den Wert aus dem Spiel.',
     sens: 'Wie schnell sich die Kamera dreht. Eine höhere Zahl dreht schneller. Trage dieselbe Zahl ein wie im Spiel.',
     y: 'Dasselbe für den Blick nach oben und unten. Eine höhere Zahl bewegt die Kamera schneller auf und ab.',
     dpi: 'Wie empfindlich die Maus selbst ist. Bei 1600 DPI legt der Zeiger bei gleicher Handbewegung doppelt so viel Weg zurück wie bei 800. Den Wert findest du in der Maussoftware oder beim Hersteller.',
@@ -280,15 +296,26 @@ const de: Ui = {
       'Noch eine Messung mit höherer Empfindlichkeit. Mit zwei Messungen berechnet die Seite andere Werte genauer.',
   },
   notes: {
+    cod: 'Die Multiplikatoren gelten für den ADS-Empfindlichkeitstyp Relative. Mit Legacy stimmen die Visiere nicht überein.',
+    uni: 'Die Multiplikatoren beim Zielen gelten mit eingeschaltetem Uniform Soldier Aiming.',
+    finals:
+      'Schalte Mouse Focal Length Sensitivity Scaling ein. Die Multiplikatoren beim Zielen sind dafür berechnet.',
+    destiny: 'Schalte Mouse Smoothing in den Spieleinstellungen aus.',
+    delta:
+      'Die Geschwindigkeit aus der Hüfte hängt vom Sichtfeld und vom Monitordistanz-Koeffizienten ab. Trage beide wie im Spiel ein. Stelle ADS Sensitivity Type auf MDV.',
+    arc: 'Die Geschwindigkeit hängt vom Sichtfeld ab. Schalte Mouse Smoothing aus. Die Skala im Menü reicht von 0 bis 100. Wenn es keine Dezimalzahl annimmt, runde den Wert.',
+    marathon: 'Das Menü nimmt nur ganze Zahlen an, daher kann ein kleiner Unterschied bleiben.',
+    wardogs:
+      'Der Regler hat eine Grundgeschwindigkeit, die halbe Zahl ist also nicht das halbe Tempo. Lass Mouse Acceleration auf 0.',
+    tarkov:
+      'Die Empfindlichkeit beim Zielen ist von der normalen unabhängig und hängt auch vom Visier ab. Stelle sie nach Gefühl ein.',
     bf3: 'Der Faktor stammt aus zwei veröffentlichten Messungen. Die Zahl ist GstInput.MouseSensitivity in der Datei PROF_SAVE_profile. Prüfe eine volle Drehung im Spiel.',
     bf6: 'Zehntel stellst du mit den Pfeiltasten ein. Die Einstellungsdatei speichert diesen Wert multipliziert mit 0,00075.',
     bf: 'Zehntel stellst du mit den Pfeiltasten ein. Die Datei PROF_SAVE_profile speichert diesen Wert multipliziert mit 0,0015.',
     apex: 'Schalte Mouse Acceleration in den Spieleinstellungen aus.',
     fn: 'Gib die X-Empfindlichkeit in Prozent an. Setze Y auf denselben Wert, damit beide Achsen gleich schnell sind.',
-    destiny: 'Schalte Mouse Smoothing in den Spieleinstellungen aus.',
     r6: 'MouseSensitivityMultiplierUnit steht in der Datei GameSettings.ini. Der Standardwert ist 0,02.',
     pubg: 'Die Menüskala ist nicht linear, und die Geschwindigkeit hängt vom Sichtfeld der Egoperspektive ab.',
-    arc: 'Die Skala im Menü reicht von 0 bis 100. Wenn es keine Dezimalzahl annimmt, runde den Wert.',
     rust: 'Die Geschwindigkeit hängt vom Sichtfeld ab. Gib deinen Wert für graphics.fov ein.',
   },
 }

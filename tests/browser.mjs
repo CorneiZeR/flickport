@@ -81,6 +81,8 @@ try {
   await get('#field.scoped').waitFor()
   assert.equal(await get('#zoom').innerText(), '2.7x')
   await get('#canvas').dispatchEvent('wheel', { deltaY: -120 })
+  assert.equal(await get('#zoom').innerText(), '7.6x')
+  await get('#canvas').dispatchEvent('wheel', { deltaY: -120 })
   assert.equal(await get('#zoom').innerText(), '11.4x')
   await page.mouse.up({ button: 'right' })
   await get('#zoom').waitFor({ state: 'hidden' })

@@ -20,16 +20,21 @@ import {
   stick,
   speed,
   response,
+  mouseY,
+  restore,
+  spread,
+  type Match,
   type Mode,
   type Profile,
 } from './model'
-import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
+import { controllerMenu, isCod, mouseVertical, zoneFactor, type Curve } from './menus'
 import { convertAds, magnification, sightFactor, nearest, pistolAims, sights, zoomName } from './ads'
-import { card, gameList, icon, page, tabs, zones } from './ui'
+import { card, gameList, icon, matching, page, tabs, zones } from './ui'
 import { answer, decide, settingsKey, store } from './consent'
 import { buttons, layout, shortName, type Labels } from './gamepad'
 import { address, kind, lang, openLanguage, t } from './i18n'
-import { langKey, type Kind, type Lang } from './i18n/langs'
+import { kindAt, langKey, type Kind, type Lang } from './i18n/langs'
+import { gameOf } from './slugs'
 import { play } from './sound'
 import { readLink, writeLink } from './link'
 import type { createRange } from './range'
@@ -70,8 +75,7 @@ try {
   )
     config = { ...initial(), ...c }
   // Fields added in later releases get their default value.
-  for (const m of ['mouse', 'pad'] as const)
-    for (const k of sides) config[m][k] = { ...profile(config[m][k].id), ...config[m][k] }
+  for (const m of ['mouse', 'pad'] as const) for (const k of sides) config[m][k] = restore(config[m][k])
 } catch {
   /* Local storage may be blocked. */
 }
@@ -88,6 +92,8 @@ const stats = [
   { hits: 0, shots: 0 },
   { hits: 0, shots: 0 },
 ]
+// Degrees turned since the last reset, to compare with the game on another screen.
+let turned = 0
 let active = false,
   valid = true,
   padName = '',
@@ -129,6 +135,7 @@ function display(n: number, p: Profile) {
   return step === 0.01 ? n.toFixed(2) : fmt(n, 6)
 }
 function reset() {
+  turned = 0
   range?.reset()
   for (const s of stats) s.hits = s.shots = 0
   updateSwitch()
@@ -226,6 +233,7 @@ function render() {
   $('audio').setAttribute('aria-pressed', String(config.audio))
   $('status').hidden = mode === 'mouse'
   updateStatus()
+  $('matching').innerHTML = matching(data.match ?? 'turn')
   document.documentElement.style.setProperty('--aim', config.dot)
   calculate()
 }
@@ -244,6 +252,8 @@ function calculate() {
   const a = conversion(data, mode),
     b = mouse ? { ...a, ratio: null } : verticalConversion(data)
   const warnings: string[] = []
+  // With equal views both ways of matching give the same number.
+  $('matching').hidden = !mouse || Math.abs(spread(from) / spread(to) - 1) < 0.005
   valid = !document.querySelector('.pair input:invalid') && a.input > 0 && a.output > 0
   if (!mouse && (from.inner >= from.outer || to.inner >= to.outer)) {
     valid = false
@@ -293,10 +303,18 @@ function calculate() {
       : []
     if (rough.length) warnings.push(t.warn.rough([...new Set(rough)]))
     if (mouse && to.id === 'r6' && !to.measured && !a.outside && Math.abs(a.error) > 0.005)
-      warnings.push(t.warn.siege(((to.unit * a.input) / a.output).toFixed(6)))
+      warnings.push(t.warn.siege(((to.unit * a.wanted) / a.output).toFixed(6)))
     if (mouse && (!config.raw || [from, to].some((p) => p.accel || p.filtering || p.smoothing)))
       warnings.push(t.warn.processed)
     if (mouse && [from, to].some((p) => p.measured)) warnings.push(t.warn.measured)
+    if (mouse && data.match === 'view' && !$('matching').hidden) warnings.push(t.warn.view)
+    if (
+      mouse &&
+      mouseVertical(from.id) &&
+      Math.abs(mouseY(data).share - 1) > 0.001 &&
+      !mouseVertical(to.id)
+    )
+      warnings.push(t.warn.noVertical)
     if (!mouse) {
       if (b.ratio !== null) warnings.push(t.warn.setRatio(b.ratio))
       if (controllerMenu(from.id)?.ratio) warnings.push(t.warn.usedRatio(from.ratio))
@@ -345,6 +363,12 @@ function calculate() {
         ? `<span>${to.id === 'bf1' || to.id === 'bfV' ? t.stickAccel : t.sideAccel} <b>${to.acceleration}%</b></span>`
         : '') +
       `<span>${t.similar} <b>≈ ${Math.round(similarity(from, to))}%</b></span>`
+  if ($('mouseY')) {
+    const menu = mouseVertical(to.id)!
+    const { value } = mouseY(data)
+    $('mouseY').innerHTML =
+      `<span>${menu.kind === 'axis' ? t.mouseY : t.mouseYRatio} <b>${valid && value !== null ? fmt(value) : '—'}</b></span>`
+  }
   $('result').textContent = valid ? display(a.result, to) : '—'
   if (!mouse && $('resultY')) $('resultY').textContent = valid ? display(b.result, to) : '—'
   $('fromDistance').textContent = valid
@@ -386,10 +410,10 @@ for (const el of document.querySelectorAll<HTMLLinkElement | HTMLAnchorElement>(
 ))
   el.href = el.href + ''
 for (const el of document.querySelectorAll<HTMLImageElement>('.intro img')) el.src = el.src + ''
-function changeMode(m: Mode) {
+function changeMode(m: Mode, page = kindOf(m)) {
   stop()
   mode = m
-  document.documentElement.dataset.kind = kindOf(m)
+  document.documentElement.dataset.kind = page
   advanced.from = advanced.to = false
   render()
   reset()
@@ -420,9 +444,10 @@ for (const m of ['mouse', 'pad'] as const)
     void loadText()
   }
 window.addEventListener('popstate', () => {
-  const m = modeOf(location.pathname.endsWith('/controller/') ? 'controller' : 'main')
+  const page = kindAt(location.pathname)
+  const m = modeOf(page)
   if (m === mode) return
-  changeMode(m)
+  changeMode(m, page)
   share()
   void loadText()
 })
@@ -446,12 +471,17 @@ function expand() {
 $('expand').onclick = expand
 $('swap').onclick = () => {
   const data = pair()
+  const upright = mode === 'mouse' ? mouseY(data).live : 1
   const { result } = conversion(data, mode),
     vertical = mode === 'pad' ? verticalConversion(data) : null
   if (mode === 'mouse' && data.from.dpi !== data.to.dpi) config.factor = 1
   data.to.ads = convertAds(data.from, data.to, mode, data.sens, result)
   ;[data.from, data.to] = [data.to, data.from]
   data.sens = result
+  if (mode === 'mouse' && mouseVertical(data.from.id)) {
+    const { horizontal } = data.from
+    data.from.vertical = upright * (data.from.id === 'delta' ? horizontal : 1)
+  }
   if (vertical) {
     data.y = vertical.result
     data.from.ratio = vertical.ratio ?? 100
@@ -581,9 +611,9 @@ function pick(side: (typeof sides)[number]) {
     if (!id) return
     modal.close()
     if (id === p.id) return
-    const saved = config.profiles[mode + side + id]
+    const saved = config.profiles[mode + side + id] && restore(config.profiles[mode + side + id])
     data[side] = saved
-      ? { ...profile(id), ...saved, dpi: p.dpi, measured: saved.measured && saved.dpi === p.dpi }
+      ? { ...saved, dpi: p.dpi, measured: saved.measured && saved.dpi === p.dpi }
       : profile(id, p.dpi)
     if (mode === 'pad' && side === 'to') data.to.auto = true
     if (side === 'from') {
@@ -688,6 +718,17 @@ for (const side of sides) {
         if ($('sync')) $('sync').textContent = t.autoOff
       }
     }
+    if (name === 'vertical') {
+      const menu = mouseVertical(p.id)!
+      p.vertical = field.valueAsNumber / (menu.kind === 'axis' ? data.sens : menu.scale)
+      calculate()
+      return
+    }
+    if (name === 'sens' && mode === 'mouse' && mouseVertical(p.id)?.kind === 'axis') {
+      // The second axis keeps its share until it is changed by hand.
+      const other = $(side).querySelector<HTMLInputElement>('[data-key=vertical]')
+      if (other) other.value = fmt(p.vertical * value, 4)
+    }
     if (name === 'sens' || name === 'y') data[name] = value
     else if (name in p) {
       let redraw = false
@@ -723,6 +764,14 @@ for (const side of sides) {
     }
     calculate()
   }
+}
+$('matching').onchange = (e) => {
+  config.mouse.match = (e.target as HTMLSelectElement).value as Match
+  calculate()
+}
+$('matching').onclick = (e) => {
+  const button = (e.target as Element).closest<HTMLElement>('[data-help]')
+  if (button) dialog(button.dataset.name!, `<p>${t.help.match}</p>`)
 }
 let filtered = { x: 0, y: 0 }
 let next = 0,
@@ -851,7 +900,9 @@ document.addEventListener('mousemove', (e) => {
     gain = k * (live ? a.output : a.input) * mouseGain(p, speed) * sight().factor ** aim
   filtered.x = filterMouse(p, filtered.x, e.movementX)
   filtered.y = filterMouse(p, filtered.y, e.movementY)
-  range?.rotate(filtered.x * gain, filtered.y * gain)
+  const y = mouseY(data)
+  turned += filtered.x * gain
+  range?.rotate(filtered.x * gain, filtered.y * gain * (live ? y.live : y.share))
 })
 document.addEventListener('keydown', (e) => {
   if (modal.open) return
@@ -948,6 +999,8 @@ function frame(now: number) {
   const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
   previous = now
   if (mode === 'pad') controller(dt)
+  $('angle').hidden = !active || mode === 'pad'
+  if (active) $('angle').textContent = '↻ ' + turned.toFixed(1) + '°'
   if (active && config.interval && now >= next) {
     range?.relocate(Math.floor(Math.random() * 4))
     next = now + 1000 * config.interval
@@ -1012,8 +1065,13 @@ function share() {
   writeLink({ from: from.id, to: to.id })
 }
 function openLink() {
-  const link = readLink(location.search, mode)
+  const home = gameOf(kind()) ?? null
+  const link =
+    readLink(location.search, mode) ??
+    (home ? { from: null, to: null, mode, sens: null, dpi: null } : null)
   if (!link) return
+  // A page about one game starts with this game.
+  link.from ??= home
   if (link.mode !== mode) {
     const query = new URLSearchParams(location.search)
     query.delete('mode')
@@ -1025,6 +1083,8 @@ function openLink() {
     const id = link[side]
     if (id && id !== data[side].id) data[side] = profile(id, data[side].dpi)
   }
+  if (home && !link.to && data.to.id === data.from.id)
+    data.to = profile(home === 'cs2' ? 'val' : 'cs2', data.to.dpi)
   const { min, max } = limits(data.from, mode)
   const menu = controllerMenu(data.from.id)
   if (link.from) {

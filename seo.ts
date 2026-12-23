@@ -11,15 +11,20 @@ import uiEs from './src/i18n/ui/es.ts'
 import uiDe from './src/i18n/ui/de.ts'
 import uiFr from './src/i18n/ui/fr.ts'
 import uiZh from './src/i18n/ui/zh.ts'
-import { controllerMenu } from './src/menus.ts'
+import { gameText } from './src/i18n/page/game.ts'
+import { gameKind, gameOf } from './src/slugs.ts'
+import { adsLaw, convertAds } from './src/ads.ts'
+import { controllerMenu, fovMatters, isCod, mouseLabel, mouseVertical } from './src/menus.ts'
 import {
   conversion,
   game,
+  games,
   initialSensitivity,
   limits,
   matchControls,
   padTrust,
   profile,
+  speed,
 } from './src/model.ts'
 
 export const pages = { en, ru, es, de, fr, zh }
@@ -90,7 +95,166 @@ const escape = (s: string) =>
 const questions = (title: string, faq: string[][]) => `<h2>${escape(title)}</h2>
         <div class="faq">${faq.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>`
 
+// Other names people search for.
+const also: Record<string, string[]> = {
+  cs2: ['CS2', 'Counter-Strike'],
+  csgo: ['CSGO', 'CS:GO'],
+  wz: ['Warzone', 'COD Warzone', 'WZ'],
+  mw4: ['MW4', 'COD MW4', 'Modern Warfare IV'],
+  mw3: ['MW3', 'COD MW3', 'Modern Warfare 3'],
+  mw2: ['MW2', 'COD MW2', 'Modern Warfare 2'],
+  mw: ['MW 2019', 'COD MW', 'Modern Warfare 2019'],
+  bo7: ['BO7', 'COD BO7', 'Call of Duty 2025'],
+  bo6: ['BO6', 'COD BO6'],
+  bocw: ['Cold War', 'BOCW'],
+  bo4: ['BO4', 'COD BO4'],
+  bf6: ['BF6'],
+  bfV: ['BF5', 'BFV', 'Battlefield 5'],
+  bf4: ['BF4'],
+  bf3: ['BF3'],
+  bf1: ['BF1'],
+  bf2042: ['BF2042'],
+  apex: ['Apex'],
+  ow: ['Overwatch 2', 'OW2', 'OW'],
+  destiny: ['D2'],
+  r6: ['R6', 'R6S', 'Siege X'],
+  tarkov: ['EFT', 'Tarkov'],
+  pubg: ['PUBG'],
+  hunt: ['Hunt', 'Hunt 1896'],
+  sandstorm: ['Sandstorm'],
+  ql: ['Quake'],
+  tf2: ['TF2'],
+}
+const popular = ['cs2', 'val', 'apex', 'ow', 'fn', 'wz', 'r6', 'bf6']
+const pair = (from: string, to: string, sens = initialSensitivity(from)) => ({
+  from: profile(from),
+  to: profile(to),
+  sens,
+  y: 1,
+})
+const gameLinks = (lang: Lang, kind: Kind) => `<h2>${escape(gameText[lang].all)}</h2>
+        <ul class="game-links">${games
+          .filter((g) => gameKind(g.id) !== kind)
+          .map(
+            (g) =>
+              `<li><a href="${root(lang, kind) + folder(lang, gameKind(g.id))}">${escape(short(g.id))}</a></li>`,
+          )
+          .join('')}</ul>`
+function gameFaq(lang: Lang, id: string) {
+  const g = gameText[lang]
+  const name = short(id)
+  const answers = popular
+    .filter((to) => to !== id)
+    .slice(0, 4)
+    .map((to) => {
+      const p = pair(id, to)
+      const { result } = conversion(p, 'mouse')
+      // One multiplier exists only when both scales start from zero.
+      const straight = [id, to].every((x) => !game(x).offset && !game(x).decade)
+      const factor = speed(p.from, 1, 'mouse') / speed(p.to, 1, 'mouse')
+      return [
+        g.convert(name, short(to)),
+        g.answer(name, short(to), String(p.sens), String(result)) +
+          (straight ? g.factor(name, String(Number(factor.toPrecision(4)))) : ''),
+      ]
+    })
+  const notes: Record<string, string | undefined> = ui[lang].notes
+  const fov = fovMatters(id)
+    ? g.fovYes + (lang === 'zh' ? '。' : '. ') + (notes[id] ?? '')
+    : g.fovNo + (lang === 'zh' ? '。' : '.')
+  return [...answers, [g.fovQuestion(name), fov.trim()]]
+}
+function gameContent(lang: Lang, kind: Kind, id: string) {
+  const g = gameText[lang]
+  const name = short(id)
+  const others = games.filter((x) => x.id !== id)
+  const sens = initialSensitivity(id)
+  const item = (from: string, to: string) => {
+    const p = pair(from, to)
+    const { result, outside } = conversion(p, 'mouse')
+    return `<li><a href="?from=${from}&amp;to=${to}"><span>${escape(short(from === id ? to : from))}</span>${outside ? '' : `<b>${p.sens} → ${result}</b>`}</a></li>`
+  }
+  const twins = others.filter((x) => {
+    const p = pair(id, x.id)
+    return [1, 2].every(
+      (n) => Math.abs(speed(p.from, sens * n, 'mouse') / speed(p.to, sens * n, 'mouse') - 1) < 1e-6,
+    )
+  })
+  const { min, max, step } = limits(profile(id), 'mouse')
+  const law = adsLaw(id, 'mouse')
+  // Any game without its own law asks for the hipfire speed at every zoom.
+  const aim = convertAds(profile('marathon'), profile(id), 'mouse', 10, sens)
+  const y = mouseVertical(id)
+  const rows: [string, string][] = [
+    ...(also[id] ? [[g.names, also[id].join(', ')] as [string, string]] : []),
+    [g.setting, mouseLabel(id)],
+    [g.scale, g.range(String(min), String(max), String(step))],
+    [g.turn(String(sens)), `${(360 / speed(profile(id), sens, 'mouse')).toFixed(2)} ${g.cm}`],
+    [g.fov, fovMatters(id) ? g.fovYes : g.fovNo],
+    ...(y ? [[g.vertical, g.fovYes] as [string, string]] : []),
+    ...(law
+      ? [
+          [g.aim, law.keys.map(({ key, label }) => `${label}: ${aim[key]}`).join(', ')] as [
+            string,
+            string,
+          ],
+        ]
+      : []),
+    [g.data, g.trust[game(id).trust === 'high' ? 'high' : 'medium']],
+  ]
+  const notes: Record<string, string | undefined> = ui[lang].notes
+  const texts = [
+    law ? g.aimNote : '',
+    isCod(id) && id !== 'bo4' ? notes.cod : '',
+    id.startsWith('bf') && id !== 'bf3' ? notes.uni : '',
+    notes[id] ?? '',
+  ].filter(Boolean)
+  return `<section class="seo" aria-labelledby="pairs-title">
+        <h2 id="pairs-title">${escape(g.from(name))}</h2>
+        <p class="pairs-note">${escape(g.note(name, String(sens)))}</p>
+        <ul class="pairs">${others.map((x) => item(id, x.id)).join('')}</ul>
+        ${
+          twins.length
+            ? `<h2>${escape(g.same(name))}</h2><p class="pairs-note">${escape(g.sameNote)}</p><p>${twins.map((x) => `<a href="${root(lang, kind) + folder(lang, gameKind(x.id))}">${escape(short(x.id))}</a>`).join(', ')}</p>`
+            : ''
+        }
+        <h2>${escape(g.facts(name))}</h2>
+        <dl class="facts">${rows.map(([a, b]) => `<div><dt>${escape(a)}</dt><dd>${escape(b)}</dd></div>`).join('')}</dl>
+        ${texts.map((x) => `<p class="pairs-note">${escape(x!)}</p>`).join('')}
+        ${controllerMenu(id) ? `<p><a href="${root(lang, kind) + folder(lang, 'controller')}?from=${id}">${escape(g.pad(name))}</a></p>` : ''}
+        <h2>${escape(g.to(name))}</h2>
+        <ul class="pairs">${others.map((x) => item(x.id, id)).join('')}</ul>
+        ${questions(pages[lang].questions, gameFaq(lang, id))}
+        ${gameLinks(lang, kind)}
+      </section>`
+}
+// Title, description and questions of a page.
+function textOf(lang: Lang, kind: Kind) {
+  const p = pages[lang]
+  const id = gameOf(kind)
+  if (id) {
+    const g = gameText[lang]
+    const name = short(id)
+    const list = popular
+      .filter((x) => x !== id)
+      .slice(0, 5)
+      .map(short)
+      .join(', ')
+    const names = also[id] ? ` (${also[id].slice(0, 2).join(', ')})` : ''
+    return {
+      title: g.title(name),
+      description: g.description(name, names, list),
+      h1: g.h1(name),
+      tagline: g.tagline(name),
+      about: g.tagline(name),
+      faq: gameFaq(lang, id),
+    }
+  }
+  return kind === 'controller' ? { ...p.controller, about: p.controller.tagline } : p
+}
 function content(lang: Lang, kind: Kind) {
+  const id = gameOf(kind)
+  if (id) return gameContent(lang, kind, id)
   const p = pages[lang]
   if (kind === 'controller')
     return `<section class="seo" aria-labelledby="pairs-title">
@@ -98,6 +262,7 @@ function content(lang: Lang, kind: Kind) {
         <p class="pairs-note">${escape(p.padNote)}</p>
         <ul class="pairs">${[...padPairs, ...morePadPairs].map((pair) => padItem(pair, '')).join('')}</ul>
         ${questions(p.questions, p.controller.faq)}
+        ${gameLinks(lang, kind)}
       </section>`
   const items = pairs.map(([from, to]) => {
     const sens = initialSensitivity(from)
@@ -111,6 +276,7 @@ function content(lang: Lang, kind: Kind) {
         <p class="pairs-note">${escape(p.padNote)}</p>
         <ul class="pairs">${padPairs.map((pair) => padItem(pair, 'controller/')).join('')}</ul>
         ${questions(p.questions, p.faq)}
+        ${gameLinks(lang, kind)}
       </section>`
 }
 // The same starting values as the page opened by the link.
@@ -126,8 +292,7 @@ function padItem([from, to]: readonly [string, string], path: string) {
   return `<li><a href="${path}?from=${from}&amp;to=${to}"><span>${short(from)} → ${short(to)}</span>${value}</a></li>`
 }
 function structuredData(lang: Lang, kind: Kind, url: string) {
-  const p = pages[lang]
-  const { faq } = kind === 'main' ? p : p.controller
+  const { faq, about } = textOf(lang, kind)
   const graph = [
     {
       '@type': 'WebApplication',
@@ -138,7 +303,7 @@ function structuredData(lang: Lang, kind: Kind, url: string) {
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript. WebGL 2 for the 3D range.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-      description: kind === 'main' ? p.about : p.controller.tagline,
+      description: about,
     },
     {
       '@type': 'FAQPage',
@@ -162,7 +327,7 @@ if(c.indexOf(l)<0){l='en';var n=navigator.languages||[navigator.language];for(va
 if(l!=='en')location.replace('${root('en', kind)}'+l+'/${folder('en', kind)}'+location.search+location.hash)})()</script>`
 
 function head(lang: Lang, kind: Kind, site: Site) {
-  const p = kind === 'main' ? pages[lang] : pages[lang].controller
+  const p = textOf(lang, kind)
   const url = site.url + folder(lang, kind)
   const text = (name: string, value: string) => `<meta ${name} content="${escape(value)}" />`
   return [
@@ -231,7 +396,7 @@ export function render(html: string, lang: Lang, kind: Kind, site: Site) {
   const fill: Record<string, string> = {
     '%lang%': langs[lang].tag,
     '%kind%': kind,
-    '%h1%': escape(kind === 'main' ? p.h1 : p.controller.h1),
+    '%h1%': escape(textOf(lang, kind).h1),
     '%boot%': escape(p.boot),
     '%noscript%': escape(p.noscript),
     '%legal%': escape(p.legal),

@@ -100,6 +100,13 @@ const en = {
   modelFailed: 'Could not load the model. Reload the page. The converter still works.',
   webglFailed:
     'Could not start 3D. Check WebGL 2 and hardware acceleration in your browser. The converter still works.',
+  matchTitle: 'Keep the same',
+  matchTurn: 'Full turn',
+  matchView: 'Speed at the crosshair',
+  mouseY: 'Vertical sensitivity',
+  mouseYRatio: 'Vertical multiplier',
+  mouseX: 'Horizontal multiplier',
+  turned: 'Turned since the last reset',
   perTurn: 'per 360°',
   connected: (name: string) => `${name} connected`,
   connect: 'To test the settings on the range, connect a controller and press any button on it.',
@@ -147,6 +154,9 @@ const en = {
     measured: 'Your measurements for the current DPI and field of view are in use.',
     setRatio: (value: number) => `Set Vertical Aim Ratio to ${value}% in the target game.`,
     usedRatio: (value: number) => `Vertical Aim Ratio of ${value}% is assumed for the source game.`,
+    view: 'Matched by the picture at the crosshair. A full turn takes a different mouse distance in each game.',
+    noVertical:
+      'The target game has no separate vertical mouse setting, so up and down will move at the horizontal speed.',
     oneAxis: 'The target game has one setting for both axes. Horizontal speed takes priority.',
     unknown: (names: string[]) =>
       `Stick speed is not published for ${and(names)}. This is a starting point, not an exact conversion. Time a full turn and enter it under Advanced.`,
@@ -227,6 +237,12 @@ const en = {
     'How often the target moves to a new place by itself. “Only when hit” means it waits for your shot.',
   // One plain explanation for every setting, opened with the question mark next to it.
   help: {
+    match:
+      'Full turn: the mouse travels the same distance for 360° in both games. Best for turns and flicks. Speed at the crosshair: small movements look equally fast on the screen even when the fields of view differ. Best for tracking. With equal fields of view there is no difference.',
+    vertical:
+      'Up and down mouse speed. In some games it is a second sensitivity, in others a multiplier of the main one. Use your in-game value. Never changed it? Leave it as it is.',
+    horizontal:
+      'A separate multiplier for turning sideways in the mouse settings of Delta Force. The usual value is 1. Use your in-game value.',
     sens: 'How fast the camera turns. A higher number turns faster. Enter the same number you have in the game.',
     y: 'The same thing for looking up and down. A higher number moves the camera up and down faster.',
     dpi: 'How sensitive the mouse itself is. At 1600 DPI the cursor travels twice as far as at 800 for the same hand movement. Look it up in your mouse software or on the maker’s website.',
@@ -273,15 +289,26 @@ const en = {
       'One more measurement at a higher sensitivity. With two of them the site calculates other values more accurately.',
   },
   notes: {
+    cod: 'Multipliers are converted for the Relative ADS sensitivity type. With Legacy the scopes will not match.',
+    uni: 'Multipliers when aiming are converted with Uniform Soldier Aiming turned on.',
+    finals:
+      'Turn Mouse Focal Length Sensitivity Scaling on. The multipliers when aiming are calculated for it.',
+    destiny: 'Turn off Mouse Smoothing in the game settings.',
+    delta:
+      'Hipfire speed depends on the field of view and on the monitor distance coefficient. Use both as in the game. Set ADS Sensitivity Type to MDV.',
+    arc: 'Speed depends on the field of view. Turn Mouse Smoothing off. The menu scale is 0–100, round the value if it rejects a fraction.',
+    marathon: 'The menu takes whole numbers only, so a small difference may remain.',
+    wardogs:
+      'The slider has a base speed, so half the number is not half the speed. Keep Mouse Acceleration at 0.',
+    tarkov:
+      'Aiming sensitivity is separate from the hip one and also depends on the installed sight, so set it by feel.',
     bf3: 'The factor comes from two published measurements. The number is GstInput.MouseSensitivity in the PROF_SAVE_profile file. Check a full turn in the game.',
     bf6: 'Use the arrow keys to set tenths. The settings file stores this value multiplied by 0.00075.',
     bf: 'Use the arrow keys to set tenths. The PROF_SAVE_profile file stores this value multiplied by 0.0015.',
     apex: 'Turn off Mouse Acceleration in the game settings.',
     fn: 'Enter X sensitivity as a percentage. Set Y to the same value for equal speed on both axes.',
-    destiny: 'Turn off Mouse Smoothing in the game settings.',
     r6: 'MouseSensitivityMultiplierUnit is in the GameSettings.ini file. The default is 0.02.',
     pubg: 'The menu scale is not linear, and speed depends on the first-person field of view.',
-    arc: 'The menu scale is 0–100. If it rejects a fraction, round it.',
     rust: 'Speed depends on the field of view. Enter your graphics.fov value.',
   },
 }

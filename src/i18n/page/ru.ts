@@ -2,7 +2,7 @@ import type { Page } from './en.ts'
 const ru: Page = {
   title: 'Конвертер чувствительности мыши и геймпада: ПК, Xbox, PlayStation — Flickport',
   description:
-    'Бесплатный перенос сенсы для мыши, геймпадов Xbox и PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6. См/360°, кривые отклика, мёртвые зоны и 3D-полигон в браузере.',
+    'Бесплатный перенос сенсы для мыши, геймпадов Xbox и PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch, Rainbow Six Siege, Battlefield 6. См/360°, кривые отклика, мёртвые зоны и 3D-полигон в браузере.',
   h1: 'Конвертер чувствительности мыши и геймпада',
   tagline:
     'Перенесите прицел из одной игры в другую и сразу проверьте его на 3D-полигоне. Мышь и геймпад.',
@@ -47,7 +47,7 @@ const ru: Page = {
   controller: {
     title: 'Конвертер чувствительности геймпада для Xbox и PlayStation — Flickport',
     description:
-      'Бесплатный перенос чувствительности геймпада для Xbox, DualSense и DualShock 4. Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch 2, Battlefield 6 и Siege: сенса, кривые отклика, мёртвые зоны и проверка на 3D-полигоне.',
+      'Бесплатный перенос чувствительности геймпада для Xbox, DualSense и DualShock 4. Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch, Battlefield 6 и Siege: сенса, кривые отклика, мёртвые зоны и проверка на 3D-полигоне.',
     h1: 'Конвертер чувствительности геймпада',
     tagline:
       'Перенесите чувствительность геймпада, кривую отклика и мёртвые зоны в другую игру на Xbox, PlayStation или ПК.',
@@ -66,7 +66,7 @@ const ru: Page = {
       ],
       [
         'Насколько точен перенос для геймпада?',
-        'Зависит от игр. Скорость поворота измерена в Overwatch 2, для Call of Duty и средних значений Apex Legends есть открытые замеры. Для остальных игр результат служит отправной точкой: засеките время полного оборота в игре и укажите его в разделе «Дополнительно».',
+        'Зависит от игр. Скорость поворота измерена в Overwatch, для Call of Duty и средних значений Apex Legends есть открытые замеры. Для остальных игр результат служит отправной точкой: засеките время полного оборота в игре и укажите его в разделе «Дополнительно».',
       ],
       [
         'Как проверить хват «клоу»?',

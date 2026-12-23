@@ -29,12 +29,23 @@ import {
   isCod,
   curveMenuName,
   mouseLabel,
+  mouseVertical,
   fovMatters,
   hasMouseCalibration,
   cameraMenu,
 } from './menus'
 import { picker, t } from './i18n'
-import { boostMax, game, games, hasBoost, limits, type Mode, type Profile, type Pair } from './model'
+import {
+  boostMax,
+  game,
+  games,
+  hasBoost,
+  limits,
+  type Mode,
+  type Profile,
+  type Pair,
+  type Match,
+} from './model'
 const icons = {
   Mouse,
   Gamepad2,
@@ -86,6 +97,7 @@ export const page = `
   <button id="swap" title="${t.swap}" aria-label="${t.swap}">${icon('ArrowLeftRight', 20)}</button>
   <article id="to"></article>
 </section>
+<label id="matching" hidden></label>
 <div id="warnings" role="status" hidden></div>
 <aside class="together">${icon('MessagesSquare', 19)}<p><b>${t.together}</b> ${t.togetherText}</p><a id="report" target="_blank" rel="noopener">${t.togetherLink}</a></aside>
 <section id="range" aria-label="${t.range}">
@@ -105,6 +117,7 @@ export const page = `
         </div>
         <div class="aim"></div><div class="hit"></div>
         <div class="live" id="live" aria-live="polite"></div>
+        <div class="chip" id="angle" title="${t.turned}" hidden></div>
         <div class="chip turn" id="turn"></div>
         <div class="chip zoom" id="zoom" hidden></div>
       </div>
@@ -198,6 +211,12 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
   })
   return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
 }
+// What stays equal when the two games show a different field of view.
+export const matching = (value: Match) =>
+  `${choice(t.matchTitle, 'match', value, [
+    ['turn', t.matchTurn],
+    ['view', t.matchView],
+  ]).replace(/^<label>|<\/label>$/g, '')}`
 export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: boolean) {
   const p = pair[side],
     g = game(p.id),
@@ -243,18 +262,23 @@ export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: bool
         curve,
       ]
   const zones = !from && !mouse && menu?.zone !== 'none' ? '<div class="zones" id="zones"></div>' : ''
+  const vertical = !from && mouse && mouseVertical(p.id) ? '<div class="zones" id="mouseY"></div>' : ''
   return `<div class="eyebrow"><i></i>${from ? t.from : t.to}</div>
     <button class="select" data-pick="${side}">${mark(p.id)}<span>${g.name}</span>${icon('ChevronDown', 19)}</button>
     <div class="fields count-${fields.filter(Boolean).length} ${mouse ? '' : 'sticks'}">${fields.join('')}</div>
-    ${zones}${aiming(p, mode, from)}
+    ${zones}${vertical}${aiming(p, mode, from)}
     <div class="meta"><span>${icon(mouse ? 'Ruler' : 'RotateCcw', 16)}<b id="${side}Distance"></b>${mouse ? t.cmTurn : t.sTurn}</span>
       <button data-advanced="${side}" aria-expanded="${advanced}">${t.more} ${icon(advanced ? 'ChevronUp' : 'ChevronDown', 16)}</button></div>
-    ${advanced ? options(p, mode, side) : ''}`
+    ${advanced ? options(p, mode, side, pair.sens) : ''}`
 }
 function note(id: string) {
   const notes: Record<string, string | undefined> = t.notes
-  const text = notes[id] ?? (id.startsWith('bf') ? t.notes.bf : '')
-  return text && `<p>${text}</p>`
+  const bf = id.startsWith('bf')
+  const texts = [
+    notes[id] ?? (bf ? t.notes.bf : ''),
+    isCod(id) && id !== 'bo4' ? t.notes.cod : bf && id !== 'bf3' ? t.notes.uni : '',
+  ]
+  return texts.map((text) => text && `<p>${text}</p>`).join('')
 }
 type Zone = {
   label: string
@@ -296,7 +320,7 @@ export function zones(p: Profile): Zone[] {
       return []
   }
 }
-function options(p: Profile, mode: Mode, side: string) {
+function options(p: Profile, mode: Mode, side: string, sens: number) {
   const g = game(p.id)
   const field = (
     label: string,
@@ -308,19 +332,30 @@ function options(p: Profile, mode: Mode, side: string) {
     about: string = key,
   ) => input(label, key, (p[key] as number) / zoneFactor(p, key), min, max, suffix, step, about)
   const bf = p.id.startsWith('bf')
-  const camera =
-    (isCod(p.id) ? '' : cameraInput(p)) +
-    (hasCoefficient(p.id, mode)
-      ? field(t.coefficient, 'coefficient', 0, bf ? 500 : 5, '', bf ? '1' : '0.01')
-      : '')
+  const coefficient = hasCoefficient(p.id, mode)
+    ? field(t.coefficient, 'coefficient', 0, bf ? 500 : 5, '', bf ? '1' : '0.01')
+    : ''
+  const camera = (isCod(p.id) ? '' : cameraInput(p)) + coefficient
   if (mode === 'mouse') {
     const cod = hasMouseCalibration(p.id)
+    const y = mouseVertical(p.id)
+    // The second axis of the target game is a result and is shown under the sensitivity.
+    const axis =
+      y && side === 'from'
+        ? input(
+            y.kind === 'axis' ? t.mouseY : t.mouseYRatio,
+            'vertical',
+            Number((p.vertical * (y.kind === 'axis' ? sens : y.scale)).toFixed(4)),
+            y.kind === 'axis' ? g.min : y.min,
+            y.kind === 'axis' ? g.max : y.max,
+          )
+        : ''
     return `<div class="extra">
       <p class="menu-name">${mouseLabel(p.id)}</p>
       ${note(p.id)}
-      <div class="grid">${fovMatters(p.id) ? '' : camera}${
+      <div class="grid">${fovMatters(p.id) ? coefficient : camera}${
         p.id === 'r6' ? field(t.unit, 'unit', 0.000001, 1, '', 'any') : ''
-      }
+      }${axis}${p.id === 'delta' ? field(t.mouseX, 'horizontal', 0.01, 6, '', '0.01') : ''}
         ${
           cod
             ? field(t.accel, 'accel', 0, 100, '', '0.01') +
@@ -394,7 +429,7 @@ const aliases: Record<string, string> = {
   val: 'валорант 无畏契约 瓦罗兰特',
   apex: 'апекс 英雄',
   fn: 'фортнайт 堡垒之夜',
-  ow: 'овервотч overwatch 守望先锋',
+  ow: 'овервотч overwatch 2 ow2 守望先锋',
   r6: 'осада сидж siege радуга 彩虹六号 围攻',
   tarkov: 'тарков 塔科夫',
   pubg: 'пубг пабг 绝地求生',
@@ -406,6 +441,10 @@ const aliases: Record<string, string> = {
   arc: 'арк рейдерс',
   hunt: 'хант 猎杀对决',
   halo: 'хало 光环',
+  marathon: 'марафон',
+  wardogs: 'вардогс',
+  titanfall: 'титанфол 泰坦陨落',
+  sandstorm: 'инсургенси 叛乱 沙漠风暴',
   tf2: 'тф2 军团要塞',
   finals: 'файналс 最终决战',
   bf6: 'бф6',

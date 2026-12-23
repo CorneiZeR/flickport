@@ -1,7 +1,7 @@
 const en = {
   title: 'Mouse and Controller Sensitivity Converter: PC, Xbox, PlayStation — Flickport',
   description:
-    'Free sensitivity converter for mouse, Xbox controllers and PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6. Cm/360°, response curves, deadzones and a 3D range in the browser.',
+    'Free sensitivity converter for mouse, Xbox controllers and PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch, Rainbow Six Siege, Battlefield 6. Cm/360°, response curves, deadzones and a 3D range in the browser.',
   h1: 'Mouse and controller sensitivity converter',
   tagline:
     'Move your aim from one game to another and test it right away on a 3D range. Mouse and controller.',
@@ -46,7 +46,7 @@ const en = {
   controller: {
     title: 'Controller Sensitivity Converter for Xbox and PlayStation — Flickport',
     description:
-      'Free controller sensitivity converter for Xbox, DualSense and DualShock 4. Convert Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch 2, Battlefield 6 and Siege settings with response curves and deadzones, then test them on a 3D range.',
+      'Free controller sensitivity converter for Xbox, DualSense and DualShock 4. Convert Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch, Battlefield 6 and Siege settings with response curves and deadzones, then test them on a 3D range.',
     h1: 'Controller sensitivity converter',
     tagline:
       'Move your controller sensitivity, response curve and deadzones to another game on Xbox, PlayStation or PC.',
@@ -65,7 +65,7 @@ const en = {
       ],
       [
         'How accurate is a controller conversion?',
-        'It depends on the games. Turn speed has been measured for Overwatch 2, and there are public measurements for Call of Duty and the middle settings of Apex Legends. For other games the result is a starting point: time one full turn in the game and enter it under Advanced.',
+        'It depends on the games. Turn speed has been measured for Overwatch, and there are public measurements for Call of Duty and the middle settings of Apex Legends. For other games the result is a starting point: time one full turn in the game and enter it under Advanced.',
       ],
       [
         'How do I test a claw grip?',

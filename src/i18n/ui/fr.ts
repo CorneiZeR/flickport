@@ -100,6 +100,13 @@ const fr: Ui = {
   modelFailed: 'Impossible de charger le modèle. Rechargez la page. Le convertisseur reste disponible.',
   webglFailed:
     'Impossible de lancer la 3D. Vérifiez WebGL 2 et l’accélération matérielle du navigateur. Le convertisseur reste disponible.',
+  matchTitle: 'Garder identique',
+  matchTurn: 'Tour complet',
+  matchView: 'Vitesse au viseur',
+  mouseY: 'Sensibilité verticale',
+  mouseYRatio: 'Multiplicateur vertical',
+  mouseX: 'Multiplicateur horizontal',
+  turned: 'Rotation depuis la réinitialisation',
   perTurn: 'pour 360°',
   connected: (name) => `${name} : manette connectée`,
   connect: 'Pour tester les réglages, connectez une manette et appuyez sur l’un de ses boutons.',
@@ -148,6 +155,9 @@ const fr: Ui = {
     measured: 'Vos mesures pour le DPI et le champ de vision actuels sont utilisées.',
     setRatio: (value) => `Réglez Vertical Aim Ratio sur ${value} % dans le jeu cible.`,
     usedRatio: (value) => `Un Vertical Aim Ratio de ${value} % est supposé pour le jeu d’origine.`,
+    view: 'Le mouvement de l’image au viseur est identique. Un tour complet demande une distance de souris différente dans chaque jeu.',
+    noVertical:
+      'Le jeu cible n’a pas de réglage vertical séparé pour la souris. La vitesse verticale sera celle de l’horizontale.',
     oneAxis:
       'Le jeu cible n’a qu’un réglage pour les deux axes. La vitesse horizontale est prioritaire.',
     unknown: (names) =>
@@ -231,6 +241,12 @@ const fr: Ui = {
     'À quelle fréquence la cible change de place toute seule. L’option de tir réussi signifie qu’elle attend votre tir.',
   // One plain explanation for every setting, opened with the question mark next to it.
   help: {
+    match:
+      'Tour complet : la souris parcourt la même distance pour 360° dans les deux jeux. Idéal pour les demi-tours et les gestes rapides. Vitesse au viseur : les petits mouvements paraissent aussi rapides à l’écran même si le champ de vision diffère. Idéal pour suivre une cible. À champ de vision égal, il n’y a aucune différence.',
+    vertical:
+      'Vitesse de la souris vers le haut et le bas. Selon le jeu, c’est une seconde sensibilité ou un multiplicateur de la principale. Reprenez la valeur du jeu. Jamais modifiée ? Laissez-la telle quelle.',
+    horizontal:
+      'Multiplicateur séparé pour tourner sur les côtés dans les réglages souris de Delta Force. Il vaut en général 1. Reprenez la valeur du jeu.',
     sens: 'La vitesse à laquelle la caméra tourne. Un nombre plus grand tourne plus vite. Saisissez le même nombre que dans le jeu.',
     y: 'La même chose pour regarder en haut et en bas. Un nombre plus grand monte et descend la caméra plus vite.',
     dpi: 'La sensibilité de la souris elle-même. À 1600 DPI, le curseur parcourt deux fois plus qu’à 800 pour le même geste. Regardez dans le logiciel de la souris ou sur le site du fabricant.',
@@ -278,15 +294,26 @@ const fr: Ui = {
       'Une autre mesure avec une sensibilité plus élevée. Avec deux mesures, le site calcule mieux les autres valeurs.',
   },
   notes: {
+    cod: 'Les multiplicateurs sont calculés pour le type de sensibilité ADS Relative. Avec Legacy, les viseurs ne correspondront pas.',
+    uni: 'Les multiplicateurs en visée sont calculés avec Uniform Soldier Aiming activé.',
+    finals:
+      'Activez Mouse Focal Length Sensitivity Scaling. Les multiplicateurs en visée sont calculés pour ce mode.',
+    destiny: 'Désactivez Mouse Smoothing dans les réglages du jeu.',
+    delta:
+      'La vitesse au jugé dépend du champ de vision et du coefficient de distance de l’écran. Reprenez les deux valeurs du jeu. Réglez ADS Sensitivity Type sur MDV.',
+    arc: 'La vitesse dépend du champ de vision. Désactivez Mouse Smoothing. L’échelle du menu va de 0 à 100. S’il refuse les décimales, arrondissez la valeur.',
+    marathon: 'Le menu n’accepte que des nombres entiers, un léger écart peut donc subsister.',
+    wardogs:
+      'Le curseur a une vitesse de base : la moitié du nombre n’est pas la moitié de la vitesse. Laissez Mouse Acceleration à 0.',
+    tarkov:
+      'La sensibilité en visée est indépendante de la normale et dépend aussi du viseur installé. Réglez-la au ressenti.',
     bf3: 'Le coefficient vient de deux mesures publiées. Le nombre est GstInput.MouseSensitivity dans le fichier PROF_SAVE_profile. Vérifiez un tour complet en jeu.',
     bf6: 'Les dixièmes se règlent avec les flèches. Le fichier de configuration enregistre cette valeur multipliée par 0,00075.',
     bf: 'Les dixièmes se règlent avec les flèches. Le fichier PROF_SAVE_profile enregistre cette valeur multipliée par 0,0015.',
     apex: 'Désactivez Mouse Acceleration dans les réglages du jeu.',
     fn: 'Indiquez la sensibilité X en pourcentage. Mettez la même valeur en Y pour une vitesse égale sur les deux axes.',
-    destiny: 'Désactivez Mouse Smoothing dans les réglages du jeu.',
     r6: 'MouseSensitivityMultiplierUnit se trouve dans le fichier GameSettings.ini. La valeur par défaut est 0,02.',
     pubg: 'L’échelle du menu n’est pas linéaire et la vitesse dépend du champ de vision à la première personne.',
-    arc: 'L’échelle du menu va de 0 à 100. S’il refuse les décimales, arrondissez la valeur.',
     rust: 'La vitesse dépend du champ de vision. Indiquez votre valeur graphics.fov.',
   },
 }

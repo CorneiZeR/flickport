@@ -1526,3 +1526,71 @@ label:not(.toggle) > .help {
   align-items: center;
   gap: 8px;
 }
+
+#matching {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+#matching[hidden] {
+  display: none;
+}
+#matching select {
+  width: auto;
+  max-width: 100%;
+  height: 36px;
+  font-size: 13px;
+}
+#angle {
+  left: 14px;
+  bottom: 52px;
+}
+#angle[hidden] {
+  display: none;
+}
+.seo > p {
+  max-width: 80ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b6bac1;
+}
+.seo > p a,
+.game-links a {
+  color: #c6cad1;
+}
+.seo > p a:hover,
+.game-links a:hover {
+  color: var(--green);
+}
+.game-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  font-size: 13px;
+}
+.facts {
+  margin: 0 0 16px;
+  font-size: 13px;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.facts dt {
+  color: var(--muted);
+}
+.facts dd {
+  margin: 0;
+  color: #eceef1;
+  overflow-wrap: anywhere;
+}

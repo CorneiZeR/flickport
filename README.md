@@ -2,7 +2,7 @@
   <img src="public/mark.svg" width="72" height="72" alt="">
   <h1>Flickport</h1>
   <p><b>Move your aim from one game to another and test it right away.</b><br>
-  Sensitivity converter for mouse, Xbox and PlayStation controllers. 35 shooters and a 3D range in the browser.</p>
+  Sensitivity converter for mouse, Xbox and PlayStation controllers. 39 shooters and a 3D range in the browser.</p>
   <p>
     <a href="https://opalkotree.github.io/flickport/"><b>Open Flickport</b></a> ·
     <a href="https://opalkotree.github.io/flickport/controller/"><b>Controller version</b></a> ·
@@ -19,10 +19,12 @@
 ## What it does
 
 - **Converts mouse sensitivity** through the real rotation per count, so cm/360° stays the same. It accounts for DPI, the setting step and, in games where it matters, field of view.
+- **Matches what you choose:** the mouse distance for a full turn, or the speed of the picture at the crosshair when the fields of view differ. A separate vertical sensitivity is converted too.
 - **Converts controller settings** for consoles and PC: sensitivity, response curve and deadzones. The curve and both stick thresholds are fitted together, so the stick responds as closely as the target game allows. Where a game's stick speed is not published, the site says so and lets you enter your own measurement.
 - **Converts aiming multipliers** for every zoom level in games with a known formula, from 1x sights to sniper scopes.
 - **Lets you compare both games on one range.** Shoot a pistol over its sights or a sniper rifle through a scope from 2x up. Press `E` or a controller button while shooting, and only the settings change. Targets and view direction stay put.
 - **Shows the right buttons.** RT and LB on Xbox controllers, R2 and L1 on DualSense and DualShock. A claw grip option swaps triggers and shoulder buttons.
+- **Has a page for every game** with a conversion table, aiming values and the menu scale, such as [`/black-ops-7-sensitivity/`](https://opalkotree.github.io/flickport/black-ops-7-sensitivity/).
 - **Speaks six languages:** English, Russian, Spanish, German, French and Simplified Chinese. The language follows your browser.
 
 There is no server, account, cookies or tracking. Settings stay in your browser, and only if you agree to save them.

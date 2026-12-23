@@ -96,6 +96,13 @@ const zh: Ui = {
 
   modelFailed: '模型加载失败，请刷新页面。转换器仍可使用。',
   webglFailed: '无法启动 3D。请检查浏览器的 WebGL 2 和硬件加速。转换器仍可使用。',
+  matchTitle: '保持一致',
+  matchTurn: '转一整圈',
+  matchView: '准星处速度',
+  mouseY: '垂直灵敏度',
+  mouseYRatio: '垂直倍率',
+  mouseX: '水平倍率',
+  turned: '重置后转过的角度',
   perTurn: '/ 360°',
   connected: (name) => `已连接 ${name}`,
   connect: '要在靶场中测试设置，请连接手柄并按下任意按键。',
@@ -139,6 +146,8 @@ const zh: Ui = {
     measured: '正在使用你在当前 DPI 和视野下的实测数据。',
     setRatio: (value) => `请在目标游戏中将 Vertical Aim Ratio 设为 ${value}%。`,
     usedRatio: (value) => `原游戏的 Vertical Aim Ratio 按 ${value}% 计算。`,
+    view: '按准星处的画面移动匹配，两款游戏转一整圈所需的鼠标距离会不同。',
+    noVertical: '目标游戏没有单独的鼠标垂直设置，上下移动将与水平速度相同。',
     oneAxis: '目标游戏的两个轴共用一个设置，优先匹配水平速度。',
     unknown: (names) =>
       `${and(names)} 的摇杆速度没有公开数据。此结果只是起点，并非精确转换。请测量转一整圈的时间，并在“高级”中填写。`,
@@ -213,6 +222,11 @@ const zh: Ui = {
   intervalNote: '目标自动换位置的间隔。选择命中选项时，目标会等你射中后再移动。',
   // One plain explanation for every setting, opened with the question mark next to it.
   help: {
+    match:
+      '转一整圈：两款游戏转 360° 时鼠标移动距离相同，适合转身和甩枪。准星处速度：即使视野不同，小幅移动在屏幕上看起来也一样快，适合跟枪。视野相同时两者没有区别。',
+    vertical:
+      '鼠标上下移动的速度。有的游戏是第二个灵敏度，有的是主灵敏度的倍率。请填写游戏中的数值。没改过就保持不变。',
+    horizontal: '三角洲行动鼠标设置中单独的水平转向倍率，通常为 1。请填写游戏中的数值。',
     sens: '镜头转动的快慢。数字越大，转得越快。请填写与游戏中相同的数字。',
     y: '同样的设置，用于上下看。数字越大，镜头上下移动越快。',
     dpi: '鼠标本身的灵敏程度。手移动同样的距离，1600 DPI 时光标走的距离是 800 时的两倍。可在鼠标软件或厂商网站查看。',
@@ -252,15 +266,22 @@ const zh: Ui = {
     second: '用更高的灵敏度再测一次。有两次测量后，其他数值会算得更准。',
   },
   notes: {
+    cod: '瞄准倍率按 ADS 灵敏度类型 Relative 计算。使用 Legacy 时瞄具不会匹配。',
+    uni: '瞄准倍率按开启 Uniform Soldier Aiming 计算。',
+    finals: '请开启 Mouse Focal Length Sensitivity Scaling，瞄准倍率按此模式计算。',
+    destiny: '请在游戏设置中关闭 Mouse Smoothing。',
+    delta: '腰射速度取决于视野和显示器距离系数，请按游戏内数值填写。ADS Sensitivity Type 请选择 MDV。',
+    arc: '速度取决于视野。请关闭 Mouse Smoothing。菜单标尺为 0–100。如果不接受小数，请取整。',
+    marathon: '菜单只接受整数，因此可能会有少许差异。',
+    wardogs: '滑块带有基础速度，数值减半并不等于速度减半。Mouse Acceleration 请保持为 0。',
+    tarkov: '瞄准灵敏度独立于腰射，并且取决于所装瞄具，请凭手感调整。',
     bf3: '系数来自两组公开的实测数据。数值为 PROF_SAVE_profile 文件中的 GstInput.MouseSensitivity。请在游戏中转一整圈核对。',
     bf6: '小数位用方向键调整。设置文件中保存的是该数值乘以 0.00075。',
     bf: '小数位用方向键调整。PROF_SAVE_profile 文件中保存的是该数值乘以 0.0015。',
     apex: '请在游戏设置中关闭 Mouse Acceleration。',
     fn: '请以百分比填写 X 轴灵敏度。将 Y 轴设为相同数值，可使两轴速度一致。',
-    destiny: '请在游戏设置中关闭 Mouse Smoothing。',
     r6: 'MouseSensitivityMultiplierUnit 位于 GameSettings.ini 文件中，默认值为 0.02。',
     pubg: '菜单刻度不是线性的，速度取决于第一人称视野。',
-    arc: '菜单标尺为 0–100。如果不接受小数，请取整。',
     rust: '速度取决于视野，请填写你的 graphics.fov 数值。',
   },
 }

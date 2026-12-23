@@ -2,7 +2,7 @@ import type { Page } from './en.ts'
 const fr: Page = {
   title: 'Convertisseur de sensibilité souris et manette : PC, Xbox, PlayStation — Flickport',
   description:
-    'Convertisseur de sensibilité gratuit pour souris, manettes Xbox et DualSense PlayStation : CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6. Cm/360°, courbes de réponse, zones mortes et stand de tir 3D.',
+    'Convertisseur de sensibilité gratuit pour souris, manettes Xbox et DualSense PlayStation : CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch, Rainbow Six Siege, Battlefield 6. Cm/360°, courbes de réponse, zones mortes et stand de tir 3D.',
   h1: 'Convertisseur de sensibilité souris et manette',
   tagline:
     'Transférez votre visée d’un jeu à l’autre et testez-la aussitôt sur un stand de tir 3D. Souris et manette.',
@@ -47,7 +47,7 @@ const fr: Page = {
   controller: {
     title: 'Convertisseur de sensibilité manette pour Xbox et PlayStation — Flickport',
     description:
-      'Convertisseur gratuit de sensibilité manette pour Xbox, DualSense et DualShock 4. Convertissez vos réglages Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch 2, Battlefield 6 et Siege, courbes de réponse et zones mortes comprises, puis testez-les en 3D.',
+      'Convertisseur gratuit de sensibilité manette pour Xbox, DualSense et DualShock 4. Convertissez vos réglages Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch, Battlefield 6 et Siege, courbes de réponse et zones mortes comprises, puis testez-les en 3D.',
     h1: 'Convertisseur de sensibilité manette',
     tagline:
       'Transférez la sensibilité de la manette, la courbe de réponse et les zones mortes vers un autre jeu sur Xbox, PlayStation ou PC.',
@@ -66,7 +66,7 @@ const fr: Page = {
       ],
       [
         'Quelle est la précision de la conversion pour manette ?',
-        'Elle dépend des jeux. La vitesse de rotation a été mesurée pour Overwatch 2, et il existe des mesures publiques pour Call of Duty et les réglages moyens d’Apex Legends. Pour les autres jeux, le résultat est un point de départ : chronométrez un tour complet en jeu et saisissez-le dans « Avancé ».',
+        'Elle dépend des jeux. La vitesse de rotation a été mesurée pour Overwatch, et il existe des mesures publiques pour Call of Duty et les réglages moyens d’Apex Legends. Pour les autres jeux, le résultat est un point de départ : chronométrez un tour complet en jeu et saisissez-le dans « Avancé ».',
       ],
       [
         'Comment tester la prise claw ?',

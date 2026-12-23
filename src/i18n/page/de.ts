@@ -2,7 +2,7 @@ import type { Page } from './en.ts'
 const de: Page = {
   title: 'Sensitivity-Rechner für Maus und Controller: PC, Xbox, PlayStation — Flickport',
   description:
-    'Kostenloser Sensitivity-Rechner für Maus, Xbox-Controller und PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6. Cm/360°, Reaktionskurven, Totzonen und 3D-Schießstand im Browser.',
+    'Kostenloser Sensitivity-Rechner für Maus, Xbox-Controller und PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch, Rainbow Six Siege, Battlefield 6. Cm/360°, Reaktionskurven, Totzonen und 3D-Schießstand im Browser.',
   h1: 'Sensitivity-Rechner für Maus und Controller',
   tagline:
     'Übertrage dein Aim von einem Spiel ins andere und teste es sofort auf dem 3D-Schießstand. Maus und Controller.',
@@ -47,7 +47,7 @@ const de: Page = {
   controller: {
     title: 'Controller-Sensitivity-Rechner für Xbox und PlayStation — Flickport',
     description:
-      'Kostenloser Controller-Sensitivity-Rechner für Xbox, DualSense und DualShock 4. Übertrage Einstellungen aus Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch 2, Battlefield 6 und Siege samt Reaktionskurven und Totzonen und teste sie in 3D.',
+      'Kostenloser Controller-Sensitivity-Rechner für Xbox, DualSense und DualShock 4. Übertrage Einstellungen aus Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch, Battlefield 6 und Siege samt Reaktionskurven und Totzonen und teste sie in 3D.',
     h1: 'Controller-Sensitivity-Rechner',
     tagline:
       'Übertrage Controller-Empfindlichkeit, Reaktionskurve und Totzonen in ein anderes Spiel auf Xbox, PlayStation oder PC.',
@@ -66,7 +66,7 @@ const de: Page = {
       ],
       [
         'Wie genau ist die Umrechnung für Controller?',
-        'Das hängt von den Spielen ab. Für Overwatch 2 ist die Drehgeschwindigkeit gemessen, für Call of Duty und die mittleren Stufen von Apex Legends gibt es öffentliche Messungen. Bei anderen Spielen ist das Ergebnis ein Ausgangspunkt: Stoppe eine volle Drehung im Spiel und trage die Zeit unter „Erweitert“ ein.',
+        'Das hängt von den Spielen ab. Für Overwatch ist die Drehgeschwindigkeit gemessen, für Call of Duty und die mittleren Stufen von Apex Legends gibt es öffentliche Messungen. Bei anderen Spielen ist das Ergebnis ein Ausgangspunkt: Stoppe eine volle Drehung im Spiel und trage die Zeit unter „Erweitert“ ein.',
       ],
       [
         'Wie teste ich den Claw-Griff?',

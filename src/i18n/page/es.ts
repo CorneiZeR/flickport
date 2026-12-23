@@ -2,7 +2,7 @@ import type { Page } from './en.ts'
 const es: Page = {
   title: 'Conversor de sensibilidad de ratón y mando: PC, Xbox, PlayStation — Flickport',
   description:
-    'Conversor de sensibilidad gratuito para ratón, mandos de Xbox y DualSense de PlayStation: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6. Cm/360°, curvas de respuesta, zonas muertas y campo de tiro 3D.',
+    'Conversor de sensibilidad gratuito para ratón, mandos de Xbox y DualSense de PlayStation: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch, Rainbow Six Siege, Battlefield 6. Cm/360°, curvas de respuesta, zonas muertas y campo de tiro 3D.',
   h1: 'Conversor de sensibilidad de ratón y mando',
   tagline:
     'Lleva tu puntería de un juego a otro y pruébala al momento en un campo de tiro 3D. Ratón y mando.',
@@ -47,7 +47,7 @@ const es: Page = {
   controller: {
     title: 'Conversor de sensibilidad de mando para Xbox y PlayStation — Flickport',
     description:
-      'Conversor gratuito de sensibilidad de mando para Xbox, DualSense y DualShock 4. Convierte los ajustes de Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch 2, Battlefield 6 y Siege con curvas de respuesta y zonas muertas, y pruébalos en 3D.',
+      'Conversor gratuito de sensibilidad de mando para Xbox, DualSense y DualShock 4. Convierte los ajustes de Call of Duty: Warzone, Black Ops 7, Apex, Fortnite, Overwatch, Battlefield 6 y Siege con curvas de respuesta y zonas muertas, y pruébalos en 3D.',
     h1: 'Conversor de sensibilidad de mando',
     tagline:
       'Lleva la sensibilidad del mando, la curva de respuesta y las zonas muertas a otro juego en Xbox, PlayStation o PC.',
@@ -66,7 +66,7 @@ const es: Page = {
       ],
       [
         '¿Qué precisión tiene la conversión del mando?',
-        'Depende de los juegos. La velocidad de giro está medida en Overwatch 2, y hay mediciones públicas para Call of Duty y los valores medios de Apex Legends. En los demás juegos el resultado es un punto de partida: cronometra un giro completo e introdúcelo en «Avanzado».',
+        'Depende de los juegos. La velocidad de giro está medida en Overwatch, y hay mediciones públicas para Call of Duty y los valores medios de Apex Legends. En los demás juegos el resultado es un punto de partida: cronometra un giro completo e introdúcelo en «Avanzado».',
       ],
       [
         '¿Cómo pruebo el agarre claw?',

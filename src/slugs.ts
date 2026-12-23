@@ -1,0 +1,47 @@
+// Addresses of the pages about single games. An address must not change once it is published.
+export const slugs: Record<string, string> = {
+  cs2: 'cs2',
+  csgo: 'csgo',
+  wz: 'warzone',
+  mw4: 'modern-warfare-4',
+  mw3: 'modern-warfare-3',
+  mw2: 'modern-warfare-2',
+  mw: 'modern-warfare-2019',
+  bo7: 'black-ops-7',
+  bo6: 'black-ops-6',
+  bocw: 'black-ops-cold-war',
+  bo4: 'black-ops-4',
+  finals: 'the-finals',
+  bf6: 'battlefield-6',
+  bfV: 'battlefield-5',
+  bf4: 'battlefield-4',
+  bf3: 'battlefield-3',
+  bf1: 'battlefield-1',
+  bf2042: 'battlefield-2042',
+  val: 'valorant',
+  apex: 'apex-legends',
+  ow: 'overwatch',
+  fn: 'fortnite',
+  destiny: 'destiny-2',
+  r6: 'rainbow-six-siege',
+  rivals: 'marvel-rivals',
+  deadlock: 'deadlock',
+  tarkov: 'escape-from-tarkov',
+  pubg: 'pubg',
+  delta: 'delta-force',
+  arc: 'arc-raiders',
+  hunt: 'hunt-showdown',
+  halo: 'halo-infinite',
+  marathon: 'marathon',
+  wardogs: 'wardogs',
+  titanfall: 'titanfall-2',
+  sandstorm: 'insurgency-sandstorm',
+  rust: 'rust',
+  ql: 'quake-live',
+  tf2: 'team-fortress-2',
+}
+const end = '-sensitivity'
+export type GameKind = `${string}-sensitivity`
+export const gameKind = (id: string): GameKind => `${slugs[id]}${end}`
+export const gameOf = (kind: string) =>
+  kind.endsWith(end) ? Object.keys(slugs).find((id) => slugs[id] + end === kind) : undefined

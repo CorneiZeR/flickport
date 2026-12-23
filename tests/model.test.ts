@@ -101,7 +101,7 @@ test('Field of view affects hipfire only where the engine does it', () => {
     const before = speed(p, limits(p, 'mouse').max, 'mouse')
     p.fov += 7
     const changed = Math.abs(speed(p, limits(p, 'mouse').max, 'mouse') - before) > 1e-9
-    assert.equal(changed, ['pubg', 'rust'].includes(g.id), g.id)
+    assert.equal(changed, ['pubg', 'rust', 'arc', 'delta'].includes(g.id), g.id)
   }
   // CS2 1.0 is 22 in THE FINALS at any FOV.
   close(conversion({ from: profile('cs2'), to: profile('finals'), sens: 1, y: 1 }, 'mouse').result, 22)

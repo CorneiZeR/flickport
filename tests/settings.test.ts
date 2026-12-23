@@ -1,0 +1,105 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { adsFactor, adsLaw, convertAds } from '../src/ads.ts'
+import { mouseVertical } from '../src/menus.ts'
+import { conversion, games, mouseY, profile, restore, speed, spread } from '../src/model.ts'
+import { gameKind, gameOf, slugs } from '../src/slugs.ts'
+
+const close = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`)
+const pair = (from: string, to: string, sens: number) => ({
+  from: profile(from),
+  to: profile(to),
+  sens,
+  y: 1,
+})
+// Degrees per count at 800 DPI.
+const step = (p: ReturnType<typeof profile>, sens: number) => (speed(p, sens, 'mouse') * 2.54) / p.dpi
+
+test('ARC Raiders and Delta Force follow the field of view', () => {
+  const arc = profile('arc')
+  close(step(arc, 50), 0.001360975 * 50)
+  arc.fov = 80
+  close(step(arc, 50), (0.001360975 * 50 * 80) / 70)
+  const delta = profile('delta')
+  close(step(delta, 1), 0.01)
+  delta.fov = 120
+  const wide = Math.atan(1.33 * Math.tan(Math.PI / 3) * 0.5625) / Math.atan(1.33 * 0.5625)
+  close(step(delta, 1), 0.01 * wide)
+  delta.horizontal = 2
+  close(step(delta, 1), 0.02 * wide)
+  delta.coefficient = 0
+  assert.ok(Number.isFinite(step(delta, 1)))
+})
+test('New games use the published scales', () => {
+  close(step(profile('marathon'), 10), 0.033)
+  close(step(profile('titanfall'), 2), 0.044)
+  close(step(profile('sandstorm'), 1), 0.14)
+  close(step(profile('wardogs'), 1), (0.07 * 10) / 19)
+})
+test('Matching by the picture keeps the speed at the crosshair', () => {
+  const p = { ...pair('val', 'finals', 0.4), match: 'view' as const }
+  const a = conversion(p, 'mouse')
+  close(a.input / spread(p.from), a.wanted / spread(p.to))
+  // The same view gives the same number either way.
+  const same = pair('wz', 'bo7', 8)
+  same.to.fov = same.from.fov
+  close(conversion({ ...same, match: 'view' }, 'mouse').result, conversion(same, 'mouse').result)
+})
+test('Vertical mouse speed is carried over in the form the target game uses', () => {
+  const p = pair('pubg', 'bf6', 50)
+  p.from.vertical = 0.7
+  const y = mouseY(p)
+  close(y.live, 0.7, 0.01)
+  close(y.value! / 100, y.live)
+  p.to = profile('fn')
+  const x = conversion(p, 'mouse')
+  close(mouseY(p).value! / x.result, 0.7, 0.02)
+  p.to = profile('val')
+  assert.equal(mouseY(p).value, null)
+  // Delta Force multiplies the axes separately.
+  p.to = profile('delta')
+  p.to.horizontal = 2
+  close(mouseY(p).value!, 1.4, 0.02)
+  close(mouseY(p).live, 0.7, 0.01)
+})
+test('Every aiming law keeps the hipfire speed under the crosshair', () => {
+  const even = profile('marathon')
+  for (const { id } of games) {
+    const law = adsLaw(id, 'mouse')
+    if (!law) continue
+    const p = profile(id)
+    p.ads = convertAds(even, p, 'mouse', 10, 5)
+    for (const { key } of law.keys) {
+      const stops = law.stops.filter((s) => s.key === key)
+      const stop = stops.find((s) => s.main) ?? stops[0]
+      const k = adsFactor(p, law, stop, 5)
+      const edge = p.ads[key] === law.min || p.ads[key] === law.max
+      assert.ok(edge || Math.abs(k - 1) < 0.06, `${id} ${key}: ${k}`)
+    }
+  }
+})
+test('Published values for scopes with a fixed angle', () => {
+  const even = profile('marathon')
+  const ads = (id: string) => convertAds(even, profile(id), 'mouse', 10, 5)
+  close(ads('ow')['37.89'], 37.89, 0.01)
+  close(ads('ow')['62.5'], 62.5, 0.01)
+  close(ads('cs2').zoom ?? Object.values(ads('cs2'))[0], 0.818933, 0.001)
+  const fn = ads('fn')
+  close(fn.scoped, 86.75, 0.06)
+  close(fn.ads, 100)
+  assert.deepEqual(new Set(Object.values(ads('finals'))), new Set([100]))
+})
+test('Saved profiles from older releases get the corrected view', () => {
+  const { vertical, horizontal, ...old } = { ...profile('arc'), fov: 103 }
+  assert.equal(vertical + horizontal, 2)
+  assert.equal(restore(old).fov, 70)
+  assert.equal(restore({ ...profile('arc'), fov: 75 }).fov, 75)
+  const { vertical: _, ...cod } = { ...profile('wz'), fov: 110 }
+  assert.equal(restore(cod).fov, 110)
+})
+test('Every game has its own address', () => {
+  assert.deepEqual(Object.keys(slugs).sort(), games.map((g) => g.id).sort())
+  assert.equal(new Set(Object.values(slugs)).size, games.length)
+  for (const { id } of games) assert.equal(gameOf(gameKind(id)), id)
+  assert.ok(mouseVertical('fn'))
+})
