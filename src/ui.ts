@@ -34,7 +34,7 @@ import {
   cameraMenu,
 } from './menus'
 import { picker, t } from './i18n'
-import { game, games, limits, type Mode, type Profile, type Pair } from './model'
+import { boostMax, game, games, hasBoost, limits, type Mode, type Profile, type Pair } from './model'
 const icons = {
   Mouse,
   Gamepad2,
@@ -117,6 +117,25 @@ export const page = `
 <dialog id="modal"></dialog>
 <div id="toast" role="status"></div>
 `
+type Help = keyof typeof t.help
+// Settings that share an explanation.
+const shared: Record<string, Help> = {
+  a: 'point',
+  b: 'point',
+  ref: 'point',
+  ref2: 'point',
+  cmA: 'path',
+  cmB: 'path',
+  seconds: 'time',
+  seconds2: 'time',
+}
+// Stands after the control, so that the label still belongs to the control.
+function help(name: string, key: string) {
+  const id = shared[key] ?? key
+  return id in t.help
+    ? `<button type="button" class="help" data-help="${id}" data-name="${name}" aria-label="${name}: ${t.helpTitle}" title="${t.helpTitle}">?</button>`
+    : ''
+}
 export function input(
   label: string,
   key: string,
@@ -125,11 +144,12 @@ export function input(
   max: number,
   suffix = '',
   step = 'any',
+  about = key,
 ) {
-  return `<label>${label}<span class="input"><input type="number" title="${min} – ${max}" inputmode="decimal" data-key="${key}" value="${value}" step="${step}" min="${min}" max="${max}" required>${suffix ? '<em>' + suffix + '</em>' : ''}</span></label>`
+  return `<label>${label}<span class="input"><input type="number" title="${min} – ${max}" inputmode="decimal" data-key="${key}" value="${value}" step="${step}" min="${min}" max="${max}" required>${suffix ? '<em>' + suffix + '</em>' : ''}</span>${help(label, about)}</label>`
 }
 function output(label: string, id: string, suffix = '') {
-  return `<label>${label}<span class="input result"><output id="${id}" aria-live="polite"></output>${suffix ? '<em>' + suffix + '</em>' : ''}<button type="button" class="copy" data-copy="${id}" aria-label="${t.copy}" title="${t.copy}">${icon('Copy', 17)}</button></span></label>`
+  return `<label>${label}<span class="input result"><output id="${id}" aria-live="polite"></output>${suffix ? '<em>' + suffix + '</em>' : ''}<button type="button" class="copy" data-copy="${id}" aria-label="${t.copy}" title="${t.copy}">${icon('Copy', 17)}</button></span>${help(label, id === 'resultY' ? 'y' : 'sens')}</label>`
 }
 function choice(
   label: string,
@@ -137,7 +157,7 @@ function choice(
   value: string,
   items: readonly (readonly [string, string])[],
 ) {
-  return `<label>${label}<select data-key="${key}">${items.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select></label>`
+  return `<label>${label}<select data-key="${key}">${items.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select>${help(label, key)}</label>`
 }
 function cameraInput(p: Profile) {
   if (p.id === 'cs2' || p.id === 'csgo')
@@ -176,7 +196,7 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${law.min}" max="${law.max}" required></span></label>`
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
-  return `<div class="ads"><h3>${t.ads}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
+  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
 }
 export function card(side: 'from' | 'to', pair: Pair, mode: Mode, advanced: boolean) {
   const p = pair[side],
@@ -278,8 +298,15 @@ export function zones(p: Profile): Zone[] {
 }
 function options(p: Profile, mode: Mode, side: string) {
   const g = game(p.id)
-  const field = (label: string, key: keyof Profile, min: number, max: number, suffix = '', step = '1') =>
-    input(label, key, (p[key] as number) / zoneFactor(p, key), min, max, suffix, step)
+  const field = (
+    label: string,
+    key: keyof Profile,
+    min: number,
+    max: number,
+    suffix = '',
+    step = '1',
+    about: string = key,
+  ) => input(label, key, (p[key] as number) / zoneFactor(p, key), min, max, suffix, step, about)
   const bf = p.id.startsWith('bf')
   const camera =
     (isCod(p.id) ? '' : cameraInput(p)) +
@@ -318,22 +345,26 @@ function options(p: Profile, mode: Mode, side: string) {
   const accel =
     m.acceleration === 'dice'
       ? field(p.id === 'bf1' || p.id === 'bfV' ? t.stickAccel : t.sideAccel, 'acceleration', 0, 100, '%')
-      : m.acceleration === 'finals'
-        ? field(t.lookAccel, 'acceleration', 0, 100, '%') +
-          field(t.boost, 'boost', 0, 500) +
-          field(t.boostY, 'boostY', 0, 500) +
-          field(t.ramp, 'ramp', 0, 5, t.s, '0.1')
+      : hasBoost(p.id)
+        ? (m.acceleration === 'finals'
+            ? field(t.lookAccel, 'acceleration', 0, 100, '%', '1', 'lookAccel')
+            : '') +
+          field(t.boost, 'boost', 0, boostMax(p.id), p.id === 'fn' ? '%' : '') +
+          field(t.boostY, 'boostY', 0, boostMax(p.id), p.id === 'fn' ? '%' : '') +
+          field(t.ramp, 'ramp', 0, 5, t.s, p.id === 'fn' ? '0.01' : '0.1')
         : ''
+  // The target ratio is a result and is shown with the other hints.
+  const ratio = m.ratio && side === 'from' ? field(t.ratio, 'ratio', 1, 100, '%', '0.1') : ''
   return `<div class="extra">
     <p class="menu-name">${m.label}${m.curves.length ? ' · ' + curveMenuName(p.id) : ''}</p>
-    <div class="grid">${zone}${accel}${camera}</div>
+    <div class="grid">${zone}${ratio}${accel}${camera}</div>
     <div class="graph"><svg viewBox="0 0 240 80" aria-label="${t.graph}">
     <path d="M0 40h240M60 0v80M120 0v80M180 0v80M0 80L240 0" fill="none" stroke="#363a41"/>
     <path id="curve-${side}" fill="none" stroke="#bef64b" stroke-width="2"/>
     <circle id="point-${side}" cx="0" cy="80" r="4" fill="white"/></svg>
     <span>${t.rightStick}<b id="raw-${side}">0%</b>${t.response}<b id="out-${side}">0%</b></span></div>
     <p>${t.graphNote} ${m.curves.length ? '' : t.fixedNote}</p>
-    ${side === 'to' && (zone || accel || m.curves.length) ? '<button class="sync" id="sync">' + (p.auto ? t.autoOn : t.autoOff) + '</button>' : ''}
+    ${side === 'to' && (zone || accel || m.curves.length) ? `<div class="match"><button class="sync" id="sync">${p.auto ? t.autoOn : t.autoOff}</button>${help(t.autoOff, 'auto')}</div>` : ''}
     ${calibration(p, mode)}
   </div>`
 }
@@ -343,7 +374,7 @@ function calibration(p: Profile, mode: Mode) {
   const { min, max, step } = limits(p, mode)
   const sens = (label: string, key: 'a' | 'b' | 'ref' | 'ref2') =>
     input(label, key, p[key], min, max, '', mouse ? 'any' : String(step))
-  return `<div class="measure"><label class="toggle"><input data-key="${mouse ? 'measured' : 'timed'}" type="checkbox" ${enabled ? 'checked' : ''}>${t.measure}</label>
+  return `<div class="measure"><label class="toggle"><input data-key="${mouse ? 'measured' : 'timed'}" type="checkbox" ${enabled ? 'checked' : ''}>${t.measure}${help(t.measure, 'measure')}</label>
     ${
       enabled
         ? mouse
@@ -351,7 +382,7 @@ function calibration(p: Profile, mode: Mode) {
     <div class="grid">${sens(t.sensN(1), 'a')}${input(t.pathN(1), 'cmA', p.cmA, 0.01, 10000, t.cm)}${sens(t.sensN(2), 'b')}${input(t.pathN(2), 'cmB', p.cmB, 0.01, 10000, t.cm)}</div>`
           : `<p>${t.measurePad}</p>
      <div class="grid">${sens(t.sens, 'ref')}${input(t.turnTime, 'seconds', p.seconds, 0.05, 120, t.s)}${p.second ? sens(t.sensN(2), 'ref2') + input(t.turnTime2, 'seconds2', p.seconds2, 0.05, 120, t.s) : ''}</div>
-     <label class="toggle"><input data-key="second" type="checkbox" ${p.second ? 'checked' : ''}>${t.second}</label>`
+     <label class="toggle"><input data-key="second" type="checkbox" ${p.second ? 'checked' : ''}>${t.second}${help(t.second, 'second')}</label>`
         : ''
     }
   </div>`

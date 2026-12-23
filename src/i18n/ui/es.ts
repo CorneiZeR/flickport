@@ -68,6 +68,7 @@ const es: Ui = {
   maxInput: 'Umbral de entrada máx.',
   innerDead: 'Zona muerta interior',
   rightDead: 'Zona muerta derecha',
+  ratio: 'Relación de puntería vertical',
   stickAccel: 'Aceleración del stick',
   sideAccel: 'Aceleración izq. / der.',
   lookAccel: 'Aceleración de la cámara',
@@ -224,6 +225,56 @@ const es: Ui = {
     dual: 'Zona doble',
     classicR6: 'Clásica',
     updatedR6: 'Actualizada',
+  },
+  helpTitle: '¿Qué es esto?',
+  intervalNote:
+    'Cada cuánto se mueve el objetivo a otro sitio por sí solo. La opción de acierto significa que espera a tu disparo.',
+  // One plain explanation for every setting, opened with the question mark next to it.
+  help: {
+    sens: 'Lo rápido que gira la cámara. Un número mayor gira más rápido. Pon el mismo número que tienes en el juego.',
+    y: 'Lo mismo, pero para mirar arriba y abajo. Un número mayor sube y baja la cámara más rápido.',
+    dpi: 'Lo sensible que es el propio ratón. Con 1600 DPI el cursor recorre el doble que con 800 con el mismo movimiento de la mano. Míralo en el programa del ratón o en la web del fabricante.',
+    fov: 'Cuánto ves a tu alrededor. Un número mayor muestra más a los lados, pero todo parece más pequeño. En la mayoría de los juegos no cambia la velocidad de giro. Pon el valor del juego.',
+    aspect:
+      'La forma de la imagen. 16:9 es la normal. 4:3 y 16:10 se estiran aquí a todo el monitor y todo se ve más ancho. Pon lo mismo que en el juego.',
+    curve:
+      'Cómo responde la cámara al inclinar el stick. Lineal: media inclinación da media velocidad. Con otras curvas, una inclinación leve suele girar más despacio y es más fácil apuntar. Elige la misma que en el juego.',
+    ads: 'Velocidad de la cámara al apuntar con la mira. Un número mayor es más rápido. Cada aumento (1x, 2x, 4x) puede tener su valor. ¿No lo has cambiado en el juego? Tampoco lo toques aquí.',
+    adsFov:
+      'Qué se ve por la mira si cambias el campo de visión. Independiente: la mira siempre muestra lo mismo. Afectado: cuanto más amplia es la vista normal, más amplia es la de la mira. Pon lo mismo que en el juego.',
+    coefficient:
+      'Solo funciona al apuntar con la mira y no cambia la velocidad normal. No es la distancia al monitor ni su tamaño. Elige el punto de la pantalla al que llegas con el mismo movimiento de la mano con y sin mira: 0 es el centro y un número mayor está más cerca del borde. Un número mayor acelera la cámara al apuntar. ¿Dudas? Deja el valor del juego, normalmente 133 o 1.33.',
+    unit: 'Un multiplicador oculto del archivo de ajustes de Siege. Multiplica la sensibilidad del ratón: el doble de número, el doble de velocidad. Si no has tocado el archivo, deja 0.02.',
+    accel:
+      'Cuanto más brusco mueves el ratón, más lejos va la cámara, aunque la mano recorra lo mismo. Así cuesta memorizar el movimiento. Para apuntar con precisión, pon 0.',
+    filtering:
+      'Mezcla el movimiento nuevo del ratón con el anterior. La cámara va más suave, pero con retraso. Para una respuesta rápida, pon 0.',
+    smoothing:
+      'Quita los pequeños temblores del ratón, pero la cámara va algo por detrás de la mano. Para apuntar con precisión, desactívalo.',
+    inner:
+      'Cuánto hay que inclinar el stick para que la cámara empiece a moverse. ¿Se mueve sola sin tocar el stick? Súbelo. Si no, déjalo bajo.',
+    outer:
+      'Con qué inclinación el juego considera que el stick está a tope. Con 90, la velocidad máxima llega un poco antes del borde. ¿Tu stick no llega a la velocidad máxima? Bájalo.',
+    axial:
+      'Ayuda a mover la cámara en línea recta. Si empujas el stick hacia arriba, el juego ignora un leve desvío lateral, y al revés. Un número mayor facilita las líneas rectas y dificulta las diagonales pequeñas.',
+    ratio:
+      'Velocidad hacia arriba y abajo comparada con la lateral. 100% es igual y 50% es la mitad. Pon el valor del juego.',
+    acceleration:
+      'Velocidad lateral extra con el stick a tope. 0% es sin extra. Un número mayor te da la vuelta más rápido. No afecta a las inclinaciones leves. La fórmula exacta del juego no se conoce, así que es aproximado.',
+    lookAccel:
+      'Con el stick a tope, el giro lateral empieza más lento y sube hasta la velocidad máxima. 0% da la velocidad máxima al instante. Un número mayor significa un inicio más lento.',
+    boost:
+      'Velocidad lateral extra con el stick a tope. Sirve para darse la vuelta rápido. 0 es desactivado.',
+    boostY: 'Velocidad extra hacia arriba y abajo con el stick a tope. 0 es desactivado.',
+    ramp: 'Cuántos segundos hay que mantener el stick a tope para que el extra llegue al máximo. 0 es al instante. 0.5 significa que la velocidad crece durante medio segundo.',
+    auto: 'El sitio elige la curva y las zonas muertas del segundo juego para que el stick se sienta como en el primero. Si las cambias a mano, el ajuste automático se apaga. Pulsa el botón para recuperarlo.',
+    measure:
+      'Si la cámara gira aquí de otra forma que en el juego, mide un giro completo en el juego y escríbelo. El sitio usará tus números. ¿No has medido? Déjalo desactivado.',
+    point: 'La sensibilidad que tenías en el juego durante la medición.',
+    path: 'Cuántos centímetros recorrió el ratón en la mesa mientras el personaje daba una vuelta completa. Usa una regla.',
+    time: 'Cuántos segundos dura una vuelta completa con el stick a tope hacia un lado. Es más fácil cronometrar 5 vueltas y dividir entre 5.',
+    second:
+      'Otra medición con una sensibilidad mayor. Con dos, el sitio calcula mejor los demás valores.',
   },
   notes: {
     bf3: 'El factor procede de dos mediciones publicadas. El número es GstInput.MouseSensitivity, en el archivo PROF_SAVE_profile. Comprueba un giro completo en el juego.',

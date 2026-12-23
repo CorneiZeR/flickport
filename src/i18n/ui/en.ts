@@ -68,6 +68,7 @@ const en = {
   maxInput: 'Max input threshold',
   innerDead: 'Inner deadzone',
   rightDead: 'Right stick deadzone',
+  ratio: 'Vertical aim ratio',
   stickAccel: 'Stick acceleration',
   sideAccel: 'Left / right acceleration',
   lookAccel: 'Look acceleration',
@@ -220,6 +221,56 @@ const en = {
     dual: 'Dual Zone',
     classicR6: 'Classic',
     updatedR6: 'Updated',
+  },
+  helpTitle: 'What is this?',
+  intervalNote:
+    'How often the target moves to a new place by itself. “Only when hit” means it waits for your shot.',
+  // One plain explanation for every setting, opened with the question mark next to it.
+  help: {
+    sens: 'How fast the camera turns. A higher number turns faster. Enter the same number you have in the game.',
+    y: 'The same thing for looking up and down. A higher number moves the camera up and down faster.',
+    dpi: 'How sensitive the mouse itself is. At 1600 DPI the cursor travels twice as far as at 800 for the same hand movement. Look it up in your mouse software or on the maker’s website.',
+    fov: 'How much of the world you see around you. A higher number shows more on the sides but makes everything look smaller. In most games it does not change the turn speed. Use your in-game value.',
+    aspect:
+      'The shape of the picture. 16:9 is the usual one. 4:3 and 16:10 are stretched to the whole monitor here, so everything looks wider. Use your in-game value.',
+    curve:
+      'How the camera answers when you tilt the stick. Linear: half a tilt gives half the speed. With other curves a light tilt usually turns more slowly, which makes aiming easier. Pick the same one as in the game.',
+    ads: 'Camera speed while you look through a sight. A higher number is faster. Each zoom (1x, 2x, 4x) can have its own value. Never changed it in the game? Leave it alone here too.',
+    adsFov:
+      'What you see through a sight when you change the field of view. Independent: the sight always shows the same. Affected: the wider your normal view, the wider the view through the sight. Use your in-game value.',
+    coefficient:
+      'Works only while aiming through a sight and does not change normal speed. It is not the distance to your monitor or its size. It picks the spot on the screen that takes the same hand movement to reach with and without a sight: 0 is the center, higher is closer to the edge. A higher number makes aiming faster. Not sure? Keep the in-game value, usually 133 or 1.33.',
+    unit: 'A hidden multiplier in the Siege settings file. It multiplies mouse sensitivity: twice the number, twice the speed. If you never edited the file, keep 0.02.',
+    accel:
+      'The faster you flick the mouse, the farther the camera goes, even if your hand covers the same distance. That makes movements hard to memorize. For precise aim, set 0.',
+    filtering:
+      'Mixes the new mouse movement with the previous one. The camera moves more smoothly but with a delay. For a quick response, set 0.',
+    smoothing:
+      'Removes small mouse jitters, but the camera falls slightly behind your hand. For precise aim, turn it off.',
+    inner:
+      'How far you must tilt the stick before the camera starts moving. Does the camera creep when you are not touching the stick? Raise it. If not, keep it low.',
+    outer:
+      'How far the stick must be tilted for the game to treat it as fully pushed. At 90, full speed starts slightly before the edge. Does your stick never reach full speed? Lower it.',
+    axial:
+      'Helps you move the camera in a straight line. When you push the stick up, the game ignores a slight drift to the side, and the other way round. A higher number makes straight lines easier and small diagonal moves harder.',
+    ratio:
+      'Up and down speed compared with sideways speed. 100% is the same, 50% is half as fast. Use your in-game value.',
+    acceleration:
+      'Extra sideways turn speed when the stick is pushed all the way. 0% means no extra. A higher number turns you around faster. A light tilt is not affected. The exact game formula is unknown, so this is approximate.',
+    lookAccel:
+      'With the stick pushed all the way, a sideways turn starts slower and builds up to full speed. 0% gives full speed at once. A higher number means a slower start.',
+    boost:
+      'Extra sideways speed when the stick is pushed all the way. It helps you turn around quickly. 0 means off.',
+    boostY: 'Extra up and down speed when the stick is pushed all the way. 0 means off.',
+    ramp: 'How many seconds you must hold the stick all the way for the extra speed to kick in fully. 0 is instant. 0.5 means the speed grows for half a second.',
+    auto: 'The site picks the curve and deadzones of the second game so that the stick feels like in the first. Change them by hand and auto-match turns off. Press the button to bring it back.',
+    measure:
+      'If the camera turns differently here than in the game, measure a full turn in the game and enter it. The site will use your numbers. Have not measured? Leave it off.',
+    point: 'The sensitivity that was set in the game during the measurement.',
+    path: 'How many centimeters the mouse moved on the desk while your character made a full circle. Use a ruler.',
+    time: 'How many seconds a full circle takes with the stick held all the way to the side. It is easier to time 5 circles and divide by 5.',
+    second:
+      'One more measurement at a higher sensitivity. With two of them the site calculates other values more accurately.',
   },
   notes: {
     bf3: 'The factor comes from two published measurements. The number is GstInput.MouseSensitivity in the PROF_SAVE_profile file. Check a full turn in the game.',

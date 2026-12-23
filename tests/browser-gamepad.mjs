@@ -85,6 +85,40 @@ try {
   await slow.locator('#field.sighted').waitFor()
   const ratio = (await seconds()) / fromHip
   assert.ok(Math.abs(ratio - (260 / 90) * 1.224) < 0.06, 'Aiming is ' + ratio + ' times slower')
+  // Every setting explains itself, and the label still belongs to its control.
+  await slow.locator('[data-advanced=from]').click()
+  await slow.locator('[data-advanced=to]').click()
+  const silent = await slow
+    .locator('.pair label:not(:has(.help)):not(.zooms label)')
+    .evaluateAll((labels) => labels.map((label) => label.textContent))
+  assert.deepEqual(silent, [])
+  assert.ok(
+    await slow
+      .locator('.pair label:has(input, select)')
+      .evaluateAll((labels) => labels.every((label) => /INPUT|SELECT/.test(label.control.tagName))),
+  )
+  await slow.locator('#to [data-help=coefficient]').click()
+  assert.match(await slow.locator('#modal').innerText(), /not the distance to your monitor/)
+  await slow.locator('#close').click()
+  await slow.locator('#to [data-help=acceleration]').click()
+  assert.match(await slow.locator('#modal').innerText(), /pushed all the way/)
+  await slow.locator('#close').click()
+  // The assumed acceleration is visible, and the source game has its own vertical ratio.
+  assert.match(await slow.locator('#zones').innerText(), /acceleration\s*0%/i)
+  await slow.goto(base + 'controller/?from=bf6&to=bf2042')
+  assert.match(await slow.locator('#zones').innerText(), /acceleration\s*70%/i)
+  await slow.locator('[data-advanced=from]').click()
+  await slow.locator('#from [data-key=ratio]').fill('56')
+  assert.match(await slow.locator('#warnings').innerText(), /Vertical Aim Ratio to 56%/)
+  await slow.locator('#from [data-key=acceleration]').fill('30')
+  assert.match(await slow.locator('#zones').innerText(), /acceleration\s*30%/i)
+  await slow.goto(base + 'controller/?from=fn&to=arc')
+  await slow.locator('[data-advanced=from]').click()
+  await slow.locator('#from [data-key=boost]').fill('20')
+  await slow.locator('#from [data-key=ramp]').fill('0.25')
+  assert.equal(await slow.locator('#from input:invalid').count(), 0)
+  await slow.locator('[data-advanced=to]').click()
+  assert.equal(await slow.locator('#to [data-key=boost]').inputValue(), '40')
   await slow.close()
   // 1.75 works on the new Call of Duty scale and is explained on the old one.
   const scale = await browser.newPage({ locale: 'en-US' })

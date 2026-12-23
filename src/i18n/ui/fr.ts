@@ -68,6 +68,7 @@ const fr: Ui = {
   maxInput: 'Seuil d’entrée max.',
   innerDead: 'Zone morte intérieure',
   rightDead: 'Zone morte à droite',
+  ratio: 'Ratio de visée verticale',
   stickAccel: 'Accélération du stick',
   sideAccel: 'Accélération gauche / droite',
   lookAccel: 'Accélération de la vue',
@@ -224,6 +225,57 @@ const fr: Ui = {
     dual: 'Double zone',
     classicR6: 'Classique',
     updatedR6: 'Mise à jour',
+  },
+  helpTitle: 'Qu’est-ce que c’est ?',
+  intervalNote:
+    'À quelle fréquence la cible change de place toute seule. L’option de tir réussi signifie qu’elle attend votre tir.',
+  // One plain explanation for every setting, opened with the question mark next to it.
+  help: {
+    sens: 'La vitesse à laquelle la caméra tourne. Un nombre plus grand tourne plus vite. Saisissez le même nombre que dans le jeu.',
+    y: 'La même chose pour regarder en haut et en bas. Un nombre plus grand monte et descend la caméra plus vite.',
+    dpi: 'La sensibilité de la souris elle-même. À 1600 DPI, le curseur parcourt deux fois plus qu’à 800 pour le même geste. Regardez dans le logiciel de la souris ou sur le site du fabricant.',
+    fov: 'Ce que vous voyez autour de vous. Un nombre plus grand montre plus sur les côtés, mais tout paraît plus petit. Dans la plupart des jeux, la vitesse de rotation ne change pas. Mettez la valeur du jeu.',
+    aspect:
+      'La forme de l’image. 16:9 est la plus courante. 4:3 et 16:10 sont étirés ici sur tout l’écran, donc tout paraît plus large. Mettez la même chose que dans le jeu.',
+    curve:
+      'Comment la caméra réagit quand vous inclinez le stick. Linéaire : à moitié incliné, moitié de la vitesse. Avec les autres courbes, une légère inclinaison tourne souvent plus lentement, ce qui aide à viser. Choisissez la même que dans le jeu.',
+    ads: 'La vitesse de la caméra quand vous visez avec un viseur. Un nombre plus grand est plus rapide. Chaque zoom (1x, 2x, 4x) peut avoir sa valeur. Jamais modifié dans le jeu ? N’y touchez pas ici non plus.',
+    adsFov:
+      'Ce que montre le viseur quand vous changez le champ de vision. Indépendant : toujours la même chose dans le viseur. Affecté : plus la vue normale est large, plus celle du viseur l’est aussi. Mettez la même chose que dans le jeu.',
+    coefficient:
+      'Agit seulement quand vous visez avec un viseur, pas sur la vitesse normale. Ce n’est ni la distance à l’écran ni sa taille. Il choisit l’endroit de l’écran que vous atteignez avec le même geste, avec ou sans viseur : 0 est le centre, plus grand est plus près du bord. Un nombre plus grand accélère la visée. Un doute ? Gardez la valeur du jeu, souvent 133 ou 1.33.',
+    unit: 'Un multiplicateur caché dans le fichier de réglages de Siege. Il multiplie la sensibilité de la souris : nombre doublé, vitesse doublée. Si vous n’avez pas modifié le fichier, laissez 0.02.',
+    accel:
+      'Plus le geste est brusque, plus la caméra va loin, même si la main parcourt la même distance. Le geste est alors difficile à mémoriser. Pour viser avec précision, mettez 0.',
+    filtering:
+      'Mélange le nouveau mouvement de la souris avec le précédent. La caméra est plus fluide, mais en retard. Pour une réponse rapide, mettez 0.',
+    smoothing:
+      'Enlève les petits tremblements de la souris, mais la caméra suit la main avec un léger retard. Pour viser avec précision, désactivez-le.',
+    inner:
+      'De combien il faut incliner le stick pour que la caméra commence à bouger. Elle bouge toute seule sans toucher le stick ? Augmentez. Sinon, gardez une valeur basse.',
+    outer:
+      'L’inclinaison à partir de laquelle le jeu considère le stick à fond. À 90, la vitesse maximale arrive un peu avant le bord. Votre stick n’atteint jamais la vitesse maximale ? Baissez.',
+    axial:
+      'Aide à déplacer la caméra bien droit. Quand vous poussez le stick vers le haut, le jeu ignore un léger écart sur le côté, et inversement. Un nombre plus grand facilite les lignes droites et complique les petites diagonales.',
+    ratio:
+      'La vitesse vers le haut et le bas par rapport à celle sur les côtés. 100 % est identique, 50 % est deux fois plus lent. Mettez la valeur du jeu.',
+    acceleration:
+      'Vitesse supplémentaire sur les côtés quand le stick est à fond. 0 % signifie aucun ajout. Un nombre plus grand vous retourne plus vite. Une légère inclinaison ne change pas. La formule exacte du jeu est inconnue, c’est donc approximatif.',
+    lookAccel:
+      'Stick à fond, la rotation sur les côtés commence plus lentement puis atteint la vitesse maximale. 0 % donne la vitesse maximale tout de suite. Un nombre plus grand signifie un départ plus lent.',
+    boost:
+      'Vitesse supplémentaire sur les côtés quand le stick est à fond. Utile pour se retourner vite. 0 signifie désactivé.',
+    boostY:
+      'Vitesse supplémentaire vers le haut et le bas quand le stick est à fond. 0 signifie désactivé.',
+    ramp: 'Combien de secondes il faut tenir le stick à fond pour que l’ajout soit complet. 0 est immédiat. 0.5 signifie que la vitesse augmente pendant une demi-seconde.',
+    auto: 'Le site choisit la courbe et les zones mortes du second jeu pour que le stick réagisse comme dans le premier. Si vous les changez à la main, l’ajustement s’arrête. Appuyez sur le bouton pour le rétablir.',
+    measure:
+      'Si la caméra tourne autrement ici que dans le jeu, mesurez un tour complet dans le jeu et saisissez-le. Le site utilisera vos chiffres. Pas de mesure ? Laissez désactivé.',
+    point: 'La sensibilité réglée dans le jeu pendant la mesure.',
+    path: 'Combien de centimètres la souris a parcourus sur la table pendant un tour complet du personnage. Mesurez avec une règle.',
+    time: 'Combien de secondes dure un tour complet avec le stick à fond sur le côté. Le plus simple : chronométrez 5 tours et divisez par 5.',
+    second:
+      'Une autre mesure avec une sensibilité plus élevée. Avec deux mesures, le site calcule mieux les autres valeurs.',
   },
   notes: {
     bf3: 'Le coefficient vient de deux mesures publiées. Le nombre est GstInput.MouseSensitivity dans le fichier PROF_SAVE_profile. Vérifiez un tour complet en jeu.',

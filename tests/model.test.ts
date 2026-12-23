@@ -129,8 +129,10 @@ test('Stick dead zone, radial response, ramp and diagonal clamp', () => {
   p.acceleration = 100
   p.curve = 'standard'
   close(stick(p, 0.08, 0.04, 0).x, 0)
-  close(stick(p, 0.5, 0, 0).x, 0.125)
-  close(stick(p, 1, 0, 0).x, 0.5)
+  // Full acceleration adds 41% to the base speed at the edge and nothing before it.
+  close(stick(p, 0.5, 0, 0).x, 0.25 / 1.41)
+  close(stick(p, 0.5, 0, 1000).x, 0.25 / 1.41)
+  close(stick(p, 1, 0, 0).x, 1 / 1.41)
   close(stick(p, 1, 1, 1000).x, Math.SQRT1_2)
 })
 test('Measured gamepad anchors are interpolated as angular rates', () => {
@@ -227,6 +229,56 @@ test('THE FINALS boosts and Battlefield axial deadzone affect simulation', () =>
   const bf = profile('bf2042')
   bf.axial = 15
   close(stick(bf, 0.1, 0.7, 50).x, 0)
+})
+test('Battlefield 6 turns as far as in the side-by-side test from issue 1', () => {
+  const p = profile('bf6')
+  Object.assign(p, { inner: 5, acceleration: 70 })
+  const turned = (time: number) => {
+    const dt = 1 / 240
+    let angle = 0,
+      held = 0
+    for (let at = 0; at < time; at += dt) {
+      const v = stick(p, 1, 0, held)
+      held += dt * 1000
+      angle += v.x * speed(p, 38, 'pad') * dt
+    }
+    return angle
+  }
+  // The old model made 220° in this time while the game made 180°.
+  close(turned(0.682), 180, 3)
+  // The slow turn already matched and stays the same: 380 / 1.7 before the curve.
+  const slow = stick(p, 0.5, 0, 0).x * speed(p, 38, 'pad')
+  close(slow, (380 / 1.7) * ((50 - 5) / 95) ** 2)
+})
+test('Battlefield acceleration changes horizontal speed at the edge only', () => {
+  const p = profile('bf6')
+  assert.equal(p.acceleration, 70)
+  const [x, y] = [speed(p, 38, 'pad'), speed(p, 38, 'pad', 'y')]
+  p.acceleration = 0
+  close(speed(p, 38, 'pad'), y)
+  close(speed(p, 38, 'pad', 'y'), y)
+  assert.ok(x > y)
+  // The aim ratio is a share of the speed without acceleration.
+  const data = { from: profile('bf6'), to: profile('bf2042'), sens: 38, y: 1 }
+  data.from.ratio = 56
+  matchControls(data.from, data.to)
+  assert.equal(data.to.acceleration, 70)
+  assert.equal(conversion(data, 'pad').result, 38)
+  assert.equal(verticalConversion(data).ratio, 56)
+})
+test('Fortnite and ARC Raiders boosts use the units of the look speed', () => {
+  const fn = profile('fn')
+  Object.assign(fn, { boost: 20, boostY: 10, ramp: 0.5 })
+  close(stick(fn, 1, 0, 0).extraX, 0)
+  close(stick(fn, 1, 0, 500).extraX, speed(fn, 20, 'pad'))
+  close(stick(fn, 0, 1, 250).extraY, speed(fn, 10, 'pad') / 2)
+  close(stick(fn, 0.9, 0, 500).extraX, 0)
+  const arc = profile('arc')
+  matchControls(fn, arc)
+  close(stick(arc, 1, 0, 500).extraX, stick(fn, 1, 0, 500).extraX, 2)
+  // A game without the setting gives none.
+  matchControls(profile('wz'), arc)
+  assert.equal(arc.boost, 0)
 })
 test('BF6 updated mouse scale and gamepad scale are independent', () => {
   const p = profile('bf6')

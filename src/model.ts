@@ -186,7 +186,8 @@ export function profile(id: string, dpi = 800) {
             : 5,
     outer: ['threshold', 'decimal'].includes(menu?.zone ?? '') ? 99 : 100,
     axial: 0,
-    acceleration: 0,
+    // Menu defaults: the Standard preset in Battlefield 6, the slider in 2042.
+    acceleration: id === 'bf6' ? 70 : id === 'bf2042' ? 50 : 0,
     boost: 0,
     boostY: 0,
     ramp: 0.5,
@@ -259,6 +260,14 @@ const apexSpeed = [
   [480, 360],
 ]
 export const apexBoost = { yaw: 220, ramp: 330 }
+// Battlefield does not publish its stick speed. Both numbers are fitted to one player's
+// side-by-side test in BF6 (38%, acceleration 70%): a slow turn matched the range, while a
+// 180° turn at full deflection took as long as 220° in the old model. See RESEARCH.md.
+const diceSpeed = 10 / 1.7
+const diceBoost = 0.41
+// Extra speed at the stick edge once the ramp is over, as a share of the base speed.
+const diceGain = (p: Profile) =>
+  controllerMenu(p.id)?.acceleration === 'dice' ? (diceBoost * p.acceleration) / 100 : 0
 function stickSpeed(p: Profile, s: number, axis: Axis) {
   const { pad } = game(p.id)
   const vertical = axis === 'y'
@@ -271,6 +280,8 @@ function stickSpeed(p: Profile, s: number, axis: Axis) {
     return (
       260 * (pad === 'legacy' ? codScale[clamp(Math.round(s), 1, 20) - 1] : s) * (vertical ? 0.57 : 1)
     )
+  // Acceleration works sideways only.
+  if (p.id.startsWith('bf')) return diceSpeed * s * (vertical ? 1 : 1 + diceGain(p))
   // No published rate. A placeholder that only makes the preview playable.
   return (300 * s) / controllerMenu(p.id)!.x
 }
@@ -443,12 +454,20 @@ export function matchControls(from: Profile, to: Profile) {
       }
   to.axial = menu.zone === 'dice' ? from.axial : 0
   to.acceleration = menu.acceleration && menu.acceleration === src.acceleration ? from.acceleration : 0
-  if (menu.acceleration === 'finals') {
-    to.boost = from.boost
-    to.boostY = from.boostY
+  if (hasBoost(to.id)) {
+    const share = hasBoost(from.id) ? boostRate(from) / boostRate(to) : 0
+    const convert = (n: number) => clamp(Math.round(n * share), 0, boostMax(to.id))
+    to.boost = convert(from.boost)
+    to.boostY = convert(from.boostY)
     to.ramp = from.ramp
   }
 }
+export const hasBoost = (id: string) =>
+  ['finals', 'boost'].includes(controllerMenu(id)?.acceleration ?? '')
+export const boostMax = (id: string) => (id === 'fn' ? 100 : 500)
+// Degrees per second in one point of boost. Fortnite and ARC Raiders show it in the units of
+// the look speed, so it is assumed to follow the same scale.
+const boostRate = (p: Profile) => (p.id === 'finals' ? 1 : speed(p, p.ref, 'pad') / p.ref)
 // Call of Duty raises the turn rate by 1200°/s² times the sensitivity and drops it at once.
 // The ratio to the 260°/s base rate is the same at every sensitivity.
 export function rampTurn(p: Profile, previous: number, wanted: number, top: number, dt: number) {
@@ -467,14 +486,15 @@ export function stick(p: Profile, x: number, y: number, held: number) {
   const scale = r ? response(p, r) / r : 0
   const finals = p.id === 'finals'
   const apex = p.id === 'apex' ? clamp(held / apexBoost.ramp, 0, 1) * apexBoost.yaw : 0
-  const acceleration = p.acceleration / 100
+  const extra = hasBoost(p.id) ? boostRate(p) * ramp : 0
+  const acceleration = finals ? p.acceleration / 100 : diceGain(p)
   const gain = (1 + acceleration * ramp) / (1 + acceleration)
   return {
     x: x * scale * gain,
     y: y * scale * (finals ? gain : 1),
     outer,
-    extraX: finals ? x * scale * p.boost * ramp : outer ? x * scale * apex : 0,
-    extraY: finals ? y * scale * p.boostY * ramp : 0,
+    extraX: extra ? x * scale * p.boost * extra : outer ? x * scale * apex : 0,
+    extraY: y * scale * p.boostY * extra,
   }
 }
 export function verticalConversion(data: Pair) {
@@ -483,11 +503,12 @@ export function verticalConversion(data: Pair) {
   const src = controllerMenu(from.id)!
   const dst = controllerMenu(to.id)!
   const input = src.ratio
-    ? (x.input * from.ratio) / 100
+    ? (speed(from, data.sens, 'pad', 'y') * from.ratio) / 100
     : speed(from, src.axes ? data.y : data.sens, 'pad', 'y')
   if (dst.axes) return { ...convertSpeed(input, to, 'pad', 'y'), ratio: null }
   // One slider drives both axes. Some games also expose a vertical ratio.
-  const ratio = dst.ratio ? clamp(Math.round((input / x.output) * 100), 1, 100) : null
-  const output = ratio === null ? speed(to, x.result, 'pad', 'y') : (x.output * ratio) / 100
+  const full = speed(to, x.result, 'pad', 'y')
+  const ratio = dst.ratio ? clamp(Math.round((input / full) * 100), 1, 100) : null
+  const output = ratio === null ? full : (full * ratio) / 100
   return { ...x, ratio, input, output, error: 100 * (output / input - 1) }
 }

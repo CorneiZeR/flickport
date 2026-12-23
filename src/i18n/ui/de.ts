@@ -68,6 +68,7 @@ const de: Ui = {
   maxInput: 'Schwelle max. Eingabe',
   innerDead: 'Innere Totzone',
   rightDead: 'Totzone rechts',
+  ratio: 'Vertikales Zielverhältnis',
   stickAccel: 'Stick-Beschleunigung',
   sideAccel: 'Beschleunigung links / rechts',
   lookAccel: 'Umsehbeschleunigung',
@@ -227,6 +228,56 @@ const de: Ui = {
     dual: 'Doppelzone',
     classicR6: 'Klassisch',
     updatedR6: 'Aktualisiert',
+  },
+  helpTitle: 'Was ist das?',
+  intervalNote:
+    'Wie oft das Ziel von selbst den Platz wechselt. Bei der Treffer-Option wartet es auf deinen Schuss.',
+  // One plain explanation for every setting, opened with the question mark next to it.
+  help: {
+    sens: 'Wie schnell sich die Kamera dreht. Eine höhere Zahl dreht schneller. Trage dieselbe Zahl ein wie im Spiel.',
+    y: 'Dasselbe für den Blick nach oben und unten. Eine höhere Zahl bewegt die Kamera schneller auf und ab.',
+    dpi: 'Wie empfindlich die Maus selbst ist. Bei 1600 DPI legt der Zeiger bei gleicher Handbewegung doppelt so viel Weg zurück wie bei 800. Den Wert findest du in der Maussoftware oder beim Hersteller.',
+    fov: 'Wie viel du von der Umgebung siehst. Eine höhere Zahl zeigt seitlich mehr, aber alles wirkt kleiner. In den meisten Spielen ändert das die Drehgeschwindigkeit nicht. Nimm den Wert aus dem Spiel.',
+    aspect:
+      'Die Form des Bildes. 16:9 ist üblich. 4:3 und 16:10 werden hier auf den ganzen Monitor gestreckt, alles wirkt breiter. Stelle es wie im Spiel ein.',
+    curve:
+      'Wie die Kamera auf die Neigung des Sticks reagiert. Linear: halbe Neigung, halbe Geschwindigkeit. Bei anderen Kurven dreht eine leichte Neigung meist langsamer, das erleichtert das Zielen. Wähle dieselbe wie im Spiel.',
+    ads: 'Kameratempo beim Blick durchs Visier. Eine höhere Zahl ist schneller. Jede Vergrößerung (1x, 2x, 4x) kann einen eigenen Wert haben. Im Spiel nie geändert? Dann lass es auch hier.',
+    adsFov:
+      'Was du im Visier siehst, wenn du das Sichtfeld änderst. Unabhängig: im Visier immer gleich. Abhängig: Je weiter die normale Sicht, desto weiter auch im Visier. Stelle es wie im Spiel ein.',
+    coefficient:
+      'Wirkt nur beim Zielen durchs Visier, das normale Tempo bleibt gleich. Es ist nicht der Abstand zum Monitor und nicht seine Größe. Die Zahl wählt die Stelle auf dem Bildschirm, die du mit und ohne Visier mit derselben Handbewegung erreichst: 0 ist die Mitte, höher ist näher am Rand. Eine höhere Zahl macht das Zielen schneller. Unsicher? Behalte den Wert aus dem Spiel, meist 133 oder 1.33.',
+    unit: 'Ein versteckter Multiplikator in der Einstellungsdatei von Siege. Er vervielfacht die Mausempfindlichkeit: doppelte Zahl, doppeltes Tempo. Hast du die Datei nie geändert, lass 0.02 stehen.',
+    accel:
+      'Je ruckartiger du die Maus bewegst, desto weiter dreht die Kamera, auch bei gleichem Handweg. So lassen sich Bewegungen schwer einprägen. Für genaues Zielen nimm 0.',
+    filtering:
+      'Mischt die neue Mausbewegung mit der vorherigen. Die Kamera läuft weicher, aber verzögert. Für schnelle Reaktion nimm 0.',
+    smoothing:
+      'Entfernt kleines Mauszittern, aber die Kamera hängt der Hand etwas hinterher. Für genaues Zielen schalte es aus.',
+    inner:
+      'Wie weit du den Stick neigen musst, bis sich die Kamera bewegt. Wandert die Kamera, ohne dass du den Stick berührst? Erhöhe den Wert. Wenn nicht, halte ihn niedrig.',
+    outer:
+      'Ab welcher Neigung das Spiel den Stick als voll ausgelenkt zählt. Bei 90 kommt das volle Tempo kurz vor dem Rand. Erreicht dein Stick nie das volle Tempo? Senke den Wert.',
+    axial:
+      'Hilft, die Kamera gerade zu führen. Drückst du den Stick nach oben, ignoriert das Spiel leichtes Abweichen zur Seite, und umgekehrt. Eine höhere Zahl macht gerade Linien leichter und kleine Diagonalen schwerer.',
+    ratio:
+      'Tempo nach oben und unten im Vergleich zur Seite. 100 % ist gleich, 50 % ist halb so schnell. Nimm den Wert aus dem Spiel.',
+    acceleration:
+      'Zusätzliches Drehtempo zur Seite bei voll ausgelenktem Stick. 0 % heißt kein Zusatz. Eine höhere Zahl dreht dich schneller um. Leichte Neigungen bleiben gleich. Die genaue Formel des Spiels ist unbekannt, daher ist es nur ungefähr.',
+    lookAccel:
+      'Bei voll ausgelenktem Stick beginnt die Drehung zur Seite langsamer und steigert sich bis zum vollen Tempo. 0 % gibt sofort volles Tempo. Eine höhere Zahl bedeutet einen langsameren Start.',
+    boost:
+      'Zusätzliches Tempo zur Seite bei voll ausgelenktem Stick. Damit drehst du dich schnell um. 0 heißt aus.',
+    boostY: 'Zusätzliches Tempo nach oben und unten bei voll ausgelenktem Stick. 0 heißt aus.',
+    ramp: 'Wie viele Sekunden du den Stick voll auslenken musst, bis der Zusatz ganz wirkt. 0 ist sofort. 0.5 heißt, das Tempo steigt eine halbe Sekunde lang.',
+    auto: 'Die Seite wählt Kurve und Totzonen des zweiten Spiels so, dass sich der Stick wie im ersten anfühlt. Änderst du sie von Hand, geht der Abgleich aus. Mit der Schaltfläche holst du ihn zurück.',
+    measure:
+      'Dreht die Kamera hier anders als im Spiel, miss dort eine volle Drehung und trage sie ein. Die Seite rechnet dann mit deinen Zahlen. Nicht gemessen? Lass es aus.',
+    point: 'Die Empfindlichkeit, die bei der Messung im Spiel eingestellt war.',
+    path: 'Wie viele Zentimeter die Maus auf dem Tisch zurücklegt, während sich deine Figur einmal ganz dreht. Miss mit einem Lineal.',
+    time: 'Wie viele Sekunden eine volle Drehung dauert, wenn du den Stick ganz zur Seite hältst. Einfacher: 5 Drehungen stoppen und durch 5 teilen.',
+    second:
+      'Noch eine Messung mit höherer Empfindlichkeit. Mit zwei Messungen berechnet die Seite andere Werte genauer.',
   },
   notes: {
     bf3: 'Der Faktor stammt aus zwei veröffentlichten Messungen. Die Zahl ist GstInput.MouseSensitivity in der Datei PROF_SAVE_profile. Prüfe eine volle Drehung im Spiel.',

@@ -339,7 +339,12 @@ function calculate() {
         .map(
           (z) => `<span>${z.label} <b>${fmt(to[z.key] / zoneFactor(to, z.key))}${z.suffix}</b></span>`,
         )
-        .join('') + `<span>${t.similar} <b>≈ ${Math.round(similarity(from, to))}%</b></span>`
+        .join('') +
+      // A hidden menu default would change the turn speed, so the value in use is always shown.
+      (controllerMenu(to.id)?.acceleration === 'dice'
+        ? `<span>${to.id === 'bf1' || to.id === 'bfV' ? t.stickAccel : t.sideAccel} <b>${to.acceleration}%</b></span>`
+        : '') +
+      `<span>${t.similar} <b>≈ ${Math.round(similarity(from, to))}%</b></span>`
   $('result').textContent = valid ? display(a.result, to) : '—'
   if (!mouse && $('resultY')) $('resultY').textContent = valid ? display(b.result, to) : '—'
   $('fromDistance').textContent = valid
@@ -545,6 +550,7 @@ $('targets').onclick = () => {
     t.rangeSettings,
     `<label>${t.interval}<select id="interval">
   ${[0, 1, 2, 3, 5, 10].map((n) => `<option value="${n}" ${config.interval === n ? 'selected' : ''}>${n ? n + ' ' + t.s : t.onHit}</option>`).join('')}</select></label>
+  <p>${t.intervalNote}</p>
   <label>${t.aimColor}<input type="color" value="${config.dot}" id="color"></label>
   <p>${t.rangeNote}</p>`,
   )
@@ -600,6 +606,10 @@ for (const side of sides) {
   el.onclick = async (e) => {
     const button = (e.target as Element).closest('button')
     if (!button) return
+    if (button.dataset.help) {
+      dialog(button.dataset.name!, `<p>${t.help[button.dataset.help as keyof typeof t.help]}</p>`)
+      return
+    }
     if (button.id === 'sync') {
       pair().to.auto = true
       render()

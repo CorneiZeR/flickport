@@ -33,7 +33,7 @@ type Controller = {
   curves: readonly Curve[]
   zone: Zone
   label: string
-  acceleration?: 'dice' | 'finals'
+  acceleration?: 'dice' | 'finals' | 'boost'
   ratio?: boolean
   // Dead zone built into the engine when the menu has no setting, percent.
   fixedZone?: number
@@ -95,6 +95,7 @@ const pads: Record<string, Controller | undefined> = {
     y: 60,
     curves: ['exponential', 'linear', 'sinusoidal'],
     zone: 'finals',
+    acceleration: 'boost',
     label: 'Look Sensitivity',
   }),
   apex: pad(1, 8, 1, 3, {
@@ -114,6 +115,7 @@ const pads: Record<string, Controller | undefined> = {
     label: 'Look Speed · Advanced',
     curves: ['exponential', 'linear'],
     zone: 'percent',
+    acceleration: 'boost',
   }),
   destiny: pad(1, 20, 1, 8, { axes: false, label: 'Look Sensitivity' }),
 }

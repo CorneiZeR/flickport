@@ -1486,3 +1486,43 @@ dialog input[type='color'] {
     text-align: center;
   }
 }
+
+.help {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid #4a4d54;
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  position: relative;
+}
+.help:hover {
+  border-color: var(--green);
+}
+/* A finger needs a larger target than the visible circle. */
+.help::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+/* The mark sits next to the name although it follows the control in the markup. */
+label:not(.toggle):has(> .help) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+}
+label:not(.toggle) > .input:has(+ .help),
+label:not(.toggle) > select:has(+ .help) {
+  grid-area: 2 / 1 / 3 / 3;
+}
+label:not(.toggle) > .help {
+  grid-area: 1 / 2;
+}
+.ads h3,
+.match {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

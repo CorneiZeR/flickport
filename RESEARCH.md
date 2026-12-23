@@ -70,6 +70,20 @@ The converter does not match curves by name. It compares the whole response `f(t
 
 The [decompiled Black Ops engine](https://github.com/SwagSoftware/KisakBlack) uses `aim_turnrate_yaw 260`, `aim_turnrate_yaw_ads 90`, `aim_accel_turnrate_enabled 1` and `aim_accel_turnrate_lerp 1200`. The turn rate grows by `1200 × sensitivity` degrees per second squared and drops at once. Full speed therefore takes 260 / 1200 ≈ 0.22 s at every sensitivity, and the range reproduces it. The same engine scales the rate by `tan(vertical FOV / 2) / 0.4778`, which is 0.99 at the default 80. Whether current titles still do that with a wider field of view is not confirmed, so the range does not. Values from 2010 are assumed to hold today.
 
+### Turn acceleration in Battlefield
+
+Neither the stick speed nor the acceleration law is published. What is known:
+
+- EA describes the slider in BF2042 as the amount of acceleration when the stick is pushed all the way. 0 is Battlefield 4 without acceleration, 100 is Battlefield 1, the default is 50.
+- In BF6 the Standard preset sets Aiming Left/Right Acceleration to 70, see [update 1.1.2.0](https://www.ea.com/games/battlefield/battlefield-6/news/battlefield-6-game-update-1-1-2-0).
+- One player ran BF6 on a PS5 and the range side by side ([issue 1](https://github.com/OpalkoTree/flickport/issues/1)): sensitivity 38, acceleration 70, center deadzone 5. Slow turns matched. At full deflection the game turned 180° while the range turned about 220°.
+
+The range used to treat 100% as twice the base speed. It now keeps the base speed that matched, `5.88 × S` degrees per second, and adds up to 41% at the edge, horizontally only, over 0.5 s. This is a fit to one estimate by eye, not a measurement. That test cannot tell a weaker acceleration from a slower ramp, so the 0.5 s is an assumption. The other Battlefield titles use the same numbers, also as an assumption.
+
+### Boost in Fortnite and ARC Raiders
+
+Fortnite adds speed when the look stick is fully deflected and reaches it over the ramp time. ARC Raiders has the same three settings. The site assumes that a point of boost equals a point of look speed.
+
 Sources: [Overwatch 2 model](https://didithrow.com/overwatch-aim/controller/), [Apex settings](https://raw.githubusercontent.com/serovlade/apex-legends-config/main/profile.cfg), [ALC calculator](https://keymap.io/apex-alc-calculator/), [MW3 2011 measurements](https://denkirson.proboards.com/thread/3677), [game menus collected by XIM](https://community.xim.tech/pub/xim-game-settings), [THE FINALS update](https://www.reachthefinals.com/patchnotes/500), [EA help for BF6](https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/).
 
 ## Aiming
@@ -109,7 +123,7 @@ The range follows the same idea but is weaker on purpose: 0.82 from the hip, 0.7
 
 ## Not covered yet
 
-- Controller: Turning Boost and Look Dampening in Fortnite, acceleration presets in BF2042, Extra Sensitivity and Aim Smoothing in Overwatch 2, Slope Scale in Call of Duty.
+- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves and boosts while aiming, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch 2, Slope Scale in Call of Duty.
 - Separate mouse sensitivity for the X and Y axes.
 - Aiming multipliers in THE FINALS, ARC Raiders, Fortnite, Destiny 2, Halo Infinite, Tarkov, Delta Force, Hunt, Deadlock, Rust, Quake Live, BF3 and Black Ops 4. On a controller also in Apex Legends.
 - Confirmed mouse scale maximums in Destiny 2, Apex, MW (2019), Cold War and BO4.
