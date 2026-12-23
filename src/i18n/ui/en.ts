@@ -85,6 +85,9 @@ const en = {
   boost: 'Horizontal boost',
   boostY: 'Vertical boost',
   ramp: 'Ramp-up time',
+  zoomBoost: 'Horizontal boost with a sight',
+  zoomBoostY: 'Vertical boost with a sight',
+  zoomRamp: 'Ramp-up time with a sight',
   graph: 'Stick response',
   rightStick: 'Right stick',
   response: 'Response',
@@ -134,6 +137,7 @@ const en = {
   ads: 'Multiplier when aiming',
   adsNone:
     'The aiming formula of this game is not published. On the range the speed at the crosshair stays the same as from the hip.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Field of view with a sight',
   independent: 'Independent',
   affected: 'Affected',
@@ -260,6 +264,8 @@ const en = {
     curve:
       'How the camera answers when you tilt the stick. Linear: half a tilt gives half the speed. With other curves a light tilt usually turns more slowly, which makes aiming easier. Pick the same one as in the game.',
     ads: 'Camera speed while you look through a sight. A higher number is faster. Each zoom (1x, 2x, 4x) can have its own value. Never changed it in the game? Leave it alone here too.',
+    focal:
+      'Whether a stronger scope slows the camera down to match its zoom. Set it as in the game, separately for the mouse and the controller. On is the usual choice.',
     adsFov:
       'What you see through a sight when you change the field of view. Independent: the sight always shows the same. Affected: the wider your normal view, the wider the view through the sight. Use your in-game value.',
     coefficient:
@@ -300,7 +306,7 @@ const en = {
     cod: 'Multipliers are converted for the Relative ADS sensitivity type. With Legacy the scopes will not match.',
     uni: 'Multipliers when aiming are converted with Uniform Soldier Aiming turned on.',
     finals:
-      'Turn Mouse Focal Length Sensitivity Scaling on. The multipliers when aiming are calculated for it.',
+      'Set Focal Length Sensitivity Scaling here as in the game. It changes how the multipliers when aiming are converted.',
     destiny: 'Turn off Mouse Smoothing in the game settings.',
     delta:
       'Hipfire speed depends on the field of view and on the monitor distance coefficient. Use both as in the game. Set ADS Sensitivity Type to MDV.',

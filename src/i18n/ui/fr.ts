@@ -85,6 +85,9 @@ const fr: Ui = {
   boost: 'Boost horizontal',
   boostY: 'Boost vertical',
   ramp: 'Temps de montée',
+  zoomBoost: 'Boost horizontal en visée',
+  zoomBoostY: 'Boost vertical en visée',
+  zoomRamp: 'Temps de montée en visée',
   graph: 'Réponse du stick',
   rightStick: 'Stick droit',
   response: 'Réponse',
@@ -134,6 +137,7 @@ const fr: Ui = {
   ads: 'Multiplicateur en visée',
   adsNone:
     'La formule de visée de ce jeu n’est pas publiée. Sur le stand, la vitesse au réticule reste la même qu’au jugé.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Champ de vision en visée',
   independent: 'Indépendant',
   affected: 'Affecté',
@@ -264,6 +268,8 @@ const fr: Ui = {
     curve:
       'Comment la caméra réagit quand vous inclinez le stick. Linéaire : à moitié incliné, moitié de la vitesse. Avec les autres courbes, une légère inclinaison tourne souvent plus lentement, ce qui aide à viser. Choisissez la même que dans le jeu.',
     ads: 'La vitesse de la caméra quand vous visez avec un viseur. Un nombre plus grand est plus rapide. Chaque zoom (1x, 2x, 4x) peut avoir sa valeur. Jamais modifié dans le jeu ? N’y touchez pas ici non plus.',
+    focal:
+      'Indique si un viseur plus puissant ralentit la caméra selon son zoom. Mettez la même chose que dans le jeu, séparément pour la souris et la manette. En général, c’est activé.',
     adsFov:
       'Ce que montre le viseur quand vous changez le champ de vision. Indépendant : toujours la même chose dans le viseur. Affecté : plus la vue normale est large, plus celle du viseur l’est aussi. Mettez la même chose que dans le jeu.',
     coefficient:
@@ -305,7 +311,7 @@ const fr: Ui = {
     cod: 'Les multiplicateurs sont calculés pour le type de sensibilité ADS Relative. Avec Legacy, les viseurs ne correspondront pas.',
     uni: 'Les multiplicateurs en visée sont calculés avec Uniform Soldier Aiming activé.',
     finals:
-      'Activez Mouse Focal Length Sensitivity Scaling. Les multiplicateurs en visée sont calculés pour ce mode.',
+      'Réglez Focal Length Sensitivity Scaling ici comme dans le jeu. La conversion des multiplicateurs en visée en dépend.',
     destiny: 'Désactivez Mouse Smoothing dans les réglages du jeu.',
     delta:
       'La vitesse au jugé dépend du champ de vision et du coefficient de distance de l’écran. Reprenez les deux valeurs du jeu. Réglez ADS Sensitivity Type sur MDV.',

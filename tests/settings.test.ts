@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { adsFactor, adsLaw, adsValue, convertAds } from '../src/ads.ts'
+import { adsFactor, adsLaw, adsValue, convertAds, sightFactor } from '../src/ads.ts'
 import { mouseVertical } from '../src/menus.ts'
 import {
   conversion,
@@ -119,6 +119,46 @@ test('THE FINALS scoped multiplier goes up to 200 and starts at 150', () => {
   assert.deepEqual(convertAds(apex, profile('finals'), 'mouse', 5, 10), { ads: 100, scoped: 150 })
   apex.ads = { '8': 3 }
   assert.equal(convertAds(apex, profile('finals'), 'mouse', 5, 10).scoped, 200)
+})
+test('THE FINALS multipliers on a controller have their own defaults', () => {
+  const finals = profile('finals')
+  const law = adsLaw('finals', 'pad')!
+  assert.deepEqual(
+    law.keys.map(({ key, value, max }) => [key, value, max]),
+    [
+      ['ads', 60, 100],
+      ['scoped', 60, 200],
+    ],
+  )
+  const slow = convertAds(finals, profile('mw4'), 'pad', 200, 1.6)
+  finals.ads = { ads: 100, scoped: 100 }
+  const even = convertAds(finals, profile('mw4'), 'pad', 200, 1.6)
+  close(slow['1'] / even['1'], 0.6, 0.01)
+  close(slow['8'] / even['8'], 0.6, 0.01)
+})
+test('Without focal length scaling THE FINALS applies the multiplier to the turn speed', () => {
+  for (const mode of ['mouse', 'pad'] as const) {
+    const p = profile('finals')
+    p.ads = { ads: 100, scoped: 100 }
+    for (const stop of adsLaw('finals', mode)!.stops) {
+      p.focal = true
+      close(sightFactor(p, mode, stop, 50), 1 / stop.zoom)
+      p.focal = false
+      close(sightFactor(p, mode, stop, 50), 1)
+    }
+  }
+  // The same feel needs a smaller value when the game does not slow the scope down itself.
+  const to = { ...profile('finals'), focal: false }
+  assert.equal(convertAds(profile('marathon'), to, 'mouse', 10, 50).scoped, 13)
+})
+test('Saved THE FINALS profiles get the default boost unless it was set by hand', () => {
+  const { zoomBoost, ...old } = { ...profile('finals'), boost: 0 }
+  assert.equal(zoomBoost, 40)
+  assert.equal(restore(old).boost, 220)
+  assert.equal(restore(old).zoomBoost, 40)
+  assert.equal(restore({ ...old, boost: 100 }).boost, 100)
+  assert.equal(restore({ ...old, auto: false }).boost, 0)
+  assert.equal(restore({ ...profile('finals'), boost: 0 }).boost, 0)
 })
 test('Saved profiles from older releases get the corrected view', () => {
   const { vertical, horizontal, ...old } = { ...profile('arc'), fov: 103 }

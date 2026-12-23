@@ -232,6 +232,20 @@ test('THE FINALS boosts and Battlefield axial deadzone affect simulation', () =>
   p.boostY = 50
   close(stick(p, 1, 0, 250).extraX, 50)
   close(stick(p, 0, 1, 500).extraY, 50)
+  // While aiming the game uses a second set of the same settings.
+  Object.assign(p, { zoomBoost: 40, zoomBoostY: 20, zoomRamp: 1 })
+  close(stick(p, 1, 0, 500, 1).extraX, 20)
+  close(stick(p, 0, 1, 1000, 1).extraY, 20)
+  close(stick(p, 1, 0, 2000, 0.5).extraX, 70)
+  const arc = profile('arc')
+  arc.boost = 100
+  close(stick(arc, 1, 0, 1000, 1).extraX, stick(arc, 1, 0, 1000).extraX)
+  // Games without boost turn it off, the others hand over the one they use with a sight.
+  matchControls(profile('wz'), p)
+  assert.deepEqual([p.boost, p.boostY, p.zoomBoost, p.zoomBoostY], [0, 0, 0, 0])
+  matchControls(arc, p)
+  assert.ok(p.boost > 0)
+  assert.equal(p.zoomBoost, p.boost)
   const bf = profile('bf2042')
   bf.axial = 15
   close(stick(bf, 0.1, 0.7, 50).x, 0)
