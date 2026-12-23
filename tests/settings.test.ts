@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { adsFactor, adsLaw, convertAds } from '../src/ads.ts'
+import { adsFactor, adsLaw, adsValue, convertAds } from '../src/ads.ts'
 import { mouseVertical } from '../src/menus.ts'
 import {
   conversion,
@@ -79,11 +79,11 @@ test('Every aiming law keeps the hipfire speed under the crosshair', () => {
     if (!law) continue
     const p = profile(id)
     p.ads = convertAds(even, p, 'mouse', 10, 5)
-    for (const { key } of law.keys) {
+    for (const { key, min, max } of law.keys) {
       const stops = law.stops.filter((s) => s.key === key)
       const stop = stops.find((s) => s.main) ?? stops[0]
       const k = adsFactor(p, law, stop, 5)
-      const edge = p.ads[key] === law.min || p.ads[key] === law.max
+      const edge = p.ads[key] === min || p.ads[key] === max
       assert.ok(edge || Math.abs(k - 1) < 0.06, `${id} ${key}: ${k}`)
     }
   }
@@ -98,6 +98,27 @@ test('Published values for scopes with a fixed angle', () => {
   close(fn.scoped, 86.75, 0.06)
   close(fn.ads, 100)
   assert.deepEqual(new Set(Object.values(ads('finals'))), new Set([100]))
+})
+test('THE FINALS scoped multiplier goes up to 200 and starts at 150', () => {
+  const finals = profile('finals')
+  const law = adsLaw('finals', 'mouse')!
+  const range = (key: string) => {
+    const { value, min, max } = law.keys.find((k) => k.key === key)!
+    return { value, min, max }
+  }
+  assert.deepEqual(range('ads'), { value: 100, min: 1, max: 100 })
+  assert.deepEqual(range('scoped'), { value: 150, min: 1, max: 200 })
+  assert.equal(adsValue(finals, law, 'scoped'), 150)
+  // The untouched default is carried over as 1.5 of the hipfire speed, a saved value wins.
+  const apex = profile('apex')
+  close(convertAds(finals, apex, 'mouse', 10, 5)['8'], 1.5)
+  finals.ads = { scoped: 100 }
+  close(convertAds(finals, apex, 'mouse', 10, 5)['8'], 1)
+  // Back into the game: above 100 is kept and only the scoped slider goes that far.
+  apex.ads = { '1': 1.5, '8': 1.5 }
+  assert.deepEqual(convertAds(apex, profile('finals'), 'mouse', 5, 10), { ads: 100, scoped: 150 })
+  apex.ads = { '8': 3 }
+  assert.equal(convertAds(apex, profile('finals'), 'mouse', 5, 10).scoped, 200)
 })
 test('Saved profiles from older releases get the corrected view', () => {
   const { vertical, horizontal, ...old } = { ...profile('arc'), fov: 103 }

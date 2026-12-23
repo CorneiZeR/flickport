@@ -55,7 +55,8 @@ test('Every law gives valid menu values and at least one scope', () => {
         const law = adsLaw(b.id, mode)
         const result = convertAds(profile(a.id), profile(b.id), mode, 5, 5)
         assert.equal(Object.keys(result).length, law?.keys.length ?? 0)
-        for (const v of Object.values(result)) assert.ok(v >= law!.min && v <= law!.max)
+        for (const { key, min, max } of law?.keys ?? [])
+          assert.ok(result[key] >= min && result[key] <= max, b.id + ' ' + key)
         assert.ok(sights(b.id, mode, true).every((s) => s.zoom >= 1.9))
         assert.equal(sights(b.id, mode, false).length, 1)
       }

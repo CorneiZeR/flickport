@@ -149,6 +149,8 @@ Sources: [game-sens](https://game-sens.jor.dev/), [Ubisoft on Siege](https://www
 | Overwatch   | 54.69 for Emre and 62.5 for Freja at 103°                                                                                                          | medium          |
 | CS2, CS:GO  | AUG and SG 553 at 45°, second zoom of SSG 08 at 15°                                                                                                | high            |
 
+THE FINALS has separate multipliers for ordinary sights and for scopes. A player reports from the game menu that the scoped one goes up to 200 with a default of 150, and a settings file holds 1.5. The upper limit of the ordinary one is not confirmed, so the site keeps 100.
+
 Tarkov multiplies its own aiming sensitivity by a value of the installed sight and ignores the hipfire one. The values per sight were not found. Hunt has an independent sensitivity for each kind of sight, but the angles of its sights are not confirmed. Both are therefore left out.
 
 Sources: [KovaaK's scaling](https://www.kovaak.com/sens-scaling/), [THE FINALS thread](https://steamcommunity.com/app/2073850/discussions/0/4031347929698344349), [Hunt thread](https://steamcommunity.com/app/594650/discussions/8/2143092024483670406), [Tarkov client code](https://github.com/itinybad/SPT-Client-400), [Destiny 2](https://clip.dor.gg/en/blog/destiny-2-sensitivity-range), [Rust](https://clip.dor.gg/en/blog/rust-sensitivity-range).
