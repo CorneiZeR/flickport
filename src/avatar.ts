@@ -71,7 +71,7 @@ const holds: Record<Weapon, Hold> = {
     },
   },
   rifle: {
-    hip: { at: [0.082, -0.173, -0.145], turn: [-0.015, 0.047, -0.17] },
+    hip: { at: [0.082, -0.173, -0.145], turn: [-0.015, 0.047, 0.1] },
     aim: [0, -0.15, -0.11],
     muzzle: [0, 0.085, -1.145],
     port: [0.04, 0.09, -0.2],
@@ -107,7 +107,10 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
     if (!node) throw new Error('Missing model part ' + name)
     return node
   }
-  const slide = part('Slide')
+  // Compressed models carry their own offset, so the moving part gets a clean parent.
+  const slide = new T.Group()
+  slide.name = 'Moving slide'
+  slide.add(part('Slide'))
   const scene = new T.Scene()
   scene.environment = environment
   scene.environmentIntensity = 0.55

@@ -3,6 +3,7 @@ import {
   createElement,
   Mouse,
   Gamepad2,
+  MessagesSquare,
   Settings2,
   Volume2,
   VolumeX,
@@ -37,6 +38,7 @@ import { game, games, limits, type Mode, type Profile, type Pair } from './model
 const icons = {
   Mouse,
   Gamepad2,
+  MessagesSquare,
   Settings2,
   Volume2,
   VolumeX,
@@ -85,6 +87,7 @@ export const page = `
   <article id="to"></article>
 </section>
 <div id="warnings" role="status" hidden></div>
+<aside class="together">${icon('MessagesSquare', 19)}<p><b>${t.together}</b> ${t.togetherText}</p><a id="report" target="_blank" rel="noopener">${t.togetherLink}</a></aside>
 <section id="range" aria-label="${t.range}">
   <div class="sim">
     <div id="field"><canvas id="canvas" aria-label="${t.canvas}"></canvas>
@@ -92,7 +95,7 @@ export const page = `
         <div class="scope"><i></i><b></b></div>
         <div class="chip" id="fps" title="${t.fps}"><b>—</b> FPS</div>
         <div class="switch" role="group" aria-label="${t.whose}">
-          <button id="live0"></button><kbd title="${t.switchSettings}">E</kbd><button id="live1"></button>
+          <button id="live0"></button><kbd id="swapKey" title="${t.switchSettings}">E</kbd><button id="live1"></button>
         </div>
         <div class="tools">
           <button id="reset" title="${t.reset} (R)" aria-label="${t.reset}">${icon('RotateCcw', 18)}</button>

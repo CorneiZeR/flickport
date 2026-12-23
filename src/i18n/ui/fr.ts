@@ -119,7 +119,7 @@ const fr: Ui = {
   adsFov: 'Champ de vision en visée',
   independent: 'Indépendant',
   affected: 'Affecté',
-  noSights: 'Dans ce jeu, on ne vise pas au pistolet. Appuyez sur Q ou B / ○ pour prendre le fusil.',
+  noSights: 'Dans ce jeu, on ne vise pas au pistolet. Appuyez sur Q ou Y / △ pour prendre le fusil.',
   adsZoom: 'Sensibilité du zoom',
   adsScoped: 'Lunette',
   coefficient: 'Coefficient de distance de l’écran',
@@ -185,6 +185,10 @@ const fr: Ui = {
   assist: 'Légère aide à la visée',
   assistNote:
     'Le stick ralentit un peu sur une cible. Désactivez-la pour comparer la vitesse pure du stick.',
+  together: 'Par des joueurs, pour des joueurs.',
+  togetherText:
+    'Une valeur inexacte ou un réglage manquant ? Écrivez-nous dans les Issues, améliorons-le ensemble.',
+  togetherLink: 'Écrire dans Issues',
   interval: 'Déplacer une cible',
   onHit: 'Seulement si elle est touchée',
   aimColor: 'Couleur du viseur',

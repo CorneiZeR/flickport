@@ -168,6 +168,14 @@ export function adsFactor(p: Profile, l: Law, stop: Stop, hip: number) {
   const share = l.kind === 'pubg' ? 10 ** ((value - l.value) / game(p.id).decade) : value / l.value
   return share * unit(p, l, stop, hip)
 }
+// Speed with this sight as a share of the hip speed. Games without a formula keep the same
+// feel at the crosshair, so only the zoom counts.
+export function sightFactor(p: Profile, mode: Mode, stop: Stop, hip: number) {
+  const l = adsLaw(p.id, mode)
+  // Pistol sights are copies with their own zoom, so they are matched by the menu setting.
+  const known = l?.stops.some((s) => s === stop || (stop.iron && s.key === stop.key))
+  return (l && known ? adsFactor(p, l, stop, hip) : 1) / magnification(p, stop)
+}
 export const nearest = (stops: Stop[], zoom: number) =>
   stops.reduce((a, b) => (Math.abs(Math.log(b.zoom / zoom)) < Math.abs(Math.log(a.zoom / zoom)) ? b : a))
 

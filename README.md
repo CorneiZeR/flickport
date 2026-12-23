@@ -33,7 +33,7 @@ There is no server, account, cookies or tracking. Settings stay in your browser,
 | ------------- | ------------------ | --------------- | --------------- | ---------------- |
 | Shoot         | Left click         | RT              | R2              | RB / R1          |
 | Aim           | Hold right click   | LT              | L2              | LB / L1          |
-| Change weapon | Q                  | B               | ○               | B / ○            |
+| Change weapon | Q                  | Y               | △               | Y / △            |
 | Scope zoom    | Wheel              | D-pad up / down | D-pad up / down | D-pad up / down  |
 | Switch game   | E or Tab           | LB / RB         | L1 / R1         | LT / RT, L2 / R2 |
 | Reset         | R                  | —               | —               | —                |
@@ -66,18 +66,19 @@ npm run dev
 | `npm run test:browser` | Full scenarios in an installed Google Chrome             |
 | `npm run build`        | Type check and build into `dist`                         |
 
-| Path                                            | Contents                                              |
-| ----------------------------------------------- | ----------------------------------------------------- |
-| `src/model.ts`, `src/menus.ts`                  | Formulas, scales and in-game menu options             |
-| `src/main.ts`, `src/ui.ts`, `src/gamepad.ts`    | State, input and markup                               |
-| `src/i18n/ui`, `src/i18n/page`                  | Interface and page text, one file per language        |
-| `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects                    |
-| `src/assist.ts`                                 | Light aim assist for controllers                      |
-| `src/ads.ts`                                    | Aiming multipliers and zoom levels                    |
-| `src/recoil.ts`, `src/smoke.ts`                 | Weapon recoil and powder smoke, visual only           |
-| `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hands, pistol and rifle        |
-| `seo.ts`, `vite.config.ts`                      | Page for each language, structured data and sitemap   |
-| `scripts/prepare_models.py`                     | Rebuilds `src/models/view.glb` from the source models |
+| Path                                            | Contents                                            |
+| ----------------------------------------------- | --------------------------------------------------- |
+| `src/model.ts`, `src/menus.ts`                  | Formulas, scales and in-game menu options           |
+| `src/main.ts`, `src/ui.ts`, `src/gamepad.ts`    | State, input and markup                             |
+| `src/i18n/ui`, `src/i18n/page`                  | Interface and page text, one file per language      |
+| `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects                  |
+| `src/assist.ts`                                 | Light aim assist for controllers                    |
+| `src/ads.ts`                                    | Aiming multipliers and zoom levels                  |
+| `src/recoil.ts`, `src/smoke.ts`                 | Weapon recoil and powder smoke, visual only         |
+| `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hands, pistol and rifle      |
+| `seo.ts`, `vite.config.ts`                      | Page for each language, structured data and sitemap |
+| `scripts/prepare_models.py`                     | Rebuilds `src/models/*.glb` from the source models  |
+| `scripts/compress_models.sh`                    | Compresses the rebuilt models for the web           |
 
 Translations are type-checked, so a missing string fails the build. Fixes from native speakers are welcome.
 

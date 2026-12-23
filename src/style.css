@@ -151,6 +151,47 @@ h1 {
   color: #fff;
   background: #18191c;
 }
+/* Keeps the place of the converter until the script fills it. */
+#app:has(> .boot) {
+  min-height: max(100dvh, 1100px);
+}
+.together {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 12px 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: #b6bac1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.together svg {
+  flex: none;
+  color: var(--green);
+}
+.together p {
+  flex: 1;
+}
+.together b {
+  color: #fff;
+  font-weight: 600;
+}
+.together a {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 8px;
+  color: #0e0f11;
+  background: var(--green);
+  font-weight: 620;
+  text-decoration: none;
+}
+#status button {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .boot {
   color: var(--muted);
   padding: 40px 0;
@@ -482,7 +523,7 @@ h2 {
   background: #17181b;
 }
 #field {
-  height: clamp(340px, calc(100dvh - 480px), 660px);
+  height: clamp(340px, calc(100dvh - 540px), 660px);
   position: relative;
   cursor: crosshair;
   display: flex;
@@ -929,7 +970,7 @@ dialog input[type='color'] {
     margin-top: 18px;
   }
   #field {
-    height: clamp(320px, calc(100dvh - 440px), 520px);
+    height: clamp(320px, calc(100dvh - 500px), 520px);
   }
   .controls {
     padding-block: 12px;
@@ -1431,4 +1472,17 @@ dialog input[type='color'] {
 }
 .sighted .aim {
   visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  .together {
+    flex-wrap: wrap;
+  }
+  .together p {
+    flex-basis: calc(100% - 40px);
+  }
+  .together a {
+    width: 100%;
+    text-align: center;
+  }
 }

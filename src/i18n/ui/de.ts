@@ -121,7 +121,7 @@ const de: Ui = {
   adsFov: 'Sichtfeld beim Zielen',
   independent: 'Unabhängig',
   affected: 'Abhängig',
-  noSights: 'In diesem Spiel zielt man mit Pistolen nicht. Drücke Q oder B / ○ für das Gewehr.',
+  noSights: 'In diesem Spiel zielt man mit Pistolen nicht. Drücke Q oder Y / △ für das Gewehr.',
   adsZoom: 'Zoom-Empfindlichkeit',
   adsScoped: 'Zielfernrohr',
   coefficient: 'Monitordistanz-Koeffizient',
@@ -187,6 +187,10 @@ const de: Ui = {
   assist: 'Leichte Zielhilfe',
   assistNote:
     'Am Ziel wird der Stick etwas langsamer. Schalte sie aus, um die reine Stickgeschwindigkeit zu vergleichen.',
+  together: 'Von Gamern für Gamer.',
+  togetherText:
+    'Stimmt ein Wert nicht oder fehlt eine Einstellung? Schreib uns in den Issues, gemeinsam wird es besser.',
+  togetherLink: 'In Issues schreiben',
   interval: 'Ein Ziel versetzen',
   onHit: 'Nur bei Treffer',
   aimColor: 'Farbe des Fadenkreuzes',

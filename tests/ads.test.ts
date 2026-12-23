@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { adsFactor, adsLaw, convertAds, magnification, nearest, pistolAims, sights } from '../src/ads.ts'
+import {
+  adsFactor,
+  adsLaw,
+  convertAds,
+  magnification,
+  nearest,
+  pistolAims,
+  sightFactor,
+  sights,
+} from '../src/ads.ts'
 import { games, matchControls, profile, rampTurn, response, similarity } from '../src/model.ts'
 import { controllerMenu } from '../src/menus.ts'
 
@@ -99,6 +108,21 @@ test('A pistol aims and zooms the way each game does it', () => {
   // Siege narrows the vertical angle by 10% with iron sights.
   close(magnification(profile('r6'), sights('r6', 'mouse', false)[0]), 1.133, 0.001)
   close(magnification(profile('apex'), sights('apex', 'mouse', false)[0]), 1.28)
+})
+test('The aiming multiplier of the game works with a pistol too', () => {
+  for (const { id } of games)
+    for (const mode of ['mouse', 'pad'] as const) {
+      const law = adsLaw(id, mode)
+      if (!law || !pistolAims(id)) continue
+      const p = profile(id),
+        [stop] = sights(id, mode, false)
+      const before = sightFactor(p, mode, stop, 50)
+      p.ads[stop.key] = law.value / 2
+      assert.ok(sightFactor(p, mode, stop, 50) < before * 0.8, id + ' ' + mode)
+    }
+  // Turn rates 260 from the hip and 90 with a sight, then the zoom.
+  const cod = profile('mw4')
+  close(sightFactor(cod, 'pad', sights('mw4', 'pad', false)[0], 1.6), 90 / 260 / 1.2242, 0.001)
 })
 test('Call of Duty needs about 0.22 s to reach full turn speed', () => {
   const cod = profile('wz'),

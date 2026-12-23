@@ -30,11 +30,11 @@ try {
   })
   await sony.goto(base + '?mode=pad')
   await sony.waitForFunction(() => document.querySelector('#status').textContent.startsWith('DualSense'))
-  assert.match(await sony.locator('#tips').innerText(), /R2.*L2.*○.*L1 \/ R1/)
+  assert.match(await sony.locator('#tips').innerText(), /R2.*L2.*△.*L1 \/ R1/)
   assert.ok(!/RT|LB/.test(await sony.locator('#tips').innerText()))
   await sony.locator('#settings').click()
   await sony.locator('#claw').check()
-  assert.match(await sony.locator('#tips').innerText(), /R1.*L1.*○.*L2 \/ R2/)
+  assert.match(await sony.locator('#tips').innerText(), /R1.*L1.*△.*L2 \/ R2/)
   // The light aim assist is on until it is switched off.
   assert.ok(await sony.locator('#assist').isChecked())
   await sony.locator('#assist').uncheck()
@@ -48,10 +48,10 @@ try {
   await sony.waitForFunction(() => /\/ 1/.test(document.querySelector('#live0').textContent))
   await sony.evaluate(() => (window.mock.buttons[7].pressed = true))
   await sony.waitForFunction(() => document.querySelector('#live1').ariaPressed === 'true')
-  // L1 aims in claw grip, the circle button changes the weapon, Options ends the test.
+  // L1 aims in claw grip, the triangle button changes the weapon, Options ends the test.
   await sony.evaluate(() => (window.mock.buttons[4].pressed = true))
   await sony.locator('#field.sighted').waitFor()
-  await sony.evaluate(() => (window.mock.buttons[1].pressed = true))
+  await sony.evaluate(() => (window.mock.buttons[3].pressed = true))
   await sony.locator('#field.scoped').waitFor()
   // D-pad up picks the next scope.
   const before = parseFloat(await sony.locator('#zoom').innerText())
@@ -60,6 +60,32 @@ try {
   await sony.evaluate(() => (window.mock.buttons[9].pressed = true))
   await sony.waitForFunction(() => !document.querySelector('#field.running'))
   await sony.close()
+  // Aiming with the pistol follows the multiplier of the game: 260 / 90 times the zoom.
+  const slow = await browser.newPage({ locale: 'en-US' })
+  slow.setDefaultTimeout(8000)
+  slow.on('pageerror', (err) => errors.push(err.message))
+  await slow.addInitScript(() => {
+    window.mock = {
+      id: 'Xbox Wireless Controller (Vendor: 045e Product: 0b13)',
+      connected: true,
+      mapping: 'standard',
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 16 }, () => ({ pressed: false })),
+    }
+    Object.defineProperty(navigator, 'getGamepads', { value: () => [window.mock] })
+  })
+  await slow.goto(base + 'controller/?from=mw4&to=bf6')
+  await slow.waitForFunction(() => document.querySelector('#swapKey').textContent === 'LB / RB')
+  assert.match(await slow.locator('#report').getAttribute('href'), /\/issues\/new\/choose$/)
+  await slow.locator('#start').click()
+  await slow.locator('#field.running').waitFor()
+  const seconds = async () => parseFloat((await slow.locator('#turn').innerText()).replace(/^\D+/, ''))
+  const fromHip = await seconds()
+  await slow.evaluate(() => (window.mock.buttons[6].pressed = true))
+  await slow.locator('#field.sighted').waitFor()
+  const ratio = (await seconds()) / fromHip
+  assert.ok(Math.abs(ratio - (260 / 90) * 1.224) < 0.06, 'Aiming is ' + ratio + ' times slower')
+  await slow.close()
   // 1.75 works on the new Call of Duty scale and is explained on the old one.
   const scale = await browser.newPage({ locale: 'en-US' })
   for (const typed of ['1.75', '1,75']) {

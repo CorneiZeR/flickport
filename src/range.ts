@@ -1,4 +1,5 @@
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import * as T from 'three'
 import viewUrl from './models/view.glb?url'
 import rifleUrl from './models/rifle.glb?url'
@@ -33,7 +34,8 @@ export async function createRange(canvas: HTMLCanvasElement) {
   // Scenery and targets are static between hits, so shadows render on demand.
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.needsUpdate = true
-  const model = await new GLTFLoader().loadAsync(viewUrl).catch((cause) => {
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+  const model = await loader.loadAsync(viewUrl).catch((cause) => {
     renderer.dispose()
     throw new Error('ViewModelLoadError', { cause })
   })
@@ -56,7 +58,7 @@ export async function createRange(canvas: HTMLCanvasElement) {
   const avatar = createAvatar(model.scene, environment)
   const effects = createEffects(scene)
   // The rifle is a second file, so it never delays the start.
-  const rifle = new GLTFLoader().loadAsync(rifleUrl).then((file) => {
+  const rifle = loader.loadAsync(rifleUrl).then((file) => {
     avatar.addRifle(file.scene)
     renderer.compile(avatar.scene, avatar.camera)
   })

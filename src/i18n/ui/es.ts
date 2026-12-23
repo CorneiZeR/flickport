@@ -119,7 +119,7 @@ const es: Ui = {
   adsFov: 'Campo de visión al apuntar',
   independent: 'Independiente',
   affected: 'Afectado',
-  noSights: 'En este juego no se apunta con la pistola. Pulsa Q o B / ○ para usar el rifle.',
+  noSights: 'En este juego no se apunta con la pistola. Pulsa Q o Y / △ para usar el rifle.',
   adsZoom: 'Sensibilidad del zoom',
   adsScoped: 'Con mira',
   coefficient: 'Coeficiente de distancia del monitor',
@@ -185,6 +185,10 @@ const es: Ui = {
   assist: 'Asistencia de puntería ligera',
   assistNote:
     'El stick se frena un poco sobre el objetivo. Desactívala para comparar solo la velocidad del stick.',
+  together: 'De jugadores para jugadores.',
+  togetherText:
+    '¿Ves un valor incorrecto o falta algún ajuste? Escríbenos en Issues y lo mejoraremos juntos.',
+  togetherLink: 'Escribir en Issues',
   interval: 'Mover un objetivo',
   onHit: 'Solo al acertar',
   aimColor: 'Color de la mira',

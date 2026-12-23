@@ -129,25 +129,27 @@ export function createEffects(scene: T.Scene) {
   }
   function update(dt: number) {
     let alive = false
-    bits.forEach((b, i) => {
-      if (b.life > 0) {
-        alive = true
-        b.life -= dt
-        b.velocity.y -= 9.8 * dt
-        b.at.addScaledVector(b.velocity, dt)
-        if (b.at.y < 0.03) {
-          b.at.y = 0.03
-          b.velocity.y *= -0.32
-          b.velocity.x *= 0.7
-          b.velocity.z *= 0.7
+    const flying = shards.visible || bits.some((b) => b.life > 0)
+    if (flying)
+      bits.forEach((b, i) => {
+        if (b.life > 0) {
+          alive = true
+          b.life -= dt
+          b.velocity.y -= 9.8 * dt
+          b.at.addScaledVector(b.velocity, dt)
+          if (b.at.y < 0.03) {
+            b.at.y = 0.03
+            b.velocity.y *= -0.32
+            b.velocity.x *= 0.7
+            b.velocity.z *= 0.7
+          }
+          b.spin.x += b.turn.x * dt
+          b.spin.y += b.turn.y * dt
+          b.spin.z += b.turn.z * dt
         }
-        b.spin.x += b.turn.x * dt
-        b.spin.y += b.turn.y * dt
-        b.spin.z += b.turn.z * dt
-      }
-      scale.setScalar(b.life > 0 ? b.size * Math.min(1, b.life * 3) : 0)
-      shards.setMatrixAt(i, matrix.compose(b.at, q.setFromEuler(b.spin), scale))
-    })
+        scale.setScalar(b.life > 0 ? b.size * Math.min(1, b.life * 3) : 0)
+        shards.setMatrixAt(i, matrix.compose(b.at, q.setFromEuler(b.spin), scale))
+      })
     shards.visible = alive
     if (alive) shards.instanceMatrix.needsUpdate = true
     ringLife = Math.max(0, ringLife - dt * 4)

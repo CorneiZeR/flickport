@@ -12,7 +12,7 @@ const names = {
     triggers: 'LT / RT',
     right: 'RB',
     left: 'LB',
-    weapon: 'B',
+    weapon: 'Y',
     back: 'Menu',
   },
   ps: {
@@ -22,7 +22,7 @@ const names = {
     triggers: 'L2 / R2',
     right: 'R1',
     left: 'L1',
-    weapon: '○',
+    weapon: '△',
     back: 'Options',
   },
   // Nothing is connected yet, so both layouts are shown.
@@ -33,7 +33,7 @@ const names = {
     triggers: 'LT / RT (L2 / R2)',
     right: 'RB / R1',
     left: 'LB / L1',
-    weapon: 'B / ○',
+    weapon: 'Y / △',
     back: 'Menu / Options',
   },
 }
@@ -50,7 +50,7 @@ export function buttons(labels: Labels, id: string, claw: boolean) {
 // Indices of the standard gamepad mapping.
 export const layout = (claw: boolean) => ({
   ...(claw ? { fire: 5, aim: 4, change: [6, 7] } : { fire: 7, aim: 6, change: [4, 5] }),
-  weapon: 1,
+  weapon: 3,
   stop: 9,
   closer: 12,
   farther: 13,

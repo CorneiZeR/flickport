@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
 import { createAvatar } from '../src/avatar.ts'
 import { createBody } from '../src/body.ts'
 
@@ -15,7 +16,11 @@ async function load(t: { after(fn: () => void): void }) {
     createImageBitmap: async () => ({ width: 1, height: 1 }),
   })
   t.after(() => Object.assign(globalThis, original))
-  return (await new GLTFLoader().parseAsync(Uint8Array.from(bytes).buffer, '')).scene
+  return (
+    await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(Uint8Array.from(bytes).buffer, '')
+  ).scene
 }
 const at = (o: T.Object3D) => {
   o.updateWorldMatrix(true, false)
@@ -69,7 +74,7 @@ test('A large turn ends with both feet on the floor under the hips', async (t) =
 test('Weapon recoil is visual, returns to rest and keeps the muzzle on screen', async (t) => {
   const avatar = createAvatar(await load(t))
   const renderer = { clearDepth() {}, render() {} } as unknown as T.WebGLRenderer
-  const slide = avatar.gun.getObjectByName('Slide')!
+  const slide = avatar.gun.getObjectByName('Moving slide')!
   const flash = avatar.gun.getObjectByName('Muzzle flash')!
   avatar.draw(renderer, 1.8, 0, 0)
   const rest = avatar.hand.position.clone()

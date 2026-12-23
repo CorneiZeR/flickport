@@ -24,16 +24,7 @@ import {
   type Profile,
 } from './model'
 import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
-import {
-  adsFactor,
-  adsLaw,
-  convertAds,
-  magnification,
-  nearest,
-  pistolAims,
-  sights,
-  zoomName,
-} from './ads'
+import { convertAds, magnification, sightFactor, nearest, pistolAims, sights, zoomName } from './ads'
 import { card, gameList, icon, page, tabs, zones } from './ui'
 import { answer, decide, settingsKey, store } from './consent'
 import { buttons, layout, shortName, type Labels } from './gamepad'
@@ -45,6 +36,9 @@ import type { createRange } from './range'
 
 const $ = (id: string) => document.getElementById(id)!
 $('app').innerHTML = page
+// The static footer already knows the address of the repository.
+const issues = document.querySelector<HTMLAnchorElement>('a[href$="/issues/new/choose"]')
+if (issues) ($('report') as HTMLAnchorElement).href = issues.href
 $('modes').innerHTML = tabs
 const canvas = $('canvas') as HTMLCanvasElement
 const modal = $('modal') as HTMLDialogElement
@@ -172,12 +166,9 @@ function sight() {
     p = data[sides[live]]
   const rifle = armed() === 'rifle'
   const stop = nearest(sights(p.id, mode, rifle), rifle ? zoom : 1)
-  const law = adsLaw(p.id, mode)
   const hip = live ? conversion(data, mode).result : data.sens
   const source = live ? { ...p, ads: convertAds(data.from, p, mode, data.sens, hip) } : p
-  const k = law && law.stops.includes(stop) ? adsFactor(source, law, stop, hip) : 1
-  const size = magnification(p, stop)
-  return { stop, size, factor: k / size }
+  return { stop, size: magnification(p, stop), factor: sightFactor(source, mode, stop, hip) }
 }
 // Some games have no pistol sights, so the button does nothing there.
 const canAim = () => armed() === 'rifle' || pistolAims(pair()[sides[live]].id)
@@ -239,7 +230,12 @@ function render() {
   calculate()
 }
 function updateStatus() {
-  if (mode === 'pad') $('status').textContent = padName ? t.connected(shortName(padName)) : t.connect
+  if (mode !== 'pad') return
+  $('status').textContent = padName ? t.connected(shortName(padName)) : t.connect
+  const open = document.createElement('button')
+  open.textContent = t.padSettings
+  open.onclick = padDialog
+  $('status').append(' ', open)
 }
 function calculate() {
   const data = pair()
@@ -376,6 +372,8 @@ function controls() {
         ? t.padReady
         : t.padWaiting
   $('field').classList.toggle('running', active)
+  // The keyboard key is useless with a controller in the hands.
+  $('swapKey').textContent = !mouse && padName ? names.change : 'E'
 }
 // Relative addresses would point elsewhere once a tab changes the page address.
 for (const el of document.querySelectorAll<HTMLLinkElement | HTMLAnchorElement>(
@@ -944,7 +942,11 @@ function frame(now: number) {
     range?.relocate(Math.floor(Math.random() * 4))
     next = now + 1000 * config.interval
   }
-  if (range && visible) {
+  // Nobody is looking at an idle range in a window without focus, so it barely draws.
+  const resting = !active && !document.hasFocus() && now - drawn < 250
+  if (resting) counted = 0
+  else if (range && visible) {
+    drawn = now
     const p = pair()[sides[live]]
     const { vertical, stretch } = screen(p)
     // Lower the sight during a swap, then bring it up again.
@@ -968,7 +970,8 @@ function frame(now: number) {
   requestAnimationFrame(frame)
 }
 // Rendering pauses while the range is scrolled out of view.
-let visible = true
+let visible = true,
+  drawn = 0
 new IntersectionObserver(([entry]) => (visible = entry.isIntersecting)).observe(canvas)
 let counted = 0,
   since = 0,
@@ -1054,7 +1057,21 @@ $('storage').onclick = () => {
 }
 if (!answer() || storageAsked) askStorage()
 if (storageAsked) $('keep').focus()
-void loadRange()
+// The converter works first. The range starts once the page is idle and the range is near.
+function whenIdle() {
+  const wait = window.requestIdleCallback ?? ((run: () => void) => setTimeout(run, 200))
+  wait(() => void loadRange(), { timeout: 1500 })
+}
+const near = new IntersectionObserver(
+  ([entry]) => {
+    if (!entry.isIntersecting) return
+    near.disconnect()
+    if (document.readyState === 'complete') whenIdle()
+    else addEventListener('load', whenIdle, { once: true })
+  },
+  { rootMargin: '150px' },
+)
+near.observe(canvas)
 requestAnimationFrame(frame)
 new ResizeObserver(() =>
   document.documentElement.style.setProperty('--swap-y', $('from').offsetHeight + 'px'),

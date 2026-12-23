@@ -61,6 +61,12 @@ function pages(): Plugin {
           fileName: privacyPath(lang) + 'index.html',
           source: renderPrivacy(template, lang, site),
         })
+      // GitHub Pages serves this file at any depth, so its links are absolute.
+      this.emitFile({
+        type: 'asset',
+        fileName: '404.html',
+        source: `<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | Flickport</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#f2f3f5;background:#0e0f11}h1{margin:0;font-size:28px}a{color:#baff38}</style><h1>Page not found</h1><a href="${site.url}">Open the sensitivity converter</a></html>`,
+      })
       const date = new Date().toISOString().slice(0, 10)
       const urls = [...all.map(({ path }) => path), ...codes.map(privacyPath)].map(
         (path) => `<url><loc>${site.url + path}</loc><lastmod>${date}</lastmod></url>`,
