@@ -1,5 +1,5 @@
 // Everything is synthesized, so the site ships no audio files.
-type Effect = 'shot' | 'hit' | 'switch' | 'weapon'
+type Effect = 'shot' | 'hit' | 'switch' | 'weapon' | 'zoom'
 let audio: AudioContext | undefined
 let noise: AudioBuffer | undefined
 let master: DynamicsCompressorNode | undefined
@@ -58,6 +58,10 @@ export function play(effect: Effect, rifle = false) {
   const now = audio.currentTime
   if (effect === 'switch') {
     tone(now, 0.05, 520, 780, 0.07, 'sine')
+    return
+  }
+  if (effect === 'zoom') {
+    burst(now, 0.02, 'bandpass', 2900, 2300, 0.12)
     return
   }
   if (effect === 'weapon') {

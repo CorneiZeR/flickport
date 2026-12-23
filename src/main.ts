@@ -94,6 +94,7 @@ async function loadRange() {
     const { createRange } = await import('./range')
     range = await createRange(canvas)
     range.resize()
+    range.rifle.then(updateSwitch, () => {})
     $('loading').remove()
     controls()
   } catch (e) {
@@ -150,7 +151,8 @@ function updateSwitch() {
 let aiming = false,
   aim = 0,
   zoom = 4,
-  loaded = 0
+  loaded = 0,
+  magnified = 0
 let turn = { x: 0, y: 0 }
 const armed = () => range?.avatar.weapon() ?? 'pistol'
 // The current sight in the live game and its speed relative to the hip.
@@ -176,6 +178,7 @@ function changeZoom(step: number) {
   const index = stops.indexOf(nearest(stops, zoom)) + step
   if (!stops[index]) return
   zoom = stops[index].zoom
+  if (config.audio) play('zoom')
   updateSwitch()
 }
 function changeWeapon() {
@@ -921,7 +924,10 @@ function frame(now: number) {
     const eased = aim * aim * (3 - 2 * aim)
     const scoped = rifle && aim > 0.86
     // The scope magnifies only once the eye is behind it.
-    const zoomed = sight().stop.zoom ** (rifle ? Math.max(0, aim * 2 - 1) : eased)
+    // Turning the zoom ring takes a moment, so the change is easy to follow.
+    const goal = Math.log(sight().stop.zoom)
+    magnified = scoped ? goal + (magnified - goal) * Math.exp(-14 * dt) : goal
+    const zoomed = Math.exp(magnified * (rifle ? Math.max(0, aim * 2 - 1) : eased))
     const angle = (Math.atan(Math.tan((vertical * Math.PI) / 360) / zoomed) * 360) / Math.PI
     range.draw(angle, stretch, dt, eased, scoped)
     $('field').classList.toggle('scoped', scoped)

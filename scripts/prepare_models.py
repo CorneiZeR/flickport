@@ -647,30 +647,70 @@ def rifle(glb, source, textures):
         glb.primitive("Rifle", mat, pos, unit(normal), uv)
 
 
-def support_hand(glb, body):
-    """Left hand under the fore-end: the right arm in a new pose, mirrored."""
-    bones, raw, indices, uv = (body[k] for k in ("bones", "raw", "indices", "uv"))
+def close_fingers(transforms, bones, palm, at_wrist, obstacle, fingers):
+    """Curl every joint until the phalanx touches the weapon or reaches its natural limit."""
     wrist = bones["R_Hand"]
-    palm = frame(SUPPORT["fingers"], SUPPORT["index"]) @ frame(
+    axis = unit(palm @ (bones["R_Index1"] - bones["R_Pinky1"]))
+    for finger, limits in fingers.items():
+        base = "R_" + finger
+        at, angle = at_wrist + palm @ (bones[base + "1"] - wrist), 0.0
+        for j in range(1, 4):
+            bone = bones[base + str(j + 1)] - bones[base + str(j)] if j < 3 else (bones[base + "3"] - bones[base + "2"]) * 0.8
+            radius = (0.95, 0.85, 0.75)[j - 1]
+            near = obstacle[np.linalg.norm(obstacle - at, axis=1) < 7]
+            for step in range(0, limits[j - 1] + 1, 2):
+                turn = angle + np.radians(step)
+                way = rotation(axis, turn) @ palm @ bone
+                # Skip the start of the phalanx, it is placed by the previous joint.
+                line = at + np.linspace(0.35, 1, 8)[:, None] * way
+                if len(near) and np.linalg.norm(near[:, None] - line, axis=2).min() < radius:
+                    break
+            angle = turn
+            rot = rotation(axis, angle) @ palm
+            transforms[base + str(j)] = (bones[base + str(j)], at, rot)
+            at = at + rot @ bone
+
+
+def rifle_pose(bones, hold, obstacle):
+    """Place the palm by its middle knuckle, then wrap the fingers around the weapon."""
+    wrist = bones["R_Hand"]
+    palm = frame(hold["fingers"], hold["index"]) @ frame(
         bones["R_Mid1"] - wrist, bones["R_Index1"] - bones["R_Pinky1"]
     ).T
-    at_wrist = np.array(SUPPORT["wrist"])
+    at_wrist = np.array(hold["knuckle"]) - palm @ (bones["R_Mid1"] - wrist)
     forearm = bones["R_ForearmTwist01"] - wrist
-    fore = bend(palm @ forearm, SUPPORT["forearm"]) @ palm
+    fore = bend(palm @ forearm, hold["forearm"]) @ palm
     transforms = {"R_Hand": (wrist, at_wrist, palm)}
     for part in ("ForearmTwist01", "ForearmTwist02", "ElbowShareBone", "UpperarmTwist01", "UpperarmTwist02"):
         transforms["R_" + part] = (wrist, at_wrist, fore)
-    knuckles = unit(palm @ (bones["R_Index1"] - bones["R_Pinky1"]))
-    for finger, curl in SUPPORT["curl"].items():
-        base = "R_" + finger
-        at, angle = at_wrist + palm @ (bones[base + "1"] - wrist), 0.0
-        axis = unit(np.array(SUPPORT["thumb"], dtype=float)) if finger == "Thumb" else knuckles
-        for j in range(1, 4):
-            angle += np.radians(curl[j - 1])
-            rot = rotation(axis, angle) @ palm
-            transforms[base + str(j)] = (bones[base + str(j)], at, rot)
-            if j < 3:
-                at = at + rot @ (bones[base + str(j + 1)] - bones[base + str(j)])
+    close_fingers(transforms, bones, palm, at_wrist, obstacle, hold["curl"])
+    paths = dict(hold.get("paths", {}))
+    joint = at_wrist + palm @ (bones["R_Thumb1"] - wrist)
+    paths["Thumb"] = []
+    first, second = (np.linalg.norm(bones[f"R_Thumb{k + 1}"] - bones[f"R_Thumb{k}"]) for k in (1, 2))
+    for k, (length, direction) in enumerate(zip((first, second, second * 0.8), hold["thumb"])):
+        # Swing from the open direction towards the closed one until the thumb rests on the weapon.
+        opened, closed = (unit(np.array(d, dtype=float)) for d in direction)
+        near = obstacle[np.linalg.norm(obstacle - joint, axis=1) < 7]
+        for t in np.linspace(0, 1, 40):
+            way = length * unit(opened + (closed - opened) * t)
+            line = joint + np.linspace(0.4, 1, 8)[:, None] * way
+            if len(near) and np.linalg.norm(near[:, None] - line, axis=2).min() < (1.05, 0.95, 0.85)[k]:
+                break
+        joint = joint + way
+        paths["Thumb"].append(joint)
+    for finger, path in paths.items():
+        target = at_wrist + palm @ (bones[f"R_{finger}1"] - wrist)
+        finger_chain(transforms, bones, "R_" + finger, palm, target, np.array(path, dtype=float), finger == "Thumb")
+    return transforms
+
+
+def rifle_hand(glb, body, part, hold, obstacle, mirror):
+    """Bake the right arm in a rifle pose. Mirrored, it becomes the left one."""
+    bones, raw, indices, uv = (body[k] for k in ("bones", "raw", "indices", "uv"))
+    uv = uv.copy()
+    side = np.array([-1 if mirror else 1, 1, 1])
+    transforms = rifle_pose(bones, hold, obstacle * side)
     points, total = np.zeros_like(raw), np.zeros(len(raw))
     for name, ids, weight in body["clusters"]:
         if len(ids) and name in transforms:
@@ -688,8 +728,9 @@ def support_hand(glb, body):
         uv[corners, 0] -= np.floor(uv[corners, 0].mean())
         for j in range(1, len(corners) - 1):
             # Mirroring flips the winding.
-            groups[body["names"][body["slots"][i]]].extend((corners[0], corners[j + 1], corners[j]))
-    points = points * [-1, 1, 1]
+            order = (corners[0], corners[j + 1], corners[j]) if mirror else (corners[0], corners[j], corners[j + 1])
+            groups[body["names"][body["slots"][i]]].extend(order)
+    points = points * side
     normals = np.zeros_like(points)
     for corners in groups.values():
         triangles = indices[corners].reshape(-1, 3)
@@ -699,26 +740,30 @@ def support_hand(glb, body):
     dummy = np.zeros((len(raw), len(JOINTS)))
     for name, corners in groups.items():
         ids = indices[corners]
-        print("LeftHand", name, len(corners) // 3)
-        # The page reuses the skin materials of the right hand by name.
+        print(part, name, len(corners) // 3)
+        # The page reuses the skin materials of the pistol hand by name.
         geometry = refine(points[ids] / 100, normals[ids], uv[corners], dummy[ids])
-        glb.primitive("LeftHand", glb.add("materials", name=name), *geometry[:3])
+        glb.primitive(part, glb.add("materials", name=name), *geometry[:3])
 
 
-# Right-hand space before mirroring, centimetres. Palm up, fingers wrap the far side.
-SUPPORT = {
-    "fingers": [-0.72, 0.12, -0.68],
-    "index": [0.68, 0.0, -0.72],
-    "wrist": [5.0, -4.4, -42.5],
-    "forearm": [5, -11, 20],
-    "thumb": [0.0, 0.0, 1.0],
-    "curl": {
-        "Thumb": (0, 0, 0),
-        "Index": (48, 42, 26),
-        "Mid": (52, 44, 28),
-        "Ring": (55, 46, 28),
-        "Pinky": (58, 46, 28),
-    },
+# Centimetres in the space of the right hand. The support hand is described as a right
+# one and mirrored afterwards. Curl limits are degrees per joint.
+TRIGGER_HAND = {
+    "fingers": [0.16, 0.08, -1],
+    "index": [-0.1, 1, -0.2],
+    "knuckle": [2.5, -0.9, -7.2],
+    "forearm": [6, -8, 23],
+    "curl": {"Mid": (80, 100, 70), "Ring": (80, 100, 70), "Pinky": (80, 100, 70)},
+    "paths": {"Index": [(2.1, 1.7, -12.0), (1.5, 1.6, -14.7), (-0.5, 1.5, -15.3)]},
+    "thumb": [((-0.5, 0.2, -0.84), (-0.8, 0.0, -0.6)), ((-0.1, 0.0, -1), (0.4, -0.4, -0.82)), ((0.1, -0.2, -0.97), (0.6, -0.5, -0.6))],
+}
+SUPPORT_HAND = {
+    "fingers": [-0.8, 0.2, -0.56],
+    "index": [0.55, 0.1, -0.8],
+    "knuckle": [-1.7, -3.6, -42.0],
+    "forearm": [13, -12, 17],
+    "curl": {f: (85, 105, 75) for f in ("Index", "Mid", "Ring", "Pinky")},
+    "thumb": [((0.1, 0.6, -0.8), (-0.75, 0.5, -0.45)), ((-0.1, 0.5, -0.85), (-0.9, 0.2, -0.4)), ((-0.3, 0.3, -0.9), (-0.9, -0.3, -0.3))],
 }
 
 if __name__ == "__main__":
@@ -736,7 +781,12 @@ if __name__ == "__main__":
         for name in ("Cheytac.obj.rar", "texture.rar"):
             subprocess.run(["tar", "-xf", folder / name, "-C", tmp, "--exclude", "*4k*"], check=True)
         rifle(sniper, Path(tmp) / "Cheytac.obj/Cheytacnow3.6.obj", Path(tmp) / "texture/texture 2k")
-    support_hand(sniper, model.source)
+    # Points spread over the rifle surface, centimetres.
+    corners = np.concatenate([v[ids, :3].reshape(-1, 3, 3) for name, _, v, ids in sniper.parts if name == "Rifle"]) * 100
+    grid = [(i / 8, j / 8) for i in range(9) for j in range(9 - i)]
+    surface = np.concatenate([corners[:, 0] + (corners[:, 1] - corners[:, 0]) * i + (corners[:, 2] - corners[:, 0]) * j for i, j in grid])
+    rifle_hand(sniper, model.source, "RifleHand", TRIGGER_HAND, surface, False)
+    rifle_hand(sniper, model.source, "LeftHand", SUPPORT_HAND, surface, True)
     sniper.write(models / "rifle.glb")
     # ufbx 0.0.5 crashes on native scene teardown on macOS. This standalone
     # converter can release the scene with its process after closing all files.

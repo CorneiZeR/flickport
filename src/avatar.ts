@@ -47,7 +47,7 @@ const holds: Record<Weapon, Hold> = {
     recoil: 1,
   },
   rifle: {
-    hip: { at: [0.165, -0.205, -0.32], turn: [0.045, 0.1, -0.05] },
+    hip: { at: [0.135, -0.185, -0.2], turn: [0.045, 0.1, -0.05] },
     aim: [0, -0.15, -0.11],
     muzzle: [0, 0.085, -1.145],
     port: [0.04, 0.09, -0.2],
@@ -72,6 +72,7 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
   hand.add(gun, right)
   // Added once its file has loaded, so the page starts with the pistol.
   let rifle: T.Group | null = null
+  let early = false
   let weapon: Weapon = 'pistol'
   let wanted: Weapon = 'pistol'
   // 1 when the weapon is up, 0 when it is below the frame during a swap.
@@ -112,25 +113,31 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
     roll = 0
 
   function addRifle(source: T.Object3D) {
-    const support = source.getObjectByName('LeftHand')
+    const hands = ['RifleHand', 'LeftHand'].map((name) => source.getObjectByName(name))
     const body = source.getObjectByName('Rifle')
-    if (!support || !body) throw new Error('Missing rifle parts')
-    // The left hand has no textures of its own, it shares the skin of the right one.
+    if (!hands.every((o) => !!o) || !body) throw new Error('Missing rifle parts')
+    // These hands have no textures of their own, they share the skin of the pistol hand.
     const skin = new Map<string, T.Material>()
     right.traverse((o) => {
       if (o instanceof T.Mesh) skin.set(o.material.name, o.material)
     })
-    support.traverse((o) => {
-      if (o instanceof T.Mesh) o.material = skin.get(o.material.name) ?? o.material
-    })
+    for (const o of hands)
+      o.traverse((child) => {
+        if (child instanceof T.Mesh) child.material = skin.get(child.material.name) ?? child.material
+      })
     rifle = new T.Group()
     rifle.name = 'Rifle group'
-    rifle.add(body, support)
+    rifle.add(body, ...hands)
     rifle.visible = false
     hand.add(rifle)
+    if (early) wanted = 'rifle'
   }
   function equip(next: Weapon) {
-    if (next === 'rifle' && !rifle) return false
+    // A press during loading is remembered, the rifle appears as soon as it can.
+    if (next === 'rifle' && !rifle) {
+      early = !early
+      return false
+    }
     wanted = next
     return true
   }
@@ -140,7 +147,7 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
   }
   function take() {
     weapon = wanted
-    gun.visible = weapon === 'pistol'
+    gun.visible = right.visible = weapon === 'pistol'
     if (rifle) rifle.visible = weapon === 'rifle'
     glow.position.set(...holds[weapon].muzzle)
   }

@@ -374,6 +374,42 @@ export function yard() {
     detail.build(new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.58, metalness: 0.12 })),
     floor,
   ]
+  // A paper target on the gate gives the scope something to magnify.
+  const paper = paint(1024, 1024, (c) => {
+    c.fillStyle = '#e9e6da'
+    c.fillRect(0, 0, 1024, 1024)
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.lineWidth = 3
+    for (let i = 0; i < 9; i++) {
+      const r = 470 - i * 52
+      const dark = i > 3
+      c.beginPath()
+      c.arc(512, 512, r, 0, Math.PI * 2)
+      c.fillStyle = i === 8 ? '#e0382c' : dark ? '#20242a' : '#f4f1e6'
+      c.strokeStyle = dark ? '#c9ccd0' : '#353a42'
+      c.fill()
+      c.stroke()
+      if (i === 8) continue
+      c.fillStyle = dark ? '#e6e8ea' : '#2a2f36'
+      c.font = '600 26px Arial'
+      for (const [x, y] of [
+        [0, 1],
+        [0, -1],
+        [1, 0],
+        [-1, 0],
+      ])
+        c.fillText(String(i + 1), 512 + x * (r - 26), 512 + y * (r - 26))
+    }
+  })
+  paper.anisotropy = 8
+  const plate = new T.Mesh(
+    new T.BoxGeometry(1.3, 1.3, 0.03),
+    new T.MeshStandardMaterial({ map: paper, roughness: 0.9 }),
+  )
+  plate.position.set(0, 1.64, -17.655)
+  plate.name = 'Paper target'
+  solids.push(plate)
   scene.add(...solids)
   scene.add(new T.HemisphereLight('#cfe4ff', '#b7a68e', 0.75))
   const sun = new T.DirectionalLight('#ffe9c6', 3.5)
