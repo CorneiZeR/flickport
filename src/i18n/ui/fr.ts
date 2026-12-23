@@ -21,6 +21,12 @@ const fr: Ui = {
   fullscreen: 'Plein écran',
   collapse: 'Quitter le plein écran',
   loading: 'Chargement du stand',
+  storage: 'Enregistrer vos réglages dans ce navigateur ?',
+  storageText:
+    'Le site peut retenir vos jeux, la sensibilité et la langue pour la prochaine visite. Sans cookies ni suivi, et rien n’est envoyé.',
+  storageYes: 'Enregistrer',
+  storageNo: 'Ne pas enregistrer',
+  storageLink: 'Stockage des données',
   close: 'Fermer',
   cm: 'cm',
   s: 's',

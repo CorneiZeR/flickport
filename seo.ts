@@ -152,10 +152,11 @@ function structuredData(lang: Lang, kind: Kind, url: string) {
   return `<script type="application/ld+json">${json.replaceAll('<', '\\u003c')}</script>`
 }
 // The first visit to an English page follows the browser language. A language
-// picked by hand wins afterwards. Folder pages never redirect.
+// picked by hand wins afterwards. Folder pages never redirect, and neither do
+// moves within the site, so the choice holds even when nothing is stored.
 const detect = (
   kind: Kind,
-) => `<script>(function(){var c=${JSON.stringify(codes)},l=null;try{l=localStorage.getItem('${langKey}')}catch(e){}
+) => `<script>(function(){if(document.referrer.indexOf(new URL('${root('en', kind)}',location.href).href)===0)return;var c=${JSON.stringify(codes)},l=null;try{l=localStorage.getItem('${langKey}')}catch(e){}
 if(c.indexOf(l)<0){l='en';var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var k=String(n[i]).slice(0,2).toLowerCase();if(c.indexOf(k)>=0){l=k;break}}}
 if(l!=='en')location.replace('${root('en', kind)}'+l+'/${folder('en', kind)}'+location.search+location.hash)})()</script>`
 

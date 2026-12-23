@@ -21,6 +21,12 @@ const zh: Ui = {
   fullscreen: '全屏',
   collapse: '退出全屏',
   loading: '正在加载靶场',
+  storage: '是否在此浏览器中保存设置？',
+  storageText:
+    '本站可以记住你的游戏、灵敏度和语言，方便下次访问。不使用 Cookie，不跟踪，也不会发送任何数据。',
+  storageYes: '保存',
+  storageNo: '不保存',
+  storageLink: '数据存储',
   close: '关闭',
   cm: '厘米',
   s: '秒',

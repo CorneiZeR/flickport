@@ -21,6 +21,12 @@ const es: Ui = {
   fullscreen: 'Pantalla completa',
   collapse: 'Salir de pantalla completa',
   loading: 'Cargando el campo de tiro',
+  storage: '¿Guardar tus ajustes en este navegador?',
+  storageText:
+    'El sitio puede recordar tus juegos, la sensibilidad y el idioma para la próxima visita. Sin cookies ni rastreo, y no se envía nada.',
+  storageYes: 'Guardar',
+  storageNo: 'No guardar',
+  storageLink: 'Almacenamiento de datos',
   close: 'Cerrar',
   cm: 'cm',
   s: 's',

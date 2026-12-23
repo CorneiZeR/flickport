@@ -24,7 +24,7 @@
 - **Shows the right buttons.** RT and LB on Xbox controllers, R2 and L1 on DualSense and DualShock. A claw grip option swaps triggers and shoulder buttons.
 - **Speaks six languages:** English, Russian, Spanish, German, French and Simplified Chinese. The language follows your browser.
 
-There is no server, account or tracking. Settings stay in your browser.
+There is no server, account, cookies or tracking. Settings stay in your browser, and only if you agree to save them.
 
 ## Controls
 

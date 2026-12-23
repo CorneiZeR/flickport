@@ -22,9 +22,10 @@ import {
 } from './model'
 import { controllerMenu, isCod, zoneFactor, type Curve } from './menus'
 import { card, gameList, icon, page, tabs } from './ui'
+import { answer, decide, settingsKey, store } from './consent'
 import { buttons, layout, shortName, type Labels } from './gamepad'
 import { address, kind, lang, openLanguage, t } from './i18n'
-import type { Kind, Lang } from './i18n/langs'
+import { langKey, type Kind, type Lang } from './i18n/langs'
 import { play } from './sound'
 import { readLink, writeLink } from './link'
 import type { createRange } from './range'
@@ -36,7 +37,6 @@ const canvas = $('canvas') as HTMLCanvasElement
 const modal = $('modal') as HTMLDialogElement
 const sides = ['from', 'to'] as const
 const advanced = { from: false, to: false }
-const key = 'flickport.v1'
 const initial = () => ({
   values: {} as Record<string, { sens: number; y: number }>,
   profiles: {} as Record<string, Profile>,
@@ -54,7 +54,7 @@ const initial = () => ({
 })
 let config = initial()
 try {
-  const c = JSON.parse(localStorage.getItem(key) ?? 'null')
+  const c = JSON.parse(localStorage.getItem(settingsKey) ?? 'null')
   if (
     c &&
     /^[#][0-9a-f]{6}$/i.test(c.dot) &&
@@ -68,11 +68,7 @@ try {
   /* Local storage may be blocked. */
 }
 function save() {
-  try {
-    localStorage.setItem(key, JSON.stringify(config))
-  } catch {
-    /* session only */
-  }
+  store(settingsKey, JSON.stringify(config))
 }
 // Each mode has its own page, so the address always matches the active tab.
 const modeOf = (page: Kind): Mode => (page === 'controller' ? 'pad' : 'mouse')
@@ -881,6 +877,29 @@ function openLink() {
 }
 openLink()
 render()
+// Ask once whether settings may be kept. The footer link brings the question back.
+function askStorage() {
+  const box = $('consent')
+  box.innerHTML = `<h2>${t.storage}</h2><p>${t.storageText}</p>
+    <div><button id="keep">${t.storageYes}</button><button id="forget">${t.storageNo}</button></div>`
+  box.setAttribute('aria-label', t.storageLink)
+  box.hidden = false
+  const close = (agree: boolean) => {
+    decide(agree)
+    save()
+    store(langKey, lang)
+    box.hidden = true
+  }
+  $('keep').onclick = () => close(true)
+  $('forget').onclick = () => close(false)
+}
+$('storage').textContent = t.storageLink
+$('storage').hidden = false
+$('storage').onclick = () => {
+  askStorage()
+  $('keep').focus()
+}
+if (!answer()) askStorage()
 void loadRange()
 requestAnimationFrame(frame)
 new ResizeObserver(() =>

@@ -1,3 +1,4 @@
+import { store } from '../consent'
 import { codes, folder, langKey, langs, root, type Kind, type Lang } from './langs'
 import type { Ui } from './ui/en'
 
@@ -27,10 +28,6 @@ export const picker = `<select id="lang" class="square" aria-label="${t.language
   .join('')}</select>`
 
 export function openLanguage(next: Lang) {
-  try {
-    localStorage.setItem(langKey, next)
-  } catch {
-    /* Without storage the choice lasts for this page only. */
-  }
+  store(langKey, next)
   location.href = address(next, kind()) + location.search
 }

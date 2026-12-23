@@ -20,6 +20,12 @@ const en = {
   fullscreen: 'Full screen',
   collapse: 'Exit full screen',
   loading: 'Loading the range',
+  storage: 'Save your settings in this browser?',
+  storageText:
+    'The site can remember your games, sensitivity and language for the next visit. No cookies and no tracking, and nothing is sent anywhere.',
+  storageYes: 'Save',
+  storageNo: 'Don’t save',
+  storageLink: 'Data storage',
   close: 'Close',
   cm: 'cm',
   s: 's',

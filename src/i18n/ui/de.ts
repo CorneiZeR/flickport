@@ -21,6 +21,12 @@ const de: Ui = {
   fullscreen: 'Vollbild',
   collapse: 'Vollbild beenden',
   loading: 'Schießstand wird geladen',
+  storage: 'Einstellungen in diesem Browser speichern?',
+  storageText:
+    'Die Seite kann sich Spiele, Empfindlichkeit und Sprache für den nächsten Besuch merken. Keine Cookies, kein Tracking, es wird nichts gesendet.',
+  storageYes: 'Speichern',
+  storageNo: 'Nicht speichern',
+  storageLink: 'Datenspeicherung',
   close: 'Schließen',
   cm: 'cm',
   s: 's',

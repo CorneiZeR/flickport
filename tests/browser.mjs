@@ -17,6 +17,10 @@ try {
   const get = (selector) => page.locator(selector)
   await get('#result').waitFor()
   assert.equal(await get('#result').innerText(), '5.00')
+  // Nothing is stored before the visitor agrees.
+  assert.equal(await page.evaluate(() => localStorage.length), 0)
+  await get('#keep').click()
+  assert.ok(await get('#consent').isHidden())
   await get('#from [data-key=sens]').fill('1.2')
   await get('#to [data-key=dpi]').fill('1600')
   assert.equal(await get('#result').innerText(), '2.00')
