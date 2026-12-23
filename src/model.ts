@@ -198,7 +198,9 @@ export function profile(id: string, dpi = 800) {
     id,
     dpi,
     fov: g.fov,
-    aspect: 16 / 9,
+    resolution: '1920x1080',
+    // A narrow picture keeps its shape between black bars instead of filling the monitor.
+    bars: false,
     ratio: id === 'bf2042' ? 48 : 100,
     // Vertical mouse speed as a share of the horizontal one.
     vertical: 1,
@@ -246,8 +248,15 @@ export function profile(id: string, dpi = 800) {
 export type Profile = ReturnType<typeof profile>
 // Angles of these games were corrected later, so an old saved value is wrong.
 const corrected = ['arc', 'delta', 'rivals', 'halo', 'hunt', 'ql', 'deadlock']
-export function restore(saved: Partial<Profile> & { id: string }): Profile {
+export function restore({
+  aspect,
+  ...saved
+}: Partial<Profile> & { id: string; aspect?: number }): Profile {
   const fresh = profile(saved.id)
+  // Older releases kept only the shape, and a narrow picture was always stretched.
+  if (!saved.resolution && aspect && aspect < 1.7)
+    saved.resolution = aspect < 1.5 ? '1440x1080' : '1728x1080'
+  if (!sizeOf(saved.resolution)) delete saved.resolution
   const old = saved.vertical === undefined && corrected.includes(saved.id)
   return { ...fresh, ...saved, ...(old ? { fov: fresh.fov } : {}) }
 }
@@ -271,16 +280,61 @@ export function limits(p: Profile, mode: Mode) {
   return { min, max, step }
 }
 
+// Common resolutions by the shape of the picture.
+export const resolutions: Record<string, string[]> = {
+  '16:9': ['1280x720', '1600x900', '1920x1080', '2560x1440', '3840x2160'],
+  '16:10': ['1280x800', '1440x900', '1680x1050', '1728x1080', '1920x1200', '2560x1600'],
+  '4:3': ['1024x768', '1280x960', '1440x1080', '1600x1200', '1920x1440'],
+  '5:4': ['1280x1024'],
+  '21:9': ['2560x1080', '3440x1440'],
+}
+export const sizeLimits = { width: [320, 7680], height: [240, 4320] } as const
+// Width and height of a resolution, or nothing when it is not usable.
+export function sizeOf(resolution = '') {
+  const [, width, height] = (/^(\d{3,4})x(\d{3,4})$/.exec(resolution) ?? []).map(Number)
+  const fits = (n: number, [min, max]: readonly [number, number]) => n >= min && n <= max
+  return fits(width, sizeLimits.width) && fits(height, sizeLimits.height) ? { width, height } : null
+}
+export const isPreset = (resolution: string) =>
+  Object.values(resolutions).some((list) => list.includes(resolution))
+// Name of the shape. Real resolutions miss the exact ratio by a pixel or two, 1366x768 for example.
+export function formatOf(resolution: string) {
+  const ratio = (r: string) => sizeOf(r)!.width / sizeOf(r)!.height
+  const own = ratio(resolution)
+  const known = Object.keys(resolutions).find((f) =>
+    resolutions[f].some((r) => Math.abs(ratio(r) / own - 1) < 0.01),
+  )
+  return known ?? own.toFixed(2) + ':1'
+}
+// VALORANT fills the monitor without making the world wider.
+export const canStretch = (id: string) => id !== 'val'
+// The picture on the player's monitor. The monitor is 16:9, or wider for a wider resolution.
+export function picture(p: Pick<Profile, 'id' | 'resolution' | 'bars'>) {
+  const { width, height } = sizeOf(p.resolution)!
+  const aspect = width / height
+  // 1360x768 is a 16:9 picture too, so it gets no bars and no stretching.
+  const monitor = Math.abs(aspect / (16 / 9) - 1) < 0.01 ? aspect : Math.max(16 / 9, aspect)
+  return {
+    width,
+    height,
+    monitor,
+    narrow: aspect < monitor,
+    // Shape of the picture as the player sees it.
+    shape: p.bars ? aspect : monitor,
+    stretch: p.bars || !canStretch(p.id) ? 1 : aspect / monitor,
+  }
+}
 const degrees = (tangent: number) => (360 * Math.atan(tangent)) / Math.PI
 const tangent = (angle: number) => Math.tan((Math.PI * angle) / 360)
 // Every supported engine keeps the vertical angle when the window gets wider.
 // `stretch` describes a narrow resolution scaled to the full monitor.
 export function screen(p: Profile) {
-  if (p.id === 'cs2' || p.id === 'csgo') return { vertical: degrees(0.75), stretch: p.aspect / (16 / 9) }
+  const { stretch } = picture(p)
+  if (p.id === 'cs2' || p.id === 'csgo') return { vertical: degrees(0.75), stretch }
   const basis = cameraMenu(p.id)?.basis ?? 16 / 9
   return {
     vertical: basis === 'vertical' ? p.fov : degrees(tangent(p.fov) / basis),
-    stretch: 1,
+    stretch,
   }
 }
 // How wide the picture is spread over the monitor. Speed divided by it is the speed of the

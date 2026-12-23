@@ -11,6 +11,7 @@ import {
   mouseGain,
   matchControls,
   verticalConversion,
+  picture,
   screen,
   shape,
   padTrust,
@@ -161,8 +162,13 @@ test('CS2 projects the chosen aspect ratio without an FOV slider', () => {
   const p = profile('cs2')
   close(screen(p).vertical, 73.7398, 0.001)
   close(screen(p).stretch, 1)
-  p.aspect = 4 / 3
+  p.resolution = '1280x960'
   close(screen(p).stretch, 0.75)
+  close(picture(p).shape, 16 / 9)
+  // Black bars keep the proportions and the speed of the picture.
+  p.bars = true
+  close(screen(p).stretch, 1)
+  close(picture(p).shape, 4 / 3)
   const cod = profile('wz')
   cod.fov = 120
   close(screen(cod).vertical, 88.5, 0.05)

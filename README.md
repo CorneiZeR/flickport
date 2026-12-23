@@ -23,6 +23,7 @@
 - **Converts controller settings** for consoles and PC: sensitivity, response curve and deadzones. The curve and both stick thresholds are fitted together, so the stick responds as closely as the target game allows. Where a game's stick speed is not published, the site says so and lets you enter your own measurement.
 - **Converts aiming multipliers** for every zoom level in games with a known formula, from 1x sights to sniper scopes.
 - **Lets you compare both games on one range.** Shoot a pistol over its sights or a sniper rifle through a scope from 2x up. Press `E` or a controller button while shooting, and only the settings change. Targets and view direction stay put.
+- **Shows your picture.** Pick the resolution of each game, 4:3 stretched or with black bars. Full screen only makes the range larger.
 - **Shows the right buttons.** RT and LB on Xbox controllers, R2 and L1 on DualSense and DualShock. A claw grip option swaps triggers and shoulder buttons.
 - **Has a page for every game** with a conversion table, aiming values and the menu scale, such as [`/black-ops-7-sensitivity/`](https://opalkotree.github.io/flickport/black-ops-7-sensitivity/).
 - **Speaks six languages:** English, Russian, Spanish, German, French and Simplified Chinese. The language follows your browser.

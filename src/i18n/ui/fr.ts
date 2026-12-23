@@ -34,8 +34,18 @@ const fr: Ui = {
 
   from: 'Jeu d’origine',
   to: 'Jeu cible',
-  aspect: 'Format d’écran',
-  stretched: 'étiré',
+  resolution: 'Résolution',
+  format: 'Format',
+  own: 'Autre',
+  width: 'Largeur',
+  height: 'Hauteur',
+  scaling: 'Mise à l’échelle',
+  stretched: 'Étiré',
+  bars: 'Bandes noires',
+  wholeScreen: 'Tout l’écran',
+  noStretch: 'VALORANT remplit l’écran, mais n’étire pas le monde.',
+  pictureNote:
+    'Mettez la même chose que dans le jeu. La résolution ne change que la netteté, et le format ne change pas la distance de souris pour un tour complet. Mais une image étirée bouge plus vite à l’horizontale : environ 33 % en 4:3 sur un écran 16:9. Pas avec des bandes noires. Le plein écran agrandit le stand sans changer sa résolution ni son format.',
   fov: 'Champ de vision en jeu',
   rotation: 'Rotation du stick',
   curve: 'Courbe de réponse',
@@ -251,8 +261,6 @@ const fr: Ui = {
     y: 'La même chose pour regarder en haut et en bas. Un nombre plus grand monte et descend la caméra plus vite.',
     dpi: 'La sensibilité de la souris elle-même. À 1600 DPI, le curseur parcourt deux fois plus qu’à 800 pour le même geste. Regardez dans le logiciel de la souris ou sur le site du fabricant.',
     fov: 'Ce que vous voyez autour de vous. Un nombre plus grand montre plus sur les côtés, mais tout paraît plus petit. Dans la plupart des jeux, la vitesse de rotation ne change pas. Mettez la valeur du jeu.',
-    aspect:
-      'La forme de l’image. 16:9 est la plus courante. 4:3 et 16:10 sont étirés ici sur tout l’écran, donc tout paraît plus large. Mettez la même chose que dans le jeu.',
     curve:
       'Comment la caméra réagit quand vous inclinez le stick. Linéaire : à moitié incliné, moitié de la vitesse. Avec les autres courbes, une légère inclinaison tourne souvent plus lentement, ce qui aide à viser. Choisissez la même que dans le jeu.',
     ads: 'La vitesse de la caméra quand vous visez avec un viseur. Un nombre plus grand est plus rapide. Chaque zoom (1x, 2x, 4x) peut avoir sa valeur. Jamais modifié dans le jeu ? N’y touchez pas ici non plus.',

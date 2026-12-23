@@ -41,6 +41,11 @@ import {
   games,
   hasBoost,
   limits,
+  canStretch,
+  picture,
+  resolutions,
+  formatOf,
+  sizeLimits,
   type Mode,
   type Profile,
   type Pair,
@@ -102,10 +107,11 @@ export const page = `
 <aside class="together">${icon('MessagesSquare', 19)}<p><b>${t.together}</b> ${t.togetherText}</p><a id="report" target="_blank" rel="noopener">${t.togetherLink}</a></aside>
 <section id="range" aria-label="${t.range}">
   <div class="sim">
-    <div id="field"><canvas id="canvas" aria-label="${t.canvas}"></canvas>
+    <div id="field"><div id="monitor"></div><canvas id="canvas" aria-label="${t.canvas}"></canvas>
       <div class="hud">
         <div class="scope"><i></i><b></b></div>
         <div class="chip" id="fps" title="${t.fps}"><b>—</b> FPS</div>
+        <button class="chip" id="size" title="${t.resolution}"></button>
         <div class="switch" role="group" aria-label="${t.whose}">
           <button id="live0"></button><kbd id="swapKey" title="${t.switchSettings}">E</kbd><button id="live1"></button>
         </div>
@@ -173,12 +179,6 @@ function choice(
   return `<label>${label}<select data-key="${key}">${items.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select>${help(label, key)}</label>`
 }
 function cameraInput(p: Profile) {
-  if (p.id === 'cs2' || p.id === 'csgo')
-    return choice(t.aspect, 'aspect', String(p.aspect), [
-      [String(16 / 9), '16:9'],
-      [String(4 / 3), '4:3 ' + t.stretched],
-      [String(16 / 10), '16:10 ' + t.stretched],
-    ])
   const menu = cameraMenu(p.id)
   return menu ? input(t.fov, 'fov', p.fov, menu.min, menu.max, '°', '1') : ''
 }
@@ -210,6 +210,34 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
   return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
+}
+// Resolution and scaling of one game, shown in the settings of the range.
+export function pictureInput(p: Profile, side: string, own: boolean) {
+  const { width, height, narrow } = picture(p)
+  const format = formatOf(p.resolution)
+  const button = (key: string, value: string, text: string, on: boolean, off = false) =>
+    `<button type="button" data-picture="${key}" value="${value}" aria-pressed="${on}" ${off ? 'disabled' : ''}>${text}</button>`
+  const row = (label: string, key: string, buttons: string[]) =>
+    `<div class="row ${key}" role="group" aria-label="${label}"><span>${label}</span><div class="pills">${buttons.join('')}</div></div>`
+  const number = (key: 'width' | 'height', label: string, value: number) =>
+    `<span class="input"><input type="number" inputmode="numeric" data-size="${key}" aria-label="${label}" value="${value}" min="${sizeLimits[key][0]}" max="${sizeLimits[key][1]}" step="1" required></span>`
+  const list = resolutions[format] ?? []
+  return `<fieldset class="picture" data-side="${side}"><legend>${game(p.id).name}</legend>
+    ${row(
+      t.format,
+      'formats',
+      Object.keys(resolutions).map((f) => button('format', f, f, f === format)),
+    )}
+    ${row(t.resolution, 'sizes', [
+      ...list.map((r) => button('resolution', r, r.replace('x', ' × '), !own && r === p.resolution)),
+      button('own', '', t.own, own),
+    ])}
+    ${own ? `<div class="own">${number('width', t.width, width)}<i>×</i>${number('height', t.height, height)}</div>` : ''}
+    ${row(t.scaling, 'scale', [
+      button('bars', 'false', narrow ? t.stretched : t.wholeScreen, !narrow || !p.bars, !narrow),
+      button('bars', 'true', t.bars, narrow && p.bars, !narrow),
+    ])}
+    <p class="hint">${narrow && !p.bars && !canStretch(p.id) ? t.noStretch : ''}</p></fieldset>`
 }
 // What stays equal when the two games show a different field of view.
 export const matching = (value: Match) =>

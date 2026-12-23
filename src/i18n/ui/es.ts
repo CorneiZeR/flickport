@@ -34,8 +34,18 @@ const es: Ui = {
 
   from: 'Juego de origen',
   to: 'Juego de destino',
-  aspect: 'Relación de aspecto',
-  stretched: 'estirado',
+  resolution: 'Resolución',
+  format: 'Relación de aspecto',
+  own: 'Otra',
+  width: 'Ancho',
+  height: 'Alto',
+  scaling: 'Escalado',
+  stretched: 'Estirado',
+  bars: 'Barras negras',
+  wholeScreen: 'Pantalla entera',
+  noStretch: 'VALORANT llena la pantalla, pero no estira el mundo.',
+  pictureNote:
+    'Pon lo mismo que en el juego. La resolución solo cambia la nitidez, y la relación de aspecto no cambia la distancia de ratón de un giro completo. Pero una imagen estirada se mueve más rápido en horizontal: un 33 % más con 4:3 en un monitor 16:9. Con barras negras no ocurre. La pantalla completa agranda el campo de tiro sin cambiar su resolución ni su forma.',
   fov: 'Campo de visión en el juego',
   rotation: 'Rotación del stick',
   curve: 'Curva de respuesta',
@@ -251,8 +261,6 @@ const es: Ui = {
     y: 'Lo mismo, pero para mirar arriba y abajo. Un número mayor sube y baja la cámara más rápido.',
     dpi: 'Lo sensible que es el propio ratón. Con 1600 DPI el cursor recorre el doble que con 800 con el mismo movimiento de la mano. Míralo en el programa del ratón o en la web del fabricante.',
     fov: 'Cuánto ves a tu alrededor. Un número mayor muestra más a los lados, pero todo parece más pequeño. En la mayoría de los juegos no cambia la velocidad de giro. Pon el valor del juego.',
-    aspect:
-      'La forma de la imagen. 16:9 es la normal. 4:3 y 16:10 se estiran aquí a todo el monitor y todo se ve más ancho. Pon lo mismo que en el juego.',
     curve:
       'Cómo responde la cámara al inclinar el stick. Lineal: media inclinación da media velocidad. Con otras curvas, una inclinación leve suele girar más despacio y es más fácil apuntar. Elige la misma que en el juego.',
     ads: 'Velocidad de la cámara al apuntar con la mira. Un número mayor es más rápido. Cada aumento (1x, 2x, 4x) puede tener su valor. ¿No lo has cambiado en el juego? Tampoco lo toques aquí.',

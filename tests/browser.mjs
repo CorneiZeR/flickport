@@ -137,8 +137,52 @@ try {
   await page.evaluate(() => (window.mock.buttons[5].pressed = true))
   await page.waitForFunction(() => document.querySelector('#live1').ariaPressed === 'true')
   await page.keyboard.press('Escape')
+  // The size of the window changes neither the resolution nor the shape of the picture.
+  const view = () =>
+    page.evaluate(() => {
+      const c = document.querySelector('#canvas')
+      const box = c.getBoundingClientRect()
+      const monitor = document.querySelector('#monitor').getBoundingClientRect()
+      const [, height] = document.querySelector('#size').textContent.match(/× (\d+)/)
+      return {
+        shape: box.width / box.height,
+        buffer: c.width / c.height,
+        label: height === String(c.height),
+        bars: monitor.width - box.width > 20,
+      }
+    })
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 0.02, a + ' ≠ ' + b)
+  const live = (await get('#live0').getAttribute('aria-pressed')) === 'true' ? 'from' : 'to'
+  const option = (key, value) => get(`[data-side=${live}] [data-picture=${key}][value="${value}"]`)
+  await get('#size').click()
+  assert.ok(await option('bars', 'true').isDisabled())
+  await option('format', '4:3').click()
+  assert.equal(await option('resolution', '1440x1080').getAttribute('aria-pressed'), 'true')
+  await option('resolution', '1280x960').click()
+  let shown = await view()
+  near(shown.shape, 16 / 9)
+  near(shown.buffer, 4 / 3)
+  assert.ok(shown.label && !shown.bars)
+  // Any other resolution can be typed in. A half-typed number changes nothing.
+  await option('own', '').click()
+  const size = (key) => get(`[data-side=${live}] [data-size=${key}]`)
+  await size('width').fill('12')
+  assert.match(await get('#size').textContent(), /4:3/)
+  await size('width').fill('1080')
+  await size('height').fill('1080')
+  near((await view()).buffer, 1)
+  assert.match(await get('#size').textContent(), /1080 × 1080 · 1.00:1/)
+  await size('width').fill('1440')
+  assert.equal(await option('format', '4:3').getAttribute('aria-pressed'), 'true')
+  await option('bars', 'true').click()
+  await get('#close').click()
   await get('#expand').click()
   assert.ok(await get('.expanded').isVisible())
+  await page.waitForTimeout(200)
+  shown = await view()
+  near(shown.shape, 4 / 3)
+  near(shown.buffer, 4 / 3)
+  assert.ok(shown.label && shown.bars)
   // The support button stays on top in the corner and covers no controls.
   const corner = () =>
     page.evaluate(() => {

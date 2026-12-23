@@ -41,6 +41,7 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 - **THE FINALS.** The `FOV / 90` factor applied to the 2023 beta. Since release, field of view does not change hipfire speed.
 - **BF1, BF4, BFV, BF2042.** The menu step is 0.1, not 1.
 - **Field of view.** Each angle is converted from the game's own reference: vertical, horizontal at 16:9 or at 4:3.
+- **Resolution and aspect ratio.** Neither changes degrees per count. The range keeps the vertical angle, so 4:3 stretched to 16:9 moves 4/3 as fast sideways on the screen, and black bars leave the speed alone. This is known for Counter-Strike and assumed for the others: some players report that Battlefield 6 keeps the horizontal angle at 4:3 instead. [VALORANT does not stretch the world](https://mein-mmo.de/en/valorant-does-the-43-aspect-ratio-provide-advantages-like-in-csgo,494741).
 - **Delta Force.** Hipfire uses the monitor distance coefficient `c`: `0.01 × atan(c × tan(v / 2)) / atan(c × 0.5625)`, where `v` is the vertical angle at 16:9 and `c` is 1.33 by default. The law was derived here. At the default `c` it matches the calibration of GamingSmart within 0.006% from 60° to 120°. The behaviour with another `c` is an assumption.
 - **ARC Raiders.** Two calculators scale hipfire by the vertical field of view. One undated remark says a patch removed this, so check a full turn at 80°.
 - **Deadlock.** 0.044 is right: a direct comparison with CS2 and the median of professional players agree. 0.022 is a common mistake.

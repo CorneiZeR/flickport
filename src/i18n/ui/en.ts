@@ -34,8 +34,18 @@ const en = {
 
   from: 'Source game',
   to: 'Target game',
-  aspect: 'Aspect ratio',
-  stretched: 'stretched',
+  resolution: 'Resolution',
+  format: 'Aspect ratio',
+  own: 'Custom',
+  width: 'Width',
+  height: 'Height',
+  scaling: 'Scaling',
+  stretched: 'Stretched',
+  bars: 'Black bars',
+  wholeScreen: 'Whole screen',
+  noStretch: 'VALORANT fills the screen but does not stretch the world.',
+  pictureNote:
+    'Use your in-game values. Resolution only changes sharpness, and the aspect ratio does not change the mouse distance for a full turn. A stretched picture does move faster sideways: about 33% for 4:3 on a 16:9 monitor. With black bars it does not. Full screen makes the range larger but keeps its resolution and shape.',
   fov: 'In-game field of view',
   rotation: 'Stick rotation',
   curve: 'Response curve',
@@ -247,8 +257,6 @@ const en = {
     y: 'The same thing for looking up and down. A higher number moves the camera up and down faster.',
     dpi: 'How sensitive the mouse itself is. At 1600 DPI the cursor travels twice as far as at 800 for the same hand movement. Look it up in your mouse software or on the maker’s website.',
     fov: 'How much of the world you see around you. A higher number shows more on the sides but makes everything look smaller. In most games it does not change the turn speed. Use your in-game value.',
-    aspect:
-      'The shape of the picture. 16:9 is the usual one. 4:3 and 16:10 are stretched to the whole monitor here, so everything looks wider. Use your in-game value.',
     curve:
       'How the camera answers when you tilt the stick. Linear: half a tilt gives half the speed. With other curves a light tilt usually turns more slowly, which makes aiming easier. Pick the same one as in the game.',
     ads: 'Camera speed while you look through a sight. A higher number is faster. Each zoom (1x, 2x, 4x) can have its own value. Never changed it in the game? Leave it alone here too.',

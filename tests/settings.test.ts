@@ -2,7 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { adsFactor, adsLaw, convertAds } from '../src/ads.ts'
 import { mouseVertical } from '../src/menus.ts'
-import { conversion, games, mouseY, profile, restore, speed, spread } from '../src/model.ts'
+import {
+  conversion,
+  formatOf,
+  games,
+  picture,
+  mouseY,
+  profile,
+  restore,
+  speed,
+  spread,
+} from '../src/model.ts'
 import { gameKind, gameOf, slugs } from '../src/slugs.ts'
 
 const close = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`)
@@ -96,6 +106,30 @@ test('Saved profiles from older releases get the corrected view', () => {
   assert.equal(restore({ ...profile('arc'), fov: 75 }).fov, 75)
   const { vertical: _, ...cod } = { ...profile('wz'), fov: 110 }
   assert.equal(restore(cod).fov, 110)
+})
+test('Resolution never changes the turn, only stretching changes the picture', () => {
+  for (const { id } of games) {
+    const p = pair('val', id, 1)
+    const wide = conversion(p, 'mouse').result
+    const view = spread(p.to)
+    p.to.resolution = '1440x1080'
+    assert.equal(conversion(p, 'mouse').result, wide)
+    close(spread(p.to) / view, id === 'val' ? 1 : 0.75)
+    p.to.bars = true
+    close(spread(p.to), view)
+    Object.assign(p.to, { bars: false, resolution: '3440x1440' })
+    close(spread(p.to), view)
+  }
+})
+test('The old aspect ratio becomes a resolution', () => {
+  const { resolution, bars, ...old } = profile('cs2')
+  assert.equal(resolution + bars, '1920x1080false')
+  assert.equal(restore({ ...old, aspect: 4 / 3 }).resolution, '1440x1080')
+  assert.equal(restore({ ...old, aspect: 16 / 9 }).resolution, '1920x1080')
+  assert.equal(restore({ ...old, resolution: 'x' }).resolution, '1920x1080')
+  assert.equal(restore({ ...old, resolution: '1500x1100' }).resolution, '1500x1100')
+  assert.equal(formatOf('1366x768'), '16:9')
+  assert.equal(picture({ ...profile('cs2'), resolution: '1360x768' }).narrow, false)
 })
 test('Every game has its own address', () => {
   assert.deepEqual(Object.keys(slugs).sort(), games.map((g) => g.id).sort())

@@ -174,11 +174,21 @@ export async function createRange(canvas: HTMLCanvasElement) {
   let w = 0,
     h = 0,
     quality = 1
+  // Size of the rendered picture. Without it the picture follows the window.
+  let resolution: { width: number; height: number } | null = null
   function resize() {
     w = canvas.clientWidth
     h = canvas.clientHeight
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2) * quality)
-    renderer.setSize(w, h, false)
+    const ratio = resolution ? 1 : Math.min(window.devicePixelRatio, 2)
+    const { width, height } = resolution ?? { width: w, height: h }
+    const x = Math.floor(width * ratio * quality),
+      y = Math.floor(height * ratio * quality)
+    // Setting the size clears the canvas, so an equal size is left alone.
+    if (canvas.width !== x || canvas.height !== y) renderer.setSize(x, y, false)
+  }
+  function setResolution(width: number, height: number) {
+    resolution = { width, height }
+    resize()
   }
   // Lowers the internal resolution when the GPU cannot keep up.
   function setQuality(value: number) {
@@ -192,8 +202,7 @@ export async function createRange(canvas: HTMLCanvasElement) {
   // Vertical field of view in degrees. A 4:3 picture is stretched to the screen.
   function draw(fov: number, stretch: number, dt: number, aim = 0, scoped = false) {
     if (!w || !h) return
-    const aspect = w / h
-    camera.aspect = aspect * stretch
+    camera.aspect = (w / h) * stretch
     camera.fov = fov
     camera.updateProjectionMatrix()
     orient()
@@ -214,7 +223,7 @@ export async function createRange(canvas: HTMLCanvasElement) {
     renderer.render(scene, camera)
     sun.copy(sunDirection).applyQuaternion(spin.copy(camera.quaternion).invert())
     body.hideArm(avatar.held() === 'rifle')
-    avatar.draw(renderer, aspect, state.pitch, state.kick, dt, sun, aim, !scoped)
+    avatar.draw(renderer, camera.aspect, state.pitch, state.kick, dt, sun, aim, !scoped)
     state.kick = Math.max(0, state.kick - 7 * dt)
     state.flash = Math.max(0, state.flash - 6 * dt)
   }
@@ -230,6 +239,7 @@ export async function createRange(canvas: HTMLCanvasElement) {
     camera,
     reset,
     setQuality,
+    setResolution,
     state,
     body,
     avatar,
