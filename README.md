@@ -2,7 +2,7 @@
   <img src="public/mark.svg" width="72" height="72" alt="">
   <h1>Flickport</h1>
   <p><b>Move your aim from one game to another and test it right away.</b><br>
-  Mouse and controller sensitivity converter for 35 shooters with a 3D range in the browser.</p>
+  Sensitivity converter for mouse, Xbox and PlayStation controllers. 35 shooters and a 3D range in the browser.</p>
   <p>
     <a href="https://opalkotree.github.io/flickport/"><b>Open Flickport</b></a> ·
     <a href="https://github.com/OpalkoTree/flickport/issues/new/choose">Report a problem</a> ·
@@ -87,3 +87,7 @@ Every push to `main` is tested, built and published to GitHub Pages by [`pages.y
 The pistol is based on the G2 Combat model by Michael Karel. The interface uses [Three.js](https://threejs.org), [Lucide](https://lucide.dev) and [Inter](https://rsms.me/inter/).
 
 Flickport is not affiliated with any game publisher. Game names and logos belong to their owners and are used only to identify the games. Logos come from official Steam pages, Simple Icons and Wikimedia Commons, and the Black Ops 4 image is from its cover on Wikipedia. If you own the rights and want one removed, open an issue.
+
+## License
+
+The code is available under the [MIT License](./LICENSE). It does not cover the 3D models, game logos and images made from them. See [NOTICE.md](./NOTICE.md).

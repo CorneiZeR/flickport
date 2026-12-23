@@ -5,7 +5,16 @@ import es from './src/i18n/page/es.ts'
 import de from './src/i18n/page/de.ts'
 import fr from './src/i18n/page/fr.ts'
 import zh from './src/i18n/page/zh.ts'
-import { conversion, game, initialSensitivity, profile } from './src/model.ts'
+import { controllerMenu } from './src/menus.ts'
+import {
+  conversion,
+  game,
+  initialSensitivity,
+  limits,
+  matchControls,
+  padTrust,
+  profile,
+} from './src/model.ts'
 
 export const pages = { en, ru, es, de, fr, zh }
 export type Site = { url: string; repo: string; tribute: string }
@@ -38,6 +47,20 @@ const pairs = [
   ['cs2', 'deadlock'],
   ['cs2', 'tarkov'],
 ] as const
+const padPairs = [
+  ['mw3', 'wz'],
+  ['mw2', 'bo6'],
+  ['mw3', 'bo7'],
+  ['apex', 'wz'],
+  ['wz', 'apex'],
+  ['ow', 'apex'],
+  ['wz', 'bo7'],
+  ['wz', 'bf6'],
+  ['wz', 'fn'],
+  ['apex', 'fn'],
+  ['fn', 'r6'],
+  ['wz', 'finals'],
+] as const
 const short = (id: string) => game(id).name.replace('Call of Duty: ', '')
 const escape = (s: string) =>
   s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
@@ -52,9 +75,24 @@ function content(lang: Lang) {
   return `<section class="seo" aria-labelledby="pairs-title">
         <h2 id="pairs-title">${escape(p.pairs)}</h2>
         <ul class="pairs">${items.join('')}</ul>
+        <h2>${escape(p.padPairs)}</h2>
+        <p class="pairs-note">${escape(p.padNote)}</p>
+        <ul class="pairs">${padPairs.map(padItem).join('')}</ul>
         <h2>${escape(p.questions)}</h2>
         <div class="faq">${p.faq.map(([q, a]) => `<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}</div>
       </section>`
+}
+// The same starting values as the page opened by the link.
+function padItem([from, to]: readonly [string, string]) {
+  const { x, y } = controllerMenu(from)!
+  const pair = { from: profile(from), to: profile(to), sens: x, y }
+  matchControls(pair.from, pair.to)
+  const { result } = conversion(pair, 'pad')
+  const known = padTrust(pair.from, x) !== 'unknown' && padTrust(pair.to, result) !== 'unknown'
+  const show = (n: number, p: typeof pair.from) =>
+    limits(p, 'pad').step === 0.01 ? n.toFixed(2) : String(n)
+  const value = known ? `<b>${show(x, pair.from)} → ${show(result, pair.to)}</b>` : ''
+  return `<li><a href="?from=${from}&amp;to=${to}&amp;mode=pad"><span>${short(from)} → ${short(to)}</span>${value}</a></li>`
 }
 function structuredData(lang: Lang, url: string) {
   const p = pages[lang]

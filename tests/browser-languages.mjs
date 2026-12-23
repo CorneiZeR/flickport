@@ -16,12 +16,12 @@ try {
   const errors = []
   // The root page follows the browser language, a manual choice wins afterwards.
   const expected = {
-    en: ['en-GB', '', /^Sensitivity/],
+    en: ['en-GB', '', /^Mouse and controller/],
     ru: ['ru-RU', 'ru/', /^Конвертер/],
     es: ['es-MX', 'es/', /^Conversor/],
     de: ['de-AT', 'de/', /^Sensitivity-Rechner/],
     fr: ['fr-CA', 'fr/', /^Convertisseur/],
-    zh: ['zh-CN', 'zh/', /^游戏/],
+    zh: ['zh-CN', 'zh/', /^鼠标/],
   }
   await Promise.all(
     Object.values(expected).map(async ([locale, path, heading]) => {
@@ -34,6 +34,23 @@ try {
       assert.match(await tab.locator('h1').innerText(), heading)
       assert.match(await tab.locator('#from .select').innerText(), /VALORANT/)
       assert.equal(await tab.locator('link[hreflang]').count(), 7)
+      assert.match(await tab.title(), /Xbox.*PlayStation/)
+      if (path === '') {
+        // Static controller numbers match the converter opened by the same link.
+        const items = await tab
+          .locator('.pairs a[href*="mode=pad"]:has(b)')
+          .evaluateAll((links) =>
+            links.map((a) => [a.getAttribute('href'), a.querySelector('b').textContent.split(' → ')[1]]),
+          )
+        assert.ok(items.length >= 5)
+        const check = await context.newPage()
+        for (const [href, value] of items) {
+          await check.goto(base + href)
+          await check.locator('#result').waitFor()
+          assert.equal(await check.locator('#result').innerText(), value, href)
+        }
+        await check.close()
+      }
       for (const mode of ['#pad', '#mouse']) {
         await tab.locator(mode).click()
         await tab.locator('#from [data-advanced]').click()

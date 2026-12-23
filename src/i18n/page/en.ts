@@ -1,11 +1,12 @@
 const en = {
-  title: 'Mouse and Controller Sensitivity Converter Between Games — Flickport',
+  title: 'Mouse and Controller Sensitivity Converter: PC, Xbox, PlayStation — Flickport',
   description:
-    'Free sensitivity calculator: convert your sens from CS2 to VALORANT, Apex, Warzone, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6 and back. Mouse and controller, cm/360° and a 3D range right in the browser.',
-  h1: 'Sensitivity converter between games',
+    'Free sensitivity converter for mouse, Xbox controllers and PlayStation DualSense: CS2, VALORANT, Call of Duty: Warzone, Apex, Fortnite, Overwatch 2, Rainbow Six Siege, Battlefield 6. Cm/360°, response curves, deadzones and a 3D range in the browser.',
+  h1: 'Mouse and controller sensitivity converter',
   tagline:
     'Move your aim from one game to another and test it right away on a 3D range. Mouse and controller.',
-  about: 'Mouse and controller sensitivity converter for games with a 3D range.',
+  about:
+    'Sensitivity converter between games for mouse, Xbox controllers and PlayStation DualSense and DualShock 4, with a 3D range.',
   boot: 'Loading the calculator…',
   noscript: 'Turn on JavaScript to calculate sensitivity.',
   nav: 'Project',
@@ -16,11 +17,26 @@ const en = {
   legal:
     'Unofficial project. Game names and logos belong to their owners. Your data stays in your browser.',
   pairs: 'Popular conversions',
+  padPairs: 'Controller conversions for Xbox and PlayStation',
+  padNote:
+    'Works with Xbox controllers, DualSense and DualShock 4. A number is shown only where the stick speed of both games is known.',
   questions: 'Questions and answers',
   faq: [
     [
       'How do I convert sensitivity from CS2 to VALORANT?',
       'Divide the CS2 value by 3.18. For example, 1.5 in CS2 is 0.471 in VALORANT at the same DPI. The converter does the same for any pair of games and accounts for different DPI and the setting step.',
+    ],
+    [
+      'How do I convert controller sensitivity on Xbox or PlayStation?',
+      'Open the Controller tab, choose the game you play now and enter its sensitivity, then choose the new game. The result works on Xbox, PlayStation and PC. You do not need to connect a controller to calculate, only to test on the range.',
+    ],
+    [
+      'Does the same sensitivity work on Xbox and PlayStation?',
+      'In the same game, start with the same numbers. The sticks differ in placement, resistance and wear, so check the deadzone after changing controllers: lower it until the camera starts to drift, then raise it slightly.',
+    ],
+    [
+      'How do I convert the old Call of Duty 1–20 sensitivity to the new scale?',
+      'Modern Warfare II and III use a scale of 1 to 20, while Warzone and Black Ops 6 and 7 use a multiplier from 0.10 to 4.00. For example, 6 on the old scale is 1.60 on the new one.',
     ],
     [
       'What are cm/360° and eDPI?',

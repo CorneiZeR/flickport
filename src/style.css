@@ -1126,3 +1126,9 @@ dialog input[type='color'] {
 #warnings {
   white-space: pre-line;
 }
+.pairs-note {
+  margin: -4px 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}

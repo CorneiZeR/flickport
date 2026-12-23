@@ -1,11 +1,12 @@
 import type { Page } from './en.ts'
 const zh: Page = {
-  title: '游戏鼠标与手柄灵敏度转换器 — Flickport',
+  title: '鼠标与手柄灵敏度转换器：PC、Xbox、PlayStation — Flickport',
   description:
-    '免费灵敏度计算器：在 CS2、VALORANT（无畏契约）、Apex、Warzone、堡垒之夜、守望先锋 2、彩虹六号：围攻、战地 6 之间转换灵敏度。支持鼠标和手柄，可计算 360° 距离，并在浏览器的 3D 靶场中直接测试。',
-  h1: '游戏灵敏度转换器',
+    '免费灵敏度转换器，支持鼠标、Xbox 手柄和 PlayStation DualSense 手柄：CS2、VALORANT（无畏契约）、使命召唤：战区、Apex、堡垒之夜、守望先锋 2、彩虹六号：围攻、战地 6。提供 360° 距离、响应曲线、死区转换和浏览器 3D 靶场。',
+  h1: '鼠标与手柄灵敏度转换器',
   tagline: '将你的瞄准手感从一款游戏带到另一款，并立即在 3D 靶场中测试。支持鼠标和手柄。',
-  about: '带 3D 靶场的游戏鼠标与手柄灵敏度转换器。',
+  about:
+    '游戏灵敏度转换器，支持鼠标、Xbox 手柄以及 PlayStation DualSense 和 DualShock 4 手柄，并带有 3D 靶场。',
   boot: '正在加载计算器…',
   noscript: '请启用 JavaScript 以计算灵敏度。',
   nav: '项目',
@@ -15,11 +16,25 @@ const zh: Page = {
   support: '在 Tribute 上支持',
   legal: '非官方项目。游戏名称和标志归各自所有者所有。数据仅保存在你的浏览器中。',
   pairs: '热门转换',
+  padPairs: 'Xbox 与 PlayStation 手柄灵敏度转换',
+  padNote: '支持 Xbox 手柄、DualSense 和 DualShock 4。仅在两款游戏的摇杆速度均已知时显示数值。',
   questions: '常见问题',
   faq: [
     [
       '如何将 CS2 的灵敏度转换到 VALORANT？',
       '将 CS2 的数值除以 3.18。例如，在 DPI 相同的情况下，CS2 的 1.5 相当于 VALORANT 的 0.471。转换器适用于任意两款游戏，并会考虑不同的 DPI 和设置步长。',
+    ],
+    [
+      '如何在 Xbox 或 PlayStation 上转换手柄灵敏度？',
+      '打开“手柄”标签，选择当前游戏并输入灵敏度，再选择新游戏。结果适用于 Xbox、PlayStation 和 PC。计算时无需连接手柄，只有在靶场测试时才需要。',
+    ],
+    [
+      'Xbox 和 PlayStation 可以使用相同的灵敏度吗？',
+      '在同一款游戏中，可以先使用相同的数值。两种手柄的摇杆位置、阻力和磨损程度不同，更换手柄后请检查死区：逐渐调低，直到视角开始自行移动，然后稍微调高。',
+    ],
+    [
+      '如何将使命召唤旧版 1–20 灵敏度转换为新刻度？',
+      '《现代战争 II》和《现代战争 III》使用 1 到 20 的刻度，而《战区》和《黑色行动 6》《黑色行动 7》使用 0.10 到 4.00 的倍率。例如，旧刻度的 6 相当于新刻度的 1.60。',
     ],
     [
       '什么是 360° 距离和 eDPI？',
