@@ -183,4 +183,11 @@ The code is available under the [MIT License](./LICENSE). It does not cover the 
 
 These people test Flickport for free, purely out of enthusiasm. Thank you!
 
-- [**Stass**](https://github.com/MrStass) compared Battlefield 6 with the site on a controller, found that turning with acceleration was about 20% too fast, and pointed out missing settings ([#1](https://github.com/OpalkoTree/flickport/issues/1)).
+<table>
+  <tr>
+    <td align="center" width="120">
+      <a href="https://github.com/MrStass"><img src="https://github.com/MrStass.png?size=128" width="64" height="64" alt="MrStass"><br><b>MrStass</b></a>
+    </td>
+    <td>Compared Battlefield 6 with the site on a controller, found that turning with acceleration was about 20% too fast, and pointed out missing settings (<a href="https://github.com/OpalkoTree/flickport/issues/1">#1</a>).</td>
+  </tr>
+</table>
