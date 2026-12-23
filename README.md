@@ -74,6 +74,7 @@ npm run dev
 | `src/range.ts`, `src/yard.ts`, `src/effects.ts` | 3D range, surroundings and effects                    |
 | `src/assist.ts`                                 | Light aim assist for controllers                      |
 | `src/ads.ts`                                    | Aiming multipliers and zoom levels                    |
+| `src/recoil.ts`, `src/smoke.ts`                 | Weapon recoil and powder smoke, visual only           |
 | `src/body.ts`, `src/avatar.ts`, `src/pistol.ts` | Character with leg IK, hands, pistol and rifle        |
 | `seo.ts`, `vite.config.ts`                      | Page for each language, structured data and sitemap   |
 | `scripts/prepare_models.py`                     | Rebuilds `src/models/view.glb` from the source models |

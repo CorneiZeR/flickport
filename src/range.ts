@@ -47,6 +47,7 @@ export async function createRange(canvas: HTMLCanvasElement) {
   scene.environment = environment
   scene.environmentIntensity = 0.42
 
+  const calm = matchMedia('(prefers-reduced-motion: reduce)')
   const state = { yaw: 0, pitch: 0, kick: 0, flash: 0 }
   const camera = new T.PerspectiveCamera(70, 1, 0.04, 220)
   camera.position.copy(origin)
@@ -194,8 +195,12 @@ export async function createRange(canvas: HTMLCanvasElement) {
     camera.fov = fov
     camera.updateProjectionMatrix()
     orient()
-    // The rifle lifts the view for a moment. The aim itself does not move.
-    if (avatar.held() === 'rifle') camera.rotation.x += (state.kick * 0.035 * fov) / 60
+    // A shot moves the view for a moment. The aim itself does not change.
+    if (!calm.matches) {
+      const shake = avatar.shake()
+      camera.rotation.x += (shake.pitch * fov) / 60
+      camera.rotation.z += shake.roll
+    }
     for (const t of targets) {
       t.age = Math.min(1, t.age + dt * 7)
       // The hit volume keeps its full size, only the appearance is animated.

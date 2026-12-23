@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { SIGHT, suppressedPistol } from './pistol.ts'
+import { createRecoil, type Kick } from './recoil.ts'
+import { createSmoke } from './smoke.ts'
 
 const damp = T.MathUtils.damp
 
@@ -36,22 +38,65 @@ type Hold = {
   aim: [number, number, number]
   muzzle: [number, number, number]
   port: [number, number, number]
-  recoil: number
+  // Recoil from the hip and with the sight on the eye.
+  recoil: { hip: Kick; aim: Kick }
 }
 const holds: Record<Weapon, Hold> = {
   pistol: {
-    hip: { at: [0.174, -0.161, -0.482], turn: [0.091, 0.175, -0.1] },
+    hip: { at: [0.16, -0.134, -0.37], turn: [0.024, 0.087, 0.24] },
     aim: [0, -SIGHT, -0.25],
     muzzle: [0, 0.06335, -0.407],
     port: [0.016, 0.072, -0.06],
-    recoil: 1,
+    recoil: {
+      hip: {
+        back: 0.034,
+        up: 0.012,
+        pitch: 0.17,
+        yaw: 0.03,
+        roll: 0.07,
+        view: 0.004,
+        tilt: 0.005,
+        rate: 12,
+      },
+      aim: {
+        back: 0.04,
+        up: 0.004,
+        pitch: 0.11,
+        yaw: 0.009,
+        roll: 0.025,
+        view: 0.003,
+        tilt: 0.004,
+        rate: 13,
+      },
+    },
   },
   rifle: {
-    hip: { at: [0.135, -0.185, -0.2], turn: [0.045, 0.1, -0.05] },
+    hip: { at: [0.082, -0.173, -0.145], turn: [-0.015, 0.047, -0.17] },
     aim: [0, -0.15, -0.11],
     muzzle: [0, 0.085, -1.145],
     port: [0.04, 0.09, -0.2],
-    recoil: 1.8,
+    recoil: {
+      hip: {
+        back: 0.075,
+        up: 0.012,
+        pitch: 0.085,
+        yaw: 0.018,
+        roll: 0.05,
+        view: 0.022,
+        tilt: 0.012,
+        rate: 8,
+      },
+      aim: {
+        back: 0.05,
+        up: 0.006,
+        pitch: 0.05,
+        yaw: 0.008,
+        roll: 0.03,
+        view: 0.03,
+        tilt: 0.01,
+        rate: 8,
+      },
+    },
   },
 }
 // The weapon has its own depth range and a fixed field of view, as in most
@@ -94,6 +139,44 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
   const burst = new T.PointLight('#ffb45e', 0, 1.2, 2)
   burst.position.set(0.12, -0.08, -0.85)
   scene.add(hand, key, rim, burst, new T.HemisphereLight('#eef5ff', '#c9ab98', 0.8))
+
+  const recoil = createRecoil()
+  const smoke = createSmoke(scene)
+  // The barrel keeps smoking for a moment after a shot.
+  let hot = 0,
+    wisp = 0,
+    aimed = 0
+  const spot = new T.Vector3(),
+    drift = new T.Vector3()
+  function jet(x: number, y: number, z: number) {
+    return drift.set(x, y, z).applyQuaternion(hand.quaternion)
+  }
+  function blast() {
+    const rifle = weapon === 'rifle'
+    // With the sight on the eye the smoke must not hide the target.
+    const thin = 1 - 0.55 * aimed
+    glow.getWorldPosition(spot)
+    for (let i = 0; i < (rifle ? 7 : 4); i++) {
+      const spread = () => (Math.random() - 0.5) * (rifle ? 0.5 : 0.22)
+      smoke.add(
+        spot,
+        jet(spread(), spread() + 0.05, -(rifle ? 1.6 : 0.9) * Math.random()),
+        rifle ? 0.05 : 0.025,
+        (rifle ? 0.5 : 0.2) * (0.7 + Math.random() * 0.6),
+        0.7 + Math.random() * 0.7,
+        (rifle ? 0.65 : 0.55) * thin,
+      )
+    }
+    // The muzzle brake of the rifle throws gas to both sides.
+    if (rifle)
+      for (const side of [-1, 1])
+        for (let i = 0; i < 2; i++)
+          smoke.add(spot, jet(side * (1.1 + i * 0.7), 0.1, 0.35), 0.04, 0.4, 0.6 + i * 0.2, 0.6)
+    // A little gas leaves through the ejection port as well.
+    spot.set(...holds[weapon].port).applyMatrix4(hand.matrixWorld)
+    smoke.add(spot, jet(0.25, 0.22, 0.02), 0.012, rifle ? 0.09 : 0.06, 0.45, 0.3 * thin)
+    hot = rifle ? 1.3 : 0.8
+  }
 
   // Ejected cases fly in view space.
   const brass = new T.MeshStandardMaterial({ color: '#d9a441', metalness: 0.9, roughness: 0.28 })
@@ -150,16 +233,21 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
     gun.visible = right.visible = weapon === 'pistol'
     if (rifle) rifle.visible = weapon === 'rifle'
     glow.position.set(...holds[weapon].muzzle)
+    recoil.reset()
+    hot = 0
   }
 
   function push(dx: number, dy: number) {
+    smoke.turn(dx, dy)
     sway.tx = T.MathUtils.clamp(sway.tx + dx * 0.0011, -0.055, 0.055)
     sway.ty = T.MathUtils.clamp(sway.ty + dy * 0.0011, -0.04, 0.04)
   }
   function fire() {
     roll = Math.random() * Math.PI
     const c = cases[nextCase++ % cases.length]
-    hand.updateWorldMatrix(true, false)
+    hand.updateWorldMatrix(true, true)
+    recoil.fire(holds[weapon].recoil[aimed > 0.5 ? 'aim' : 'hip'])
+    blast()
     c.mesh.position.set(...holds[weapon].port).applyMatrix4(hand.matrixWorld)
     c.mesh.scale.setScalar(weapon === 'rifle' ? 2.6 : 1)
     c.mesh.rotation.set(Math.PI / 2, 0, 0)
@@ -171,6 +259,8 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
   function pose(aspect: number, pitch: number, kick: number, dt: number, aim: number) {
     clock += dt
     swap(dt)
+    aimed = aim
+    recoil.update(dt)
     const hold = holds[weapon]
     const free = 1 - aim
     sway.tx = damp(sway.tx, 0, 11, dt)
@@ -187,13 +277,12 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
     const depth = 0.08 * (1 - width) - at[2]
     const lowered = (1 - raised) ** 2
     const breath = Math.sin(clock * 1.5)
-    const recoil = kick * kick * (3 - 2 * kick) * hold.recoil * (0.35 + 0.65 * free)
     // Sway and breathing nearly stop with the sight on the eye.
     const loose = 0.12 + 0.88 * free
     hand.rotation.set(
-      turn[0] * free + recoil * 0.15 * (0.3 + 0.7 * free) - sway.y * 0.9 * loose - lowered * 0.9,
-      (turn[1] + down * 0.08) * width * free + sway.x * 1.1 * loose,
-      (turn[2] - 0.06 * down) * free + sway.x * 0.8 * loose + recoil * 0.02,
+      turn[0] * free + recoil.get('pitch') - sway.y * 0.9 * loose - lowered * 0.9,
+      (turn[1] + down * 0.08) * width * free + sway.x * 1.1 * loose + recoil.get('yaw'),
+      (turn[2] - 0.06 * down) * free + sway.x * 0.8 * loose + recoil.get('roll'),
       'YXZ',
     )
     hand.position.set(
@@ -201,9 +290,9 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
         (Math.sin(clock * 0.75) * 0.0012 - sway.x * 0.2) * loose,
       T.MathUtils.lerp(at[1] + 0.034 * down, hold.aim[1], aim) +
         (sway.y * 0.2 + breath * 0.0014) * loose +
-        recoil * 0.013 * free -
+        recoil.get('up') -
         lowered * 0.42,
-      T.MathUtils.lerp(-depth, hold.aim[2], aim) + recoil * 0.028,
+      T.MathUtils.lerp(-depth, hold.aim[2], aim) + recoil.get('back'),
     )
     // The slide opens fast and returns before the muzzle has settled.
     slide.position.z = 0.024 * T.MathUtils.smoothstep(kick, 0.35, 0.8)
@@ -212,6 +301,18 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
     glow.scale.setScalar((0.07 + 0.05 * Math.random()) * (weapon === 'rifle' ? 2.4 : 1))
     glow.material.rotation = roll
     burst.intensity = glow.visible ? 0.9 : 0
+    if (hot > 0) {
+      hot -= dt
+      wisp -= dt
+      if (wisp <= 0) {
+        wisp = 0.05
+        hand.updateWorldMatrix(true, true)
+        glow.getWorldPosition(spot)
+        drift.set((Math.random() - 0.5) * 0.03, 0.09, 0)
+        smoke.add(spot, drift, 0.01, 0.055, 0.7, 0.4 * Math.min(1, hot * 1.6) * (1 - 0.5 * aim))
+      }
+    }
+    smoke.update(dt)
     for (const c of cases) {
       if (c.life <= 0) continue
       c.life -= dt
@@ -256,8 +357,11 @@ export function createAvatar(model: T.Object3D, environment: T.Texture | null = 
     // Finishes a swap at once, for example when a test starts.
     settle() {
       take()
+      smoke.reset()
       raised = 1
     },
+    // Movement of the view after a shot, in radians.
+    shake: () => ({ pitch: recoil.get('view'), roll: recoil.get('tilt') }),
     ready: () => weapon === wanted && raised === 1,
     weapon: () => wanted,
     held: () => weapon,
