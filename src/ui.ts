@@ -205,6 +205,9 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ])}</div>`
     : ''
   const law = adsLaw(p.id, mode)
+  const all = law?.overall
+    ? `<div class="grid view">${input(t.zoomAll, 'zoomAll', p.zoomAll, law.min, law.max, law.scale === 100 ? '%' : '')}</div>`
+    : ''
   const scaling = law?.focal
     ? `<div class="grid view">${choice(t.focal, 'focal', String(p.focal), [
         ['true', t.on],
@@ -219,7 +222,7 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${min}" max="${max}" required></span></label>`
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
-  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}${scaling}</div>`
+  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${all}${view}${scaling}</div>`
 }
 // Resolution and scaling of one game, shown in the settings of the range.
 export function pictureInput(p: Profile, side: string, own: boolean) {

@@ -140,6 +140,7 @@ const de: Ui = {
   adsNone:
     'Die Zielformel dieses Spiels ist nicht veröffentlicht. Auf dem Schießstand bleibt die Geschwindigkeit am Fadenkreuz wie aus der Hüfte.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'Alle Visiere zusammen',
   adsFov: 'Sichtfeld beim Zielen',
   independent: 'Unabhängig',
   affected: 'Abhängig',
@@ -273,6 +274,8 @@ const de: Ui = {
     ads: 'Kameratempo beim Blick durchs Visier. Eine höhere Zahl ist schneller. Jede Vergrößerung (1x, 2x, 4x) kann einen eigenen Wert haben. Im Spiel nie geändert? Dann lass es auch hier.',
     focal:
       'Ob ein stärkeres Visier die Kamera passend zur Vergrößerung verlangsamt. Stelle es wie im Spiel ein, getrennt für Maus und Controller. Meist ist es an.',
+    zoomAll:
+      'Der gemeinsame Multiplikator für alle Visiere: ADS Sensitivity Multiplier in Call of Duty, Zoom Aim Sensitivity in Battlefield. Er wird mit dem Wert jeder Zoomstufe oben multipliziert. Im Spiel nie geändert? Dann lass ihn auch hier so.',
     adsFov:
       'Was du im Visier siehst, wenn du das Sichtfeld änderst. Unabhängig: im Visier immer gleich. Abhängig: Je weiter die normale Sicht, desto weiter auch im Visier. Stelle es wie im Spiel ein.',
     coefficient:

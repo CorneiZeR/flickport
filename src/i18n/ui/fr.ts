@@ -138,6 +138,7 @@ const fr: Ui = {
   adsNone:
     'La formule de visée de ce jeu n’est pas publiée. Sur le stand, la vitesse au réticule reste la même qu’au jugé.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'Toutes les visées à la fois',
   adsFov: 'Champ de vision en visée',
   independent: 'Indépendant',
   affected: 'Affecté',
@@ -270,6 +271,8 @@ const fr: Ui = {
     ads: 'La vitesse de la caméra quand vous visez avec un viseur. Un nombre plus grand est plus rapide. Chaque zoom (1x, 2x, 4x) peut avoir sa valeur. Jamais modifié dans le jeu ? N’y touchez pas ici non plus.',
     focal:
       'Indique si un viseur plus puissant ralentit la caméra selon son zoom. Mettez la même chose que dans le jeu, séparément pour la souris et la manette. En général, c’est activé.',
+    zoomAll:
+      'Le multiplicateur commun à toutes les visées : ADS Sensitivity Multiplier dans Call of Duty, Zoom Aim Sensitivity dans Battlefield. Il multiplie la valeur de chaque zoom ci-dessus. Jamais modifié dans le jeu ? Laissez-le tel quel ici aussi.',
     adsFov:
       'Ce que montre le viseur quand vous changez le champ de vision. Indépendant : toujours la même chose dans le viseur. Affecté : plus la vue normale est large, plus celle du viseur l’est aussi. Mettez la même chose que dans le jeu.',
     coefficient:

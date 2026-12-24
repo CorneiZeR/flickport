@@ -138,6 +138,7 @@ const en = {
   adsNone:
     'The aiming formula of this game is not published. On the range the speed at the crosshair stays the same as from the hip.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'All zooms together',
   adsFov: 'Field of view with a sight',
   independent: 'Independent',
   affected: 'Affected',
@@ -266,6 +267,8 @@ const en = {
     ads: 'Camera speed while you look through a sight. A higher number is faster. Each zoom (1x, 2x, 4x) can have its own value. Never changed it in the game? Leave it alone here too.',
     focal:
       'Whether a stronger scope slows the camera down to match its zoom. Set it as in the game, separately for the mouse and the controller. On is the usual choice.',
+    zoomAll:
+      'The common multiplier for all sights: ADS Sensitivity Multiplier in Call of Duty, Zoom Aim Sensitivity in Battlefield. It multiplies the value of every zoom above. Never changed it in the game? Leave it alone here too.',
     adsFov:
       'What you see through a sight when you change the field of view. Independent: the sight always shows the same. Affected: the wider your normal view, the wider the view through the sight. Use your in-game value.',
     coefficient:

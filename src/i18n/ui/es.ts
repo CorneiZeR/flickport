@@ -138,6 +138,7 @@ const es: Ui = {
   adsNone:
     'La fórmula de apuntado de este juego no está publicada. En el campo de tiro, la velocidad en la mira es la misma que sin apuntar.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'Todas las miras a la vez',
   adsFov: 'Campo de visión al apuntar',
   independent: 'Independiente',
   affected: 'Afectado',
@@ -270,6 +271,8 @@ const es: Ui = {
     ads: 'Velocidad de la cámara al apuntar con la mira. Un número mayor es más rápido. Cada aumento (1x, 2x, 4x) puede tener su valor. ¿No lo has cambiado en el juego? Tampoco lo toques aquí.',
     focal:
       'Si una mira con más aumento frena la cámara según su zoom. Ponlo como en el juego, por separado para el ratón y el mando. Lo normal es activado.',
+    zoomAll:
+      'El multiplicador común de todas las miras: ADS Sensitivity Multiplier en Call of Duty, Zoom Aim Sensitivity en Battlefield. Multiplica el valor de cada aumento de arriba. ¿No lo has cambiado en el juego? Déjalo igual aquí.',
     adsFov:
       'Qué se ve por la mira si cambias el campo de visión. Independiente: la mira siempre muestra lo mismo. Afectado: cuanto más amplia es la vista normal, más amplia es la de la mira. Pon lo mismo que en el juego.',
     coefficient:

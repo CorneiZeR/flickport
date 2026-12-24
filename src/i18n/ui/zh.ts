@@ -132,6 +132,7 @@ const zh: Ui = {
   ads: '瞄准时的倍率',
   adsNone: '该游戏的瞄准公式尚未公开。靶场中准星处的速度与腰射相同。',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: '所有倍镜总倍率',
   adsFov: '瞄准视野',
   independent: '独立',
   affected: '受影响',
@@ -249,6 +250,8 @@ const zh: Ui = {
       '推动摇杆时镜头如何反应。线性：推一半，速度就是一半。其他曲线在轻推时通常转得更慢，更容易瞄准。请选择与游戏相同的曲线。',
     ads: '开镜时镜头的速度。数字越大越快。每种倍率（1x、2x、4x）可以有自己的数值。游戏里没改过？这里也不用改。',
     focal: '高倍镜是否会按倍率降低镜头速度。请与游戏保持一致，鼠标和手柄分别设置。通常为开启。',
+    zoomAll:
+      '所有瞄具共用的倍率：使命召唤中的 ADS Sensitivity Multiplier，战地中的 Zoom Aim Sensitivity。它会与上方每个倍率的数值相乘。在游戏里没改过？这里也保持不变。',
     adsFov:
       '改变视野后，瞄准镜里看到的范围。独立：镜内始终一样。受影响：平时视野越宽，镜内也越宽。请与游戏保持一致。',
     coefficient:

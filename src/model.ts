@@ -218,6 +218,8 @@ export function profile(id: string, dpi = 800) {
     unit: 0.02,
     // Values of the aiming menu that differ from its defaults, see ads.ts.
     ads: {} as Record<string, number>,
+    // Call of Duty and Battlefield: one more multiplier for all sights together.
+    zoomAll: id.startsWith('bf') ? 100 : 1,
     coefficient: id === 'bf6' ? 178 : id.startsWith('bf') ? 133 : 1.33,
     // Call of Duty: whether the field of view with a sight follows the slider.
     adsFov: 'independent' as 'independent' | 'affected',
