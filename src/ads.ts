@@ -192,14 +192,14 @@ const codPad = law(
   1,
   [0.01, 4, 0.01],
 )
-const battlefield = law(each([1, 1.5, 2, 3, 4, 5, 6, 8, 10]), 100, [1, 200, 1], {
-  kind: 'distance',
-  scale: 100,
-})
+const diceLaw = (zooms: number[]) => law(each(zooms), 100, [1, 200, 1], { kind: 'distance', scale: 100 })
+const battlefield = diceLaw([1, 1.5, 2, 3, 4, 5, 6, 8, 10])
+const battlefield6 = diceLaw([1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 10])
 
 export function adsLaw(id: string, mode: Mode): Law | null {
   if (id === 'bo4' || id === 'bf3') return null
   if (isCod(id)) return mode === 'pad' ? codPad : cod
+  if (id === 'bf6') return battlefield6
   if (id.startsWith('bf')) return battlefield
   if (id === 'ow') return overwatch
   if (id === 'r6') return siege

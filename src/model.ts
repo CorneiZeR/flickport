@@ -207,7 +207,7 @@ export function profile(id: string, dpi = 800) {
     resolution: '1920x1080',
     // A narrow picture keeps its shape between black bars instead of filling the monitor.
     bars: false,
-    ratio: id === 'bf2042' ? 48 : 100,
+    ratio: id === 'bf2042' ? 48 : id === 'bf6' ? 56 : 100,
     // Vertical mouse speed as a share of the horizontal one.
     vertical: 1,
     // Delta Force: a separate multiplier for the horizontal axis.
@@ -218,7 +218,7 @@ export function profile(id: string, dpi = 800) {
     unit: 0.02,
     // Values of the aiming menu that differ from its defaults, see ads.ts.
     ads: {} as Record<string, number>,
-    coefficient: id.startsWith('bf') ? 133 : 1.33,
+    coefficient: id === 'bf6' ? 178 : id.startsWith('bf') ? 133 : 1.33,
     // Call of Duty: whether the field of view with a sight follows the slider.
     adsFov: 'independent' as 'independent' | 'affected',
     // THE FINALS: whether the speed with a sight follows its zoom.
@@ -229,12 +229,14 @@ export function profile(id: string, dpi = 800) {
       menu?.zone === 'none'
         ? (menu.fixedZone ?? 0)
         : menu?.zone === 'dice'
-          ? 10
+          ? id === 'bf6'
+            ? 8
+            : 10
           : menu?.zone === 'finals'
             ? 10
             : 5,
     outer: ['threshold', 'decimal'].includes(menu?.zone ?? '') ? 99 : 100,
-    axial: 0,
+    axial: id === 'bf6' ? 6 : 0,
     // Menu defaults: the Standard preset in Battlefield 6, the slider in 2042.
     acceleration: id === 'bf6' ? 70 : id === 'bf2042' ? 50 : 0,
     boost: id === 'finals' ? 220 : 0,

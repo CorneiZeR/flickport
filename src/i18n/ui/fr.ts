@@ -273,7 +273,7 @@ const fr: Ui = {
     adsFov:
       'Ce que montre le viseur quand vous changez le champ de vision. Indépendant : toujours la même chose dans le viseur. Affecté : plus la vue normale est large, plus celle du viseur l’est aussi. Mettez la même chose que dans le jeu.',
     coefficient:
-      'Agit seulement quand vous visez avec un viseur, pas sur la vitesse normale. Ce n’est ni la distance à l’écran ni sa taille. Il choisit l’endroit de l’écran que vous atteignez avec le même geste, avec ou sans viseur : 0 est le centre, plus grand est plus près du bord. Un nombre plus grand accélère la visée. Un doute ? Gardez la valeur du jeu, souvent 133 ou 1.33.',
+      'Agit seulement quand vous visez avec un viseur, pas sur la vitesse normale. Ce n’est ni la distance à l’écran ni sa taille. Il choisit l’endroit de l’écran que vous atteignez avec le même geste, avec ou sans viseur : 0 est le centre, plus grand est plus près du bord. Un nombre plus grand accélère la visée. Un doute ? Gardez la valeur du jeu, souvent 133 ou 1.33, et 178 dans Battlefield 6.',
     unit: 'Un multiplicateur caché dans le fichier de réglages de Siege. Il multiplie la sensibilité de la souris : nombre doublé, vitesse doublée. Si vous n’avez pas modifié le fichier, laissez 0.02.',
     accel:
       'Plus le geste est brusque, plus la caméra va loin, même si la main parcourt la même distance. Le geste est alors difficile à mémoriser. Pour viser avec précision, mettez 0.',

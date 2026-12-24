@@ -273,7 +273,7 @@ const es: Ui = {
     adsFov:
       'Qué se ve por la mira si cambias el campo de visión. Independiente: la mira siempre muestra lo mismo. Afectado: cuanto más amplia es la vista normal, más amplia es la de la mira. Pon lo mismo que en el juego.',
     coefficient:
-      'Solo funciona al apuntar con la mira y no cambia la velocidad normal. No es la distancia al monitor ni su tamaño. Elige el punto de la pantalla al que llegas con el mismo movimiento de la mano con y sin mira: 0 es el centro y un número mayor está más cerca del borde. Un número mayor acelera la cámara al apuntar. ¿Dudas? Deja el valor del juego, normalmente 133 o 1.33.',
+      'Solo funciona al apuntar con la mira y no cambia la velocidad normal. No es la distancia al monitor ni su tamaño. Elige el punto de la pantalla al que llegas con el mismo movimiento de la mano con y sin mira: 0 es el centro y un número mayor está más cerca del borde. Un número mayor acelera la cámara al apuntar. ¿Dudas? Deja el valor del juego, normalmente 133 o 1.33, y 178 en Battlefield 6.',
     unit: 'Un multiplicador oculto del archivo de ajustes de Siege. Multiplica la sensibilidad del ratón: el doble de número, el doble de velocidad. Si no has tocado el archivo, deja 0.02.',
     accel:
       'Cuanto más brusco mueves el ratón, más lejos va la cámara, aunque la mano recorra lo mismo. Así cuesta memorizar el movimiento. Para apuntar con precisión, pon 0.',

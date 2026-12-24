@@ -80,6 +80,22 @@ The PC versions write the limits of every setting next to its value, for example
 
 Black Ops 7 keeps them in `<account>\g.p.cod25.1.0.l.txt0` under `%LOCALAPPDATA%\Activision\Call of Duty\players`. The older games use `Documents\Call of Duty\players`. The files hold no stick settings. MW (2019), Cold War and MW4 were not checked and use the same limits as an assumption. So does Warzone, which shares the settings menu.
 
+### Defaults in Battlefield 6
+
+`PROFSAVE_profile` and `PROFSAVEbf6mp_profile` in `Documents\Battlefield 6\settings\steam` (`settings` itself without Steam, not checked) list every setting as text. Two files of one player, from November 2025 and December 2026, hold the same aiming values:
+
+| Setting in the file                                          | Value         | In the menu                      |
+| ------------------------------------------------------------ | ------------- | -------------------------------- |
+| `MouseSensitivity`                                           | 0.015         | 20, the file stores it × 0.00075 |
+| `UniformSoldierAiming`, `UniformSoldierAimingCoefficient`    | 1, 1.78       | on, 178                          |
+| `VerticalSoldierStickRatio`, `VerticalSoldierStickZoomRatio` | 0.56, 0.8     | 56, 80                           |
+| `GamepadRightStickDeadzoneCenter`, `…Axis`, `…MaxThreshold`  | 0.08, 0.06, 1 | 8, 6, 100                        |
+| `StickAimingAccelerationAmount`                              | 0.7           | 70                               |
+| `SoldierZoomSensitivity1x00` to `10x00`                      | 1             | 100 for each of the 15 zooms     |
+| `FieldOfViewVertical`                                        | 59            | 90 horizontal at 16:9            |
+
+The site takes them as defaults. [EA](https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/) recommends the same 178 and 56, and [MP1st](https://mp1st.com/news/battlefield-6-best-settings-consoles-pc-controllers) names 178 as the default. The deadzones come from these files alone. `JoystickSensitivity` is 1.75, and its relation to the menu is not known. The older titles keep 133: `SoldierUniformAimingCoefficient` in a Battlefield 4 file is 1.333333.
+
 ## Controller
 
 Speed at full stick deflection, degrees per second.
@@ -140,7 +156,7 @@ Speed with a sight is `hip speed × k / zoom`, where zoom is the ratio of the ha
 | Siege                               | 50                                                                          | 50      |
 | PUBG                                | `10^(S / 50)`, scaled by the field of view                                  | 50      |
 | Call of Duty, mouse, Relative       | `atan(c × tan(ads / 2)) / atan(c × tan(hip / 2))`, c = 1.33                 | 1.00    |
-| Battlefield                         | the same with c = 1.33, menu value 133                                      | 100     |
+| Battlefield                         | the same with c = 1.33, menu value 133. BF6 1.78 and 178                    | 100     |
 | Call of Duty, controller            | 260 / 90 = 2.89, from the engine values above                               | 1.00    |
 
 - Scopes on the range follow the live game. Besides the zooms in its menu these are [5x and 10x in Halo Infinite](https://giantbomb.com/wiki/Games/Halo_Infinite), [4x to 16x in Rust](https://wiki.rustclash.com/item/variable-zoom-scope), [8x in THE FINALS](https://www.thefinals.wiki/wiki/Sights), [5.66x in ARC Raiders](https://wzstats.gg/arc-raiders/wiki/items/blueprints/osprey-blueprint), [up to 12x in Call of Duty](https://callofduty.fandom.com/wiki/VMF_Variable_Scope), 2x and 4x in Fortnite and [3x to 10x in Tarkov](https://escapefromtarkov.fandom.com/wiki/KMZ_1P69_3-10x_riflescope). BF3, Destiny 2, Hunt, Delta Force, Deadlock, Quake Live and Black Ops 4 use a common 2x, 4x, 6x, 8x set because no list was found.
@@ -188,7 +204,7 @@ The range follows the same idea but is weaker on purpose: 0.82 from the hip, 0.7
 
 ## Not covered yet
 
-- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves and boosts while aiming outside THE FINALS, gyro aiming and aim assist strength in THE FINALS, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch, Slope Scale in Call of Duty.
+- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves, vertical ratios and boosts while aiming outside THE FINALS, gyro aiming and aim assist strength in THE FINALS, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch, Slope Scale in Call of Duty.
 - Aiming multipliers in ARC Raiders, Halo Infinite, Tarkov, Hunt, Deadlock, Quake Live, BF3, Black Ops 4, Marathon, WARDOGS, Titanfall 2 and Insurgency: Sandstorm. On a controller also in Apex Legends.
 - Legacy ADS sensitivity in Call of Duty and Battlefield with Uniform Soldier Aiming off.
 - Confirmed mouse scale maximums in Destiny 2, Apex, MW (2019), Cold War and BO4.

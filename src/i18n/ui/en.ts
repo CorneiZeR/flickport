@@ -269,7 +269,7 @@ const en = {
     adsFov:
       'What you see through a sight when you change the field of view. Independent: the sight always shows the same. Affected: the wider your normal view, the wider the view through the sight. Use your in-game value.',
     coefficient:
-      'Works only while aiming through a sight and does not change normal speed. It is not the distance to your monitor or its size. It picks the spot on the screen that takes the same hand movement to reach with and without a sight: 0 is the center, higher is closer to the edge. A higher number makes aiming faster. Not sure? Keep the in-game value, usually 133 or 1.33.',
+      'Works only while aiming through a sight and does not change normal speed. It is not the distance to your monitor or its size. It picks the spot on the screen that takes the same hand movement to reach with and without a sight: 0 is the center, higher is closer to the edge. A higher number makes aiming faster. Not sure? Keep the in-game value, usually 133 or 1.33, and 178 in Battlefield 6.',
     unit: 'A hidden multiplier in the Siege settings file. It multiplies mouse sensitivity: twice the number, twice the speed. If you never edited the file, keep 0.02.',
     accel:
       'The faster you flick the mouse, the farther the camera goes, even if your hand covers the same distance. That makes movements hard to memorize. For precise aim, set 0.',

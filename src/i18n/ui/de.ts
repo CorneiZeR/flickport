@@ -276,7 +276,7 @@ const de: Ui = {
     adsFov:
       'Was du im Visier siehst, wenn du das Sichtfeld änderst. Unabhängig: im Visier immer gleich. Abhängig: Je weiter die normale Sicht, desto weiter auch im Visier. Stelle es wie im Spiel ein.',
     coefficient:
-      'Wirkt nur beim Zielen durchs Visier, das normale Tempo bleibt gleich. Es ist nicht der Abstand zum Monitor und nicht seine Größe. Die Zahl wählt die Stelle auf dem Bildschirm, die du mit und ohne Visier mit derselben Handbewegung erreichst: 0 ist die Mitte, höher ist näher am Rand. Eine höhere Zahl macht das Zielen schneller. Unsicher? Behalte den Wert aus dem Spiel, meist 133 oder 1.33.',
+      'Wirkt nur beim Zielen durchs Visier, das normale Tempo bleibt gleich. Es ist nicht der Abstand zum Monitor und nicht seine Größe. Die Zahl wählt die Stelle auf dem Bildschirm, die du mit und ohne Visier mit derselben Handbewegung erreichst: 0 ist die Mitte, höher ist näher am Rand. Eine höhere Zahl macht das Zielen schneller. Unsicher? Behalte den Wert aus dem Spiel, meist 133 oder 1.33, in Battlefield 6 178.',
     unit: 'Ein versteckter Multiplikator in der Einstellungsdatei von Siege. Er vervielfacht die Mausempfindlichkeit: doppelte Zahl, doppeltes Tempo. Hast du die Datei nie geändert, lass 0.02 stehen.',
     accel:
       'Je ruckartiger du die Maus bewegst, desto weiter dreht die Kamera, auch bei gleichem Handweg. So lassen sich Bewegungen schwer einprägen. Für genaues Zielen nimm 0.',
