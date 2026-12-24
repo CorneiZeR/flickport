@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { adsFactor, adsLaw, adsValue, convertAds, sightFactor } from '../src/ads.ts'
-import { mouseVertical } from '../src/menus.ts'
+import { isCod, mouseVertical } from '../src/menus.ts'
 import {
   conversion,
   formatOf,
   games,
+  limits,
   picture,
   mouseY,
   profile,
@@ -45,6 +46,17 @@ test('New games use the published scales', () => {
   close(step(profile('titanfall'), 2), 0.044)
   close(step(profile('sandstorm'), 1), 0.14)
   close(step(profile('wardogs'), 1), (0.07 * 10) / 19)
+})
+test('Call of Duty uses the limits from its settings files', () => {
+  for (const { id } of games.filter((g) => isCod(g.id))) {
+    assert.deepEqual(limits(profile(id), 'mouse'), { min: 0.01, max: 100, step: 0.01 }, id)
+    if (id === 'bo4') continue
+    const { min, max } = mouseVertical(id)!
+    assert.deepEqual([min, max], [0.01, 4], id)
+    for (const key of adsLaw(id, 'mouse')!.keys) assert.deepEqual([key.min, key.max], [0.1, 4], id)
+  }
+  assert.equal(restore({ id: 'bo7', accel: 50 }).accel, 10)
+  assert.equal(restore({ id: 'bo7', accel: 2 }).accel, 2)
 })
 test('Matching by the picture keeps the speed at the crosshair', () => {
   const p = { ...pair('val', 'finals', 0.4), match: 'view' as const }

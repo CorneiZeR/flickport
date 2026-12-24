@@ -140,6 +140,7 @@ const de: Ui = {
   adsNone:
     'Die Zielformel dieses Spiels ist nicht veröffentlicht. Auf dem Schießstand bleibt die Geschwindigkeit am Fadenkreuz wie aus der Hüfte.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'Alle Visiere zusammen',
   adsFov: 'Sichtfeld beim Zielen',
   independent: 'Unabhängig',
   affected: 'Abhängig',
@@ -285,10 +286,12 @@ const de: Ui = {
     ads: 'Kameratempo beim Blick durchs Visier. Eine höhere Zahl ist schneller. Jede Vergrößerung (1x, 2x, 4x) kann einen eigenen Wert haben. Im Spiel nie geändert? Dann lass es auch hier.',
     focal:
       'Ob ein stärkeres Visier die Kamera passend zur Vergrößerung verlangsamt. Stelle es wie im Spiel ein, getrennt für Maus und Controller. Meist ist es an.',
+    zoomAll:
+      'Der gemeinsame Multiplikator für alle Visiere: ADS Sensitivity Multiplier in Call of Duty, Zoom Aim Sensitivity in Battlefield. Er wird mit dem Wert jeder Zoomstufe oben multipliziert. Im Spiel nie geändert? Dann lass ihn auch hier so.',
     adsFov:
       'Was du im Visier siehst, wenn du das Sichtfeld änderst. Unabhängig: im Visier immer gleich. Abhängig: Je weiter die normale Sicht, desto weiter auch im Visier. Stelle es wie im Spiel ein.',
     coefficient:
-      'Wirkt nur beim Zielen durchs Visier, das normale Tempo bleibt gleich. Es ist nicht der Abstand zum Monitor und nicht seine Größe. Die Zahl wählt die Stelle auf dem Bildschirm, die du mit und ohne Visier mit derselben Handbewegung erreichst: 0 ist die Mitte, höher ist näher am Rand. Eine höhere Zahl macht das Zielen schneller. Unsicher? Behalte den Wert aus dem Spiel, meist 133 oder 1.33.',
+      'Wirkt nur beim Zielen durchs Visier, das normale Tempo bleibt gleich. Es ist nicht der Abstand zum Monitor und nicht seine Größe. Die Zahl wählt die Stelle auf dem Bildschirm, die du mit und ohne Visier mit derselben Handbewegung erreichst: 0 ist die Mitte, höher ist näher am Rand. Eine höhere Zahl macht das Zielen schneller. Unsicher? Behalte den Wert aus dem Spiel, meist 133 oder 1.33, in Battlefield 6 178.',
     unit: 'Ein versteckter Multiplikator in der Einstellungsdatei von Siege. Er vervielfacht die Mausempfindlichkeit: doppelte Zahl, doppeltes Tempo. Hast du die Datei nie geändert, lass 0.02 stehen.',
     accel:
       'Je ruckartiger du die Maus bewegst, desto weiter dreht die Kamera, auch bei gleichem Handweg. So lassen sich Bewegungen schwer einprägen. Für genaues Zielen nimm 0.',

@@ -36,6 +36,8 @@ export type Law = {
   scale: number
   // The game can turn off scaling with the zoom, and then the value applies to the turn speed.
   focal?: boolean
+  // One more multiplier for all sights together, with the limits of the law.
+  overall?: boolean
   // 'angle': speed follows the field of view itself, measured at this aspect ratio.
   basis?: number
 }
@@ -185,21 +187,23 @@ const codStops = [1, 2, 4, 6, 8, 12].map((zoom, i) => ({
   label: names[i],
   key: String(Math.min(zoom, 10)),
 }))
-const cod = law(codStops, 1, [0.01, 4, 0.01], { kind: 'distance' })
+const cod = law(codStops, 1, [0.1, 4, 0.01], { kind: 'distance', overall: true })
 // aim_turnrate_yaw is 260 from the hip and aim_turnrate_yaw_ads is 90 with a sight.
 const codPad = law(
   codStops.map((s) => ({ ...s, match: 260 / 90 })),
   1,
   [0.01, 4, 0.01],
+  { overall: true },
 )
-const battlefield = law(each([1, 1.5, 2, 3, 4, 5, 6, 8, 10]), 100, [1, 200, 1], {
-  kind: 'distance',
-  scale: 100,
-})
+const diceLaw = (zooms: number[]) =>
+  law(each(zooms), 100, [1, 200, 1], { kind: 'distance', scale: 100, overall: true })
+const battlefield = diceLaw([1, 1.5, 2, 3, 4, 5, 6, 8, 10])
+const battlefield6 = diceLaw([1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 10])
 
 export function adsLaw(id: string, mode: Mode): Law | null {
   if (id === 'bo4' || id === 'bf3') return null
   if (isCod(id)) return mode === 'pad' ? codPad : cod
+  if (id === 'bf6') return battlefield6
   if (id.startsWith('bf')) return battlefield
   if (id === 'ow') return overwatch
   if (id === 'r6') return siege
@@ -255,10 +259,11 @@ function unit(p: Profile, l: Law, stop: Stop, hip: number) {
 }
 export const adsValue = (p: Profile, l: Law, key: string) =>
   p.ads[key] ?? l.keys.find((k) => k.key === key)?.value ?? l.value
+const overall = (p: Profile, l: Law) => (l.overall ? p.zoomAll / l.value : 1)
 export function adsFactor(p: Profile, l: Law, stop: Stop, hip: number) {
   const value = adsValue(p, l, stop.key)
   const share = l.kind === 'pubg' ? 10 ** ((value - l.value) / game(p.id).decade) : value / l.value
-  return share * unit(p, l, stop, hip)
+  return share * overall(p, l) * unit(p, l, stop, hip)
 }
 // Speed with this sight as a share of the hip speed. Games without a formula keep the same
 // feel at the crosshair, so only the zoom counts.
@@ -284,7 +289,7 @@ export function convertAds(from: Profile, to: Profile, mode: Mode, hipFrom: numb
     // One setting for several sights follows the first of them.
     const stop = dst.stops.find((s) => s.key === key && s.main) ?? dst.stops.find((s) => s.key === key)!
     const k = src ? adsFactor(from, src, counterpart(src.stops, stop), hipFrom) : 1
-    const share = k / unit(to, dst, stop, hipTo)
+    const share = k / (unit(to, dst, stop, hipTo) * overall(to, dst))
     const raw =
       dst.kind === 'pubg' ? dst.value + game(to.id).decade * Math.log10(share) : dst.value * share
     result[key] = Number(clamp(Math.round(raw / dst.step) * dst.step, min, max).toFixed(3))

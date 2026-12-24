@@ -131,8 +131,8 @@ export function mouseVertical(id: string): Vertical | undefined {
   if (['bf6', 'bf2042', 'bfV'].includes(id))
     return { kind: 'ratio', scale: 100, min: 1, max: 200, step: 1 }
   if (id === 'delta') return { kind: 'ratio', scale: 1, min: 0.01, max: 6, step: 0.01 }
-  if (id === 'pubg' || (isCod(id) && id !== 'bo4'))
-    return { kind: 'ratio', scale: 1, min: 0.1, max: 4, step: 0.01 }
+  if (id === 'pubg') return { kind: 'ratio', scale: 1, min: 0.1, max: 4, step: 0.01 }
+  if (isCod(id) && id !== 'bo4') return { kind: 'ratio', scale: 1, min: 0.01, max: 4, step: 0.01 }
   return undefined
 }
 export function mouseLabel(id: string) {

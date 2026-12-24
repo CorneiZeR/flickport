@@ -138,6 +138,7 @@ const fr: Ui = {
   adsNone:
     'La formule de visée de ce jeu n’est pas publiée. Sur le stand, la vitesse au réticule reste la même qu’au jugé.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'Toutes les visées à la fois',
   adsFov: 'Champ de vision en visée',
   independent: 'Indépendant',
   affected: 'Affecté',
@@ -282,10 +283,12 @@ const fr: Ui = {
     ads: 'La vitesse de la caméra quand vous visez avec un viseur. Un nombre plus grand est plus rapide. Chaque zoom (1x, 2x, 4x) peut avoir sa valeur. Jamais modifié dans le jeu ? N’y touchez pas ici non plus.',
     focal:
       'Indique si un viseur plus puissant ralentit la caméra selon son zoom. Mettez la même chose que dans le jeu, séparément pour la souris et la manette. En général, c’est activé.',
+    zoomAll:
+      'Le multiplicateur commun à toutes les visées : ADS Sensitivity Multiplier dans Call of Duty, Zoom Aim Sensitivity dans Battlefield. Il multiplie la valeur de chaque zoom ci-dessus. Jamais modifié dans le jeu ? Laissez-le tel quel ici aussi.',
     adsFov:
       'Ce que montre le viseur quand vous changez le champ de vision. Indépendant : toujours la même chose dans le viseur. Affecté : plus la vue normale est large, plus celle du viseur l’est aussi. Mettez la même chose que dans le jeu.',
     coefficient:
-      'Agit seulement quand vous visez avec un viseur, pas sur la vitesse normale. Ce n’est ni la distance à l’écran ni sa taille. Il choisit l’endroit de l’écran que vous atteignez avec le même geste, avec ou sans viseur : 0 est le centre, plus grand est plus près du bord. Un nombre plus grand accélère la visée. Un doute ? Gardez la valeur du jeu, souvent 133 ou 1.33.',
+      'Agit seulement quand vous visez avec un viseur, pas sur la vitesse normale. Ce n’est ni la distance à l’écran ni sa taille. Il choisit l’endroit de l’écran que vous atteignez avec le même geste, avec ou sans viseur : 0 est le centre, plus grand est plus près du bord. Un nombre plus grand accélère la visée. Un doute ? Gardez la valeur du jeu, souvent 133 ou 1.33, et 178 dans Battlefield 6.',
     unit: 'Un multiplicateur caché dans le fichier de réglages de Siege. Il multiplie la sensibilité de la souris : nombre doublé, vitesse doublée. Si vous n’avez pas modifié le fichier, laissez 0.02.',
     accel:
       'Plus le geste est brusque, plus la caméra va loin, même si la main parcourt la même distance. Le geste est alors difficile à mémoriser. Pour viser avec précision, mettez 0.',

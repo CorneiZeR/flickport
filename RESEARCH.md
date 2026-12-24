@@ -10,8 +10,8 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 | ---------------------------------------------------- | --------- | ----------------------------- | ------------------------------- | --------------------------------------------- | --------------------------------- |
 | CS2, CS:GO, TF2                                      | 0         | 0.022                         | CS2 0.01–8                      | CS 90° at 4:3, TF2 75–90° at 4:3              | high                              |
 | Counter-Strike 1.6                                   | 0         | 0.022                         | 0.2–20 / 0.01                   | 90° at 4:3, cannot be changed                 | high                              |
-| Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0         | 0.0066                        | 0.01–99 or 100 / 0.01           | 60–120° horizontal                            | high                              |
-| MW4                                                  | 0         | 0.0066                        | 0.01–99 / 0.01                  | 60–120°                                       | medium, no separate measurements  |
+| Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0         | 0.0066                        | 0.01–100 / 0.01                 | 60–120° horizontal                            | high                              |
+| MW4                                                  | 0         | 0.0066                        | 0.01–100 / 0.01                 | 60–120°                                       | medium, no separate measurements  |
 | THE FINALS                                           | 0         | 0.001                         | 1–100 / 1                       | 45–100° vertical, does not affect speed       | high                              |
 | BF1, BF4, BFV, BF2042                                | 0.0114592 | 0.00343775                    | 0–100 / 0.1                     | 50–105° vertical                              | high, the 0.1 step has one source |
 | BF6                                                  | 0.002315  | 0.00173623                    | 0–200 / 0.1                     | 85–120° horizontal                            | high                              |
@@ -63,7 +63,38 @@ A full turn keeps cm/360°. Matching at the crosshair multiplies the source spee
 
 ### Vertical mouse speed
 
-Fortnite, Siege and ARC Raiders have a second sensitivity on the same scale. PUBG, Delta Force, BFV, BF2042, BF6 and Call of Duty from MW (2019) on have a multiplier. The ranges of the multipliers are not confirmed. Where a game has neither, the site says that the vertical speed cannot be carried over.
+Fortnite, Siege and ARC Raiders have a second sensitivity on the same scale. PUBG, Delta Force, BFV, BF2042, BF6 and Call of Duty from MW (2019) on have a multiplier. Only the range in Call of Duty, 0.01–4.00, is confirmed, see below. Where a game has neither, the site says that the vertical speed cannot be carried over.
+
+### Limits in Call of Duty
+
+The PC versions write the limits of every setting next to its value, for example `MouseHorizontalSensibility@0 = 8.000000 // 0.010000 to 100.000000`. Files of MWII, MWIII, Black Ops 6 and Black Ops 7, saved between 2024 and 2026, were compared on one computer. All of them agree:
+
+| Setting                                 | Range    | Value in every file |
+| --------------------------------------- | -------- | ------------------- |
+| `MouseHorizontalSensibility`            | 0.01–100 | 8                   |
+| `MouseVerticalSensibility`              | 0.01–4   | 1                   |
+| `ADSSensitivity`, `ADS…ZoomSensitivity` | 0.10–4   | 1                   |
+| `MouseMonitorDistanceCoeff`             | 0–5      | 1.333333            |
+| `MouseAcceleration`, `MouseFilter`      | 0–10     | 0                   |
+| `Fov`                                   | 60–120   | 80.69 or 90         |
+
+Black Ops 7 keeps them in `<account>\g.p.cod25.1.0.l.txt0` under `%LOCALAPPDATA%\Activision\Call of Duty\players`. The older games use `Documents\Call of Duty\players`. The files hold no stick settings. MW (2019), Cold War and MW4 were not checked and use the same limits as an assumption. So does Warzone, which shares the settings menu.
+
+### Defaults in Battlefield 6
+
+`PROFSAVE_profile` and `PROFSAVEbf6mp_profile` in `Documents\Battlefield 6\settings\steam` (`settings` itself without Steam, not checked) list every setting as text. Two files of one player, from November 2025 and December 2026, hold the same aiming values:
+
+| Setting in the file                                          | Value         | In the menu                      |
+| ------------------------------------------------------------ | ------------- | -------------------------------- |
+| `MouseSensitivity`                                           | 0.015         | 20, the file stores it × 0.00075 |
+| `UniformSoldierAiming`, `UniformSoldierAimingCoefficient`    | 1, 1.78       | on, 178                          |
+| `VerticalSoldierStickRatio`, `VerticalSoldierStickZoomRatio` | 0.56, 0.8     | 56, 80                           |
+| `GamepadRightStickDeadzoneCenter`, `…Axis`, `…MaxThreshold`  | 0.08, 0.06, 1 | 8, 6, 100                        |
+| `StickAimingAccelerationAmount`                              | 0.7           | 70                               |
+| `SoldierZoomSensitivity1x00` to `10x00`                      | 1             | 100 for each of the 15 zooms     |
+| `FieldOfViewVertical`                                        | 59            | 90 horizontal at 16:9            |
+
+The site takes them as defaults. [EA](https://help.ea.com/en/articles/battlefield/battlefield-6/pc-and-controller-settings-guide/) recommends the same 178 and 56, and [MP1st](https://mp1st.com/news/battlefield-6-best-settings-consoles-pc-controllers) names 178 as the default. The deadzones come from these files alone. `JoystickSensitivity` is 1.75, and its relation to the menu is not known. The older titles keep 133: `SoldierUniformAimingCoefficient` in a Battlefield 4 file is 1.333333.
 
 ## Settings files
 
@@ -138,9 +169,10 @@ Speed with a sight is `hip speed × k / zoom`, where zoom is the ratio of the ha
 | Siege                               | 50                                                                          | 50      |
 | PUBG                                | `10^(S / 50)`, scaled by the field of view                                  | 50      |
 | Call of Duty, mouse, Relative       | `atan(c × tan(ads / 2)) / atan(c × tan(hip / 2))`, c = 1.33                 | 1.00    |
-| Battlefield                         | the same with c = 1.33, menu value 133                                      | 100     |
+| Battlefield                         | the same with c = 1.33, menu value 133. BF6 1.78 and 178                    | 100     |
 | Call of Duty, controller            | 260 / 90 = 2.89, from the engine values above                               | 1.00    |
 
+- **Common multiplier.** Call of Duty and Battlefield also have one setting for all sights: `ADSSensitivity` next to `ADSLowZoomSensitivity` … `ADSHighZoomSensitivity`, and `SoldierZoomSensitivityAll` next to a value per zoom. The Call of Duty file describes the first as "multiplies mouse sensitivity when aiming down sights with any scope" and the others the same way for their own scopes. Guides for Battlefield 6 [set the common one to 82 and every zoom to 100](https://prodigygamers.com/2025/10/13/battlefield-6-best-infantry-controller-settings-ps-xbox-pc/). The site multiplies both. That they multiply is read from these descriptions, not measured. Stick settings follow the same rule as an assumption.
 - Scopes on the range follow the live game. Besides the zooms in its menu these are [5x and 10x in Halo Infinite](https://giantbomb.com/wiki/Games/Halo_Infinite), [4x to 16x in Rust](https://wiki.rustclash.com/item/variable-zoom-scope), [8x in THE FINALS](https://www.thefinals.wiki/wiki/Sights), [5.66x in ARC Raiders](https://wzstats.gg/arc-raiders/wiki/items/blueprints/osprey-blueprint), [up to 12x in Call of Duty](https://callofduty.fandom.com/wiki/VMF_Variable_Scope), 2x and 4x in Fortnite and [3x to 10x in Tarkov](https://escapefromtarkov.fandom.com/wiki/KMZ_1P69_3-10x_riflescope). BF3, Destiny 2, Hunt, Delta Force, Deadlock, Quake Live and Black Ops 4 use a common 2x, 4x, 6x, 8x set because no list was found.
 - **Pistols.** CS2, CS:GO, Counter-Strike 1.6, VALORANT, TF2, Overwatch, Marvel Rivals and Quake Live have no sights on ordinary pistols, so the range does not aim there. [VALORANT data](https://valorant.gs/weapons/sheriff/) lists no such mode for any of the Sheriff, Ghost, Frenzy, Bandit or Shorty.
 - **Call of Duty pistols.** Weapon files of [CoD4](https://github.com/dan2k3k4/bp-cod4) and of [a Modern Warfare 2 remaster mod](https://github.com/S3RAPH-1M/H2M-GSC-Dump) set `adsZoomFov` to 65 for ordinary pistols, 55 for the Glock 18, TMP, PP2000 and SMGs, 40 to 50 for assault rifles. It is an absolute 4:3 angle, and 65 equals 80.7 at 16:9. With an Independent field of view a pistol therefore zooms 2.04x at 120. Current titles do not publish theirs, and players see a slight zoom at any setting. The range uses at least 1.22x, the ratio of 65 to 55. This minimum is an estimate.
@@ -186,7 +218,7 @@ The range follows the same idea but is weaker on purpose: 0.82 from the hip, 0.7
 
 ## Not covered yet
 
-- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves and boosts while aiming outside THE FINALS, gyro aiming and aim assist strength in THE FINALS, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch, Slope Scale in Call of Duty.
+- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves, vertical ratios and boosts while aiming outside THE FINALS, gyro aiming and aim assist strength in THE FINALS, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch, Slope Scale in Call of Duty.
 - Aiming multipliers in ARC Raiders, Halo Infinite, Tarkov, Hunt, Deadlock, Quake Live, BF3, Black Ops 4, Marathon, WARDOGS, Titanfall 2 and Insurgency: Sandstorm. On a controller also in Apex Legends.
 - Legacy ADS sensitivity in Call of Duty and Battlefield with Uniform Soldier Aiming off.
 - Confirmed mouse scale maximums in Destiny 2, Apex, MW (2019), Cold War and BO4.

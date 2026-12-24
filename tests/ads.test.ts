@@ -40,7 +40,34 @@ test('Monitor distance coefficient', () => {
   // The same coefficient and field of view give the same menu value.
   const cod = profile('wz')
   cod.fov = 90
+  cod.coefficient = 1.78
   close(convertAds(cod, profile('bf6'), 'mouse', 1, 1)['4'], 100, 1)
+})
+test('Battlefield 6 starts with the values of a new profile and has every zoom of its menu', () => {
+  const { coefficient, ratio, inner, axial, outer } = profile('bf6')
+  assert.deepEqual([coefficient, ratio, inner, axial, outer], [178, 56, 8, 6, 100])
+  assert.equal(profile('bfV').coefficient, 133)
+  const zooms = adsLaw('bf6', 'pad')!.keys.map(({ key }) => Number(key))
+  assert.deepEqual(zooms, [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 4.5, 5, 6, 7, 8, 10])
+})
+test('The common multiplier acts on every zoom and is taken out of the result', () => {
+  for (const [id, value] of [
+    ['bo7', 0.8],
+    ['bf6', 80],
+  ] as const)
+    for (const mode of ['mouse', 'pad'] as const) {
+      const law = adsLaw(id, mode)!
+      const p = profile(id)
+      const before = law.stops.map((s) => adsFactor(p, law, s, 5))
+      const plain = convertAds(profile('r6'), p, mode, 5, 5)
+      p.zoomAll = value
+      law.stops.forEach((s, i) => close(adsFactor(p, law, s, 5), before[i] * 0.8))
+      const result = convertAds(profile('r6'), p, mode, 5, 5)
+      for (const { key, max } of law.keys)
+        close(result[key], Math.min(max, plain[key] / 0.8), law.step * 1.2)
+      // Back to the same game with the multiplier at its default.
+      assert.equal(convertAds(p, profile(id), mode, 5, 5)['4'], law.value * 0.8)
+    }
 })
 test('Going to another game and back keeps every multiplier', () => {
   const from = { ...profile('wz'), ads: { 1: 0.9, 2: 0.8, 4: 1.1, 6: 1, 8: 1.2, 10: 0.7 } }

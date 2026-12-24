@@ -138,6 +138,7 @@ const en = {
   adsNone:
     'The aiming formula of this game is not published. On the range the speed at the crosshair stays the same as from the hip.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'All zooms together',
   adsFov: 'Field of view with a sight',
   independent: 'Independent',
   affected: 'Affected',
@@ -277,10 +278,12 @@ const en = {
     ads: 'Camera speed while you look through a sight. A higher number is faster. Each zoom (1x, 2x, 4x) can have its own value. Never changed it in the game? Leave it alone here too.',
     focal:
       'Whether a stronger scope slows the camera down to match its zoom. Set it as in the game, separately for the mouse and the controller. On is the usual choice.',
+    zoomAll:
+      'The common multiplier for all sights: ADS Sensitivity Multiplier in Call of Duty, Zoom Aim Sensitivity in Battlefield. It multiplies the value of every zoom above. Never changed it in the game? Leave it alone here too.',
     adsFov:
       'What you see through a sight when you change the field of view. Independent: the sight always shows the same. Affected: the wider your normal view, the wider the view through the sight. Use your in-game value.',
     coefficient:
-      'Works only while aiming through a sight and does not change normal speed. It is not the distance to your monitor or its size. It picks the spot on the screen that takes the same hand movement to reach with and without a sight: 0 is the center, higher is closer to the edge. A higher number makes aiming faster. Not sure? Keep the in-game value, usually 133 or 1.33.',
+      'Works only while aiming through a sight and does not change normal speed. It is not the distance to your monitor or its size. It picks the spot on the screen that takes the same hand movement to reach with and without a sight: 0 is the center, higher is closer to the edge. A higher number makes aiming faster. Not sure? Keep the in-game value, usually 133 or 1.33, and 178 in Battlefield 6.',
     unit: 'A hidden multiplier in the Siege settings file. It multiplies mouse sensitivity: twice the number, twice the speed. If you never edited the file, keep 0.02.',
     accel:
       'The faster you flick the mouse, the farther the camera goes, even if your hand covers the same distance. That makes movements hard to memorize. For precise aim, set 0.',

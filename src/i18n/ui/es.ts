@@ -138,6 +138,7 @@ const es: Ui = {
   adsNone:
     'La fórmula de apuntado de este juego no está publicada. En el campo de tiro, la velocidad en la mira es la misma que sin apuntar.',
   focal: 'Focal Length Sensitivity Scaling',
+  zoomAll: 'Todas las miras a la vez',
   adsFov: 'Campo de visión al apuntar',
   independent: 'Independiente',
   affected: 'Afectado',
@@ -282,10 +283,12 @@ const es: Ui = {
     ads: 'Velocidad de la cámara al apuntar con la mira. Un número mayor es más rápido. Cada aumento (1x, 2x, 4x) puede tener su valor. ¿No lo has cambiado en el juego? Tampoco lo toques aquí.',
     focal:
       'Si una mira con más aumento frena la cámara según su zoom. Ponlo como en el juego, por separado para el ratón y el mando. Lo normal es activado.',
+    zoomAll:
+      'El multiplicador común de todas las miras: ADS Sensitivity Multiplier en Call of Duty, Zoom Aim Sensitivity en Battlefield. Multiplica el valor de cada aumento de arriba. ¿No lo has cambiado en el juego? Déjalo igual aquí.',
     adsFov:
       'Qué se ve por la mira si cambias el campo de visión. Independiente: la mira siempre muestra lo mismo. Afectado: cuanto más amplia es la vista normal, más amplia es la de la mira. Pon lo mismo que en el juego.',
     coefficient:
-      'Solo funciona al apuntar con la mira y no cambia la velocidad normal. No es la distancia al monitor ni su tamaño. Elige el punto de la pantalla al que llegas con el mismo movimiento de la mano con y sin mira: 0 es el centro y un número mayor está más cerca del borde. Un número mayor acelera la cámara al apuntar. ¿Dudas? Deja el valor del juego, normalmente 133 o 1.33.',
+      'Solo funciona al apuntar con la mira y no cambia la velocidad normal. No es la distancia al monitor ni su tamaño. Elige el punto de la pantalla al que llegas con el mismo movimiento de la mano con y sin mira: 0 es el centro y un número mayor está más cerca del borde. Un número mayor acelera la cámara al apuntar. ¿Dudas? Deja el valor del juego, normalmente 133 o 1.33, y 178 en Battlefield 6.',
     unit: 'Un multiplicador oculto del archivo de ajustes de Siege. Multiplica la sensibilidad del ratón: el doble de número, el doble de velocidad. Si no has tocado el archivo, deja 0.02.',
     accel:
       'Cuanto más brusco mueves el ratón, más lejos va la cámara, aunque la mano recorra lo mismo. Así cuesta memorizar el movimiento. Para apuntar con precisión, pon 0.',
