@@ -31,6 +31,12 @@ const saved: Record<string, string> = {
   'Controls.Gamepad.LookBoostVertical': '0.0',
   'Controls.Gamepad.LookBoostTime': '0.5',
   'Controls.Gamepad.LookAcceleration': '0.0',
+  'Controls.Gamepad.ZoomLookBoostHorizontal': '35.0',
+  'Controls.Gamepad.ZoomLookBoostVertical': '25.0',
+  'Controls.Gamepad.ZoomLookBoostTIme': '0.8',
+  'Controls.Gamepad.ZoomSensitivity': '0.55',
+  'Controls.Gamepad.ScopedZoomSensitivity': '1.5',
+  'Controls.Gamepad.FocalLengthSensitivityScaling': 'false',
 }
 const save = (changes: Record<string, string | undefined> = {}) =>
   file(
@@ -55,7 +61,7 @@ test('THE FINALS: the file name tells the store', () => {
 test('THE FINALS: mouse settings', () => {
   assert.deepEqual(finals.read(save(), 'mouse'), {
     sens: 42,
-    profile: { fov: 90, ads: { ads: 85, scoped: 60 } },
+    profile: { fov: 90, ads: { ads: 85, scoped: 60 }, focal: true },
     check: [],
   })
 })
@@ -63,7 +69,20 @@ test('THE FINALS: controller settings', () => {
   assert.deepEqual(finals.read(save(), 'pad'), {
     sens: 350,
     y: 300,
-    profile: { curve: 'linear', inner: 7, boost: 220, boostY: 0, ramp: 0.5, acceleration: 0 },
+    profile: {
+      fov: 90,
+      curve: 'linear',
+      inner: 7,
+      boost: 220,
+      boostY: 0,
+      ramp: 0.5,
+      zoomBoost: 35,
+      zoomBoostY: 25,
+      zoomRamp: 0.8,
+      ads: { ads: 55, scoped: 150 },
+      focal: false,
+      acceleration: 0,
+    },
     check: [],
   })
 })
@@ -72,15 +91,19 @@ test('values that cannot be carried over exactly are reported', () => {
     save({
       'Controls.MouseSensitivity': '42.4',
       'Camera.FOV': undefined,
-      'Controls.Mouse.FocalLengthSensitivityScaling': 'false',
+      'Controls.MouseScopedZoomSensitivity': '2.5',
+      'Controls.Mouse.FocalLengthSensitivityScaling': undefined,
     }),
     'mouse',
   )!
   assert.equal(mouse.sens, 42)
   assert.equal(mouse.profile.fov, undefined)
+  assert.equal(mouse.profile.focal, undefined)
+  assert.deepEqual(mouse.profile.ads, { ads: 85, scoped: 200 })
   assert.deepEqual(mouse.check, [
     'Mouse Look Sensitivity',
     'Field of View',
+    'Mouse Scoped Zoom Sensitivity',
     'Mouse Focal Length Sensitivity Scaling',
   ])
   const pad = finals.read(
@@ -88,6 +111,7 @@ test('values that cannot be carried over exactly are reported', () => {
       'Controls.Gamepad.LookSensitivityHorizontal': '9000.0',
       'Controls.Gamepad.ResponseCurve': 'EGamepadInputResponseCurve::New',
       'Controls.Gamepad.LookAcceleration': '0.5',
+      'Controls.Gamepad.ZoomLookBoostTIme': undefined,
     }),
     'pad',
   )!
@@ -97,8 +121,17 @@ test('values that cannot be carried over exactly are reported', () => {
   assert.deepEqual(pad.check, [
     'Look Sensitivity Horizontal',
     'Look Response Curve',
+    'Zoom Look Boost Ramp-up Time',
     'Look Acceleration',
   ])
+})
+test('THE FINALS: the scaling switch of each device is read separately', () => {
+  const data = save({
+    'Controls.Mouse.FocalLengthSensitivityScaling': 'false',
+    'Controls.Gamepad.FocalLengthSensitivityScaling': 'true',
+  })
+  assert.equal(finals.read(data, 'mouse')!.profile.focal, false)
+  assert.equal(finals.read(data, 'pad')!.profile.focal, true)
 })
 test('a file without the sensitivity or of another format is refused', () => {
   assert.equal(finals.read(save({ 'Controls.MouseSensitivity': undefined }), 'mouse'), null)

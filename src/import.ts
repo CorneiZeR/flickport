@@ -65,37 +65,47 @@ function readFinals(data: ArrayBuffer, mode: Mode): Loaded | null {
     return value
   }
   const result: Partial<Profile> = {}
-  const set = (name: 'fov' | 'inner' | 'boost' | 'boostY' | 'ramp', value: number | undefined) => {
+  type Field = 'fov' | 'inner' | 'boost' | 'boostY' | 'ramp' | 'zoomBoost' | 'zoomBoostY' | 'zoomRamp'
+  const set = (name: Field, value: number | undefined) => {
     if (value !== undefined) result[name] = value
   }
+  // Aiming settings have the same names for both devices, apart from the beginning. The labels
+  // follow the menu of the game.
+  const aiming = (zoom: string, scoped: string, scaling: string, device: string) => {
+    const law = adsLaw('finals', mode)!
+    result.ads = {}
+    for (const [key, name, label] of [
+      ['ads', zoom, device + 'Zoom Sensitivity'],
+      ['scoped', scoped, device + 'Scoped Zoom Sensitivity'],
+    ]) {
+      // A setting may have its own limits.
+      const value = number(name, label, { ...law, ...law.keys.find((k) => k.key === key) }, 100)
+      if (value !== undefined) result.ads[key] = value
+    }
+    const focal = options.get(scaling)
+    if (focal === 'true' || focal === 'false') result.focal = focal === 'true'
+    else check.push(device + 'Focal Length Sensitivity Scaling')
+  }
+  const camera = () =>
+    set('fov', number('Camera.FOV', 'Field of View', { ...cameraMenu('finals')!, step: 1 }))
   const scale = limits(profile('finals'), mode)
   if (mode === 'mouse') {
     const sens = number('Controls.MouseSensitivity', 'Mouse Look Sensitivity', scale)
     if (sens === undefined) return null
-    set('fov', number('Camera.FOV', 'Field of View', { ...cameraMenu('finals')!, step: 1 }))
-    const law = adsLaw('finals', 'mouse')!
-    // A setting may have its own limits.
-    const range = (key: string) => ({ ...law, ...law.keys.find((k) => k.key === key) })
-    const ads = number('Controls.MouseZoomSensitivity', 'Mouse Zoom Sensitivity', range('ads'), 100)
-    const scoped = number(
+    camera()
+    aiming(
+      'Controls.MouseZoomSensitivity',
       'Controls.MouseScopedZoomSensitivity',
-      'Mouse Scoped Zoom Sensitivity',
-      range('scoped'),
-      100,
+      'Controls.Mouse.FocalLengthSensitivityScaling',
+      'Mouse ',
     )
-    result.ads = {
-      ...(ads === undefined ? {} : { ads }),
-      ...(scoped === undefined ? {} : { scoped }),
-    }
-    // The aiming formula on the site holds only with the scaling on.
-    if (options.get('Controls.Mouse.FocalLengthSensitivityScaling') !== 'true')
-      check.push('Mouse Focal Length Sensitivity Scaling')
     return { sens, profile: result, check }
   }
   const pad = 'Controls.Gamepad.'
   const sens = number(pad + 'LookSensitivityHorizontal', 'Look Sensitivity Horizontal', scale)
   const y = number(pad + 'LookSensitivityVertical', 'Look Sensitivity Vertical', scale)
   if (sens === undefined || y === undefined) return null
+  camera()
   const curve =
     finalsCurves[
       options
@@ -106,13 +116,24 @@ function readFinals(data: ArrayBuffer, mode: Mode): Loaded | null {
   if (curve) result.curve = curve
   else check.push('Look Response Curve')
   const boost = { min: 0, max: boostMax('finals'), step: 1 }
+  const ramp = { min: 0, max: 5, step: 0.1 }
   set(
     'inner',
     number(pad + 'RightDeadzoneInner', 'Right Stick Inner Deadzone', { min: 0, max: 95, step: 1 }),
   )
   set('boost', number(pad + 'LookBoostHorizontal', 'Look Boost Horizontal', boost))
   set('boostY', number(pad + 'LookBoostVertical', 'Look Boost Vertical', boost))
-  set('ramp', number(pad + 'LookBoostTime', 'Look Boost Ramp-up Time', { min: 0, max: 5, step: 0.1 }))
+  set('ramp', number(pad + 'LookBoostTime', 'Look Boost Ramp-up Time', ramp))
+  set('zoomBoost', number(pad + 'ZoomLookBoostHorizontal', 'Zoom Look Boost Horizontal', boost))
+  set('zoomBoostY', number(pad + 'ZoomLookBoostVertical', 'Zoom Look Boost Vertical', boost))
+  // The game itself spells the name this way.
+  set('zoomRamp', number(pad + 'ZoomLookBoostTIme', 'Zoom Look Boost Ramp-up Time', ramp))
+  aiming(
+    pad + 'ZoomSensitivity',
+    pad + 'ScopedZoomSensitivity',
+    pad + 'FocalLengthSensitivityScaling',
+    '',
+  )
   // Only zero has been seen in a file, so the unit of other values is not known.
   if (parseFloat(options.get(pad + 'LookAcceleration') ?? '') === 0) result.acceleration = 0
   else check.push('Look Acceleration')

@@ -74,6 +74,7 @@ A browser cannot open a folder by itself, so the visitor picks the files. Chrome
 - Both versions write to `%LOCALAPPDATA%\Discovery\Saved\SaveGames`. Steam uses `EmbarkOptionSaveGame.sav`, the Xbox app version `EmbarkOptionSaveGame_<account number>.sav`. Files ending in `_PreUpgrade` are older copies.
 - The format is an Unreal save (`GVAS`) with one map from `GameplayOption.*` names to text.
 - Mouse and controller sensitivity, boost, deadzone and field of view are stored as plain numbers. Zoom sensitivity is a share: 1.5 is 150%.
+- The controller keeps its own zoom sensitivities, boosts while aiming and focal length scaling. The ramp-up time while aiming is spelled `ZoomLookBoostTIme` in the file.
 - `LookAcceleration` was 0 in every file, so the unit of other values is not known and the site asks to check it.
 - `GameUserSettings.ini` in `Saved\Config\WindowsClient` and `WinGDKClient` holds only graphics settings.
 
