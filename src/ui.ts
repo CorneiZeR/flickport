@@ -396,7 +396,7 @@ function options(p: Profile, mode: Mode, side: string, sens: number) {
       }${axis}${p.id === 'delta' ? field(t.mouseX, 'horizontal', 0.01, 6, '', '0.01') : ''}
         ${
           cod
-            ? field(t.accel, 'accel', 0, 100, '', '0.01') +
+            ? field(t.accel, 'accel', 0, 10, '', '0.01') +
               field(t.filtering, 'filtering', 0, 10) +
               (p.id === 'bo4'
                 ? ''

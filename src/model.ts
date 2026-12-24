@@ -81,7 +81,6 @@ for (const [id, title, legacy] of [
     0.0066,
     {
       fov: id.startsWith('bo') ? 90 : 80,
-      max: ['bocw', 'bo4', 'mw'].includes(id) ? 100 : 99,
       step: 0.01,
       trust: id === 'mw4' ? 'medium' : 'high',
       pad: id === 'bocw' || id === 'bo4' ? 'other' : legacy ? 'legacy' : 'modern',
@@ -273,6 +272,8 @@ export function restore({
   const old = saved.vertical === undefined && corrected.includes(saved.id)
   // The boost of THE FINALS used to start at 0. A value matched by hand stays.
   const unboosted = saved.zoomBoost === undefined && !saved.boost && saved.auto !== false
+  // Mouse Acceleration used to go up to 100 on the site, the games stop at 10.
+  if (saved.accel) saved.accel = Math.min(saved.accel, 10)
   return {
     ...fresh,
     ...saved,

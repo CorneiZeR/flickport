@@ -185,7 +185,7 @@ const codStops = [1, 2, 4, 6, 8, 12].map((zoom, i) => ({
   label: names[i],
   key: String(Math.min(zoom, 10)),
 }))
-const cod = law(codStops, 1, [0.01, 4, 0.01], { kind: 'distance' })
+const cod = law(codStops, 1, [0.1, 4, 0.01], { kind: 'distance' })
 // aim_turnrate_yaw is 260 from the hip and aim_turnrate_yaw_ads is 90 with a sight.
 const codPad = law(
   codStops.map((s) => ({ ...s, match: 260 / 90 })),

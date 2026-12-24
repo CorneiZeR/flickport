@@ -10,8 +10,8 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 | ---------------------------------------------------- | --------- | ----------------------------- | ------------------------------- | --------------------------------------------- | --------------------------------- |
 | CS2, CS:GO, TF2                                      | 0         | 0.022                         | CS2 0.01–8                      | CS 90° at 4:3, TF2 75–90° at 4:3              | high                              |
 | Counter-Strike 1.6                                   | 0         | 0.022                         | 0.2–20 / 0.01                   | 90° at 4:3, cannot be changed                 | high                              |
-| Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0         | 0.0066                        | 0.01–99 or 100 / 0.01           | 60–120° horizontal                            | high                              |
-| MW4                                                  | 0         | 0.0066                        | 0.01–99 / 0.01                  | 60–120°                                       | medium, no separate measurements  |
+| Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0         | 0.0066                        | 0.01–100 / 0.01                 | 60–120° horizontal                            | high                              |
+| MW4                                                  | 0         | 0.0066                        | 0.01–100 / 0.01                 | 60–120°                                       | medium, no separate measurements  |
 | THE FINALS                                           | 0         | 0.001                         | 1–100 / 1                       | 45–100° vertical, does not affect speed       | high                              |
 | BF1, BF4, BFV, BF2042                                | 0.0114592 | 0.00343775                    | 0–100 / 0.1                     | 50–105° vertical                              | high, the 0.1 step has one source |
 | BF6                                                  | 0.002315  | 0.00173623                    | 0–200 / 0.1                     | 85–120° horizontal                            | high                              |
@@ -63,7 +63,22 @@ A full turn keeps cm/360°. Matching at the crosshair multiplies the source spee
 
 ### Vertical mouse speed
 
-Fortnite, Siege and ARC Raiders have a second sensitivity on the same scale. PUBG, Delta Force, BFV, BF2042, BF6 and Call of Duty from MW (2019) on have a multiplier. The ranges of the multipliers are not confirmed. Where a game has neither, the site says that the vertical speed cannot be carried over.
+Fortnite, Siege and ARC Raiders have a second sensitivity on the same scale. PUBG, Delta Force, BFV, BF2042, BF6 and Call of Duty from MW (2019) on have a multiplier. Only the range in Call of Duty, 0.01–4.00, is confirmed, see below. Where a game has neither, the site says that the vertical speed cannot be carried over.
+
+### Limits in Call of Duty
+
+The PC versions write the limits of every setting next to its value, for example `MouseHorizontalSensibility@0 = 8.000000 // 0.010000 to 100.000000`. Files of MWII, MWIII, Black Ops 6 and Black Ops 7, saved between 2024 and 2026, were compared on one computer. All of them agree:
+
+| Setting                                 | Range    | Value in every file |
+| --------------------------------------- | -------- | ------------------- |
+| `MouseHorizontalSensibility`            | 0.01–100 | 8                   |
+| `MouseVerticalSensibility`              | 0.01–4   | 1                   |
+| `ADSSensitivity`, `ADS…ZoomSensitivity` | 0.10–4   | 1                   |
+| `MouseMonitorDistanceCoeff`             | 0–5      | 1.333333            |
+| `MouseAcceleration`, `MouseFilter`      | 0–10     | 0                   |
+| `Fov`                                   | 60–120   | 80.69 or 90         |
+
+Black Ops 7 keeps them in `<account>\g.p.cod25.1.0.l.txt0` under `%LOCALAPPDATA%\Activision\Call of Duty\players`. The older games use `Documents\Call of Duty\players`. The files hold no stick settings. MW (2019), Cold War and MW4 were not checked and use the same limits as an assumption. So does Warzone, which shares the settings menu.
 
 ## Controller
 
