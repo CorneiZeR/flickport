@@ -125,6 +125,7 @@ test('Controller scale conversions work in both directions', () => {
 })
 test('Stick dead zone, radial response, ramp and diagonal clamp', () => {
   const p = profile('bf6')
+  p.axial = 0
   p.inner = 10
   p.outer = 90
   p.acceleration = 100
@@ -252,7 +253,7 @@ test('THE FINALS boosts and Battlefield axial deadzone affect simulation', () =>
 })
 test('Battlefield 6 turns as far as in the side-by-side test from issue 1', () => {
   const p = profile('bf6')
-  Object.assign(p, { inner: 5, acceleration: 70 })
+  Object.assign(p, { inner: 5, axial: 0, acceleration: 70 })
   const turned = (time: number) => {
     const dt = 1 / 240
     let angle = 0,
