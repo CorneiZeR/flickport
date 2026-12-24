@@ -430,6 +430,7 @@ function controls() {
         ? t.padReady
         : t.padWaiting
   $('field').classList.toggle('running', active)
+  $('field').classList.toggle('captured', active && mouse)
   // The keyboard key is useless with a controller in the hands.
   $('swapKey').textContent = !mouse && padName ? names.change : 'E'
 }
@@ -496,8 +497,16 @@ function expand() {
   $('expand').innerHTML = icon(expanded ? 'Shrink' : 'Expand', 18)
   $('expand').title = expanded ? t.collapse : t.fullscreen
   $('expand').setAttribute('aria-label', $('expand').title)
+  // Without the Fullscreen API, as on an iPhone, the range still fills the window.
+  // The whole page goes full screen, because dialogs and messages are outside the range.
+  if (expanded) document.documentElement.requestFullscreen?.().catch(() => {})
+  else if (document.fullscreenElement) void document.exitFullscreen()
 }
 $('expand').onclick = expand
+// The browser leaves full screen on Escape by itself, without a key event.
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement === expanded) expand()
+})
 $('swap').onclick = () => {
   const data = pair()
   const upright = mode === 'mouse' ? mouseY(data).live : 1

@@ -183,6 +183,19 @@ try {
   near(shown.shape, 4 / 3)
   near(shown.buffer, 4 / 3)
   assert.ok(shown.label && shown.bars)
+  // Full screen uses the whole screen, and the controls take no height from the picture.
+  const covers = () =>
+    page.evaluate(() => {
+      const box = document.querySelector('#field').getBoundingClientRect()
+      const monitor = document.querySelector('#monitor')
+      return {
+        full: !!document.fullscreenElement,
+        gaps: [box.x, box.y, innerWidth - box.right, innerHeight - box.bottom],
+        // The monitor keeps its shape, so it touches two edges of a screen of another shape.
+        free: Math.min(innerWidth - monitor.clientWidth, innerHeight - monitor.clientHeight),
+      }
+    })
+  assert.deepEqual(await covers(), { full: true, gaps: [0, 0, 0, 0], free: 0 })
   // The support button stays on top in the corner and covers no controls.
   const corner = () =>
     page.evaluate(() => {
@@ -208,7 +221,14 @@ try {
     place.top && !place.covered && place.right <= 40 && place.bottom <= 24,
     JSON.stringify(place),
   )
+  // The browser leaves full screen by itself, and the page follows.
+  await page.evaluate(() => document.exitFullscreen())
+  await get('.expanded').waitFor({ state: 'detached' })
+  await get('#expand').click()
+  await page.waitForFunction(() => document.fullscreenElement)
   await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.fullscreenElement)
+  assert.equal(await get('.expanded').count(), 0)
   await get('#mouse').click()
   // Changing DPI after two-point calibration must invalidate measured centimetres.
   await get('#from [data-advanced]').click()
