@@ -215,7 +215,11 @@ const de: Ui = {
     'Am Ziel wird der Stick etwas langsamer. Schalte sie aus, um die reine Stickgeschwindigkeit zu vergleichen.',
   load: {
     title: 'Aus dem Spiel laden',
-    how: 'Kopiere diesen Pfad. Klicke auf die Schaltfläche unten, füge den Pfad in das Feld „Dateiname“ ein und drücke Enter. Markiere dann alle Dateien mit Strg+A. Die Seite findet die richtigen, für Steam und Xbox.',
+    how: 'Kopiere diesen Pfad. Klicke auf die Schaltfläche unten, füge den Pfad in das Feld „Dateiname“ ein und drücke Enter. Markiere dann alle Dateien mit Strg+A. Die Seite findet die richtigen.',
+    inside: (path: string) =>
+      `Die Dateien liegen in diesem Ordner unter ${path}. Öffne diesen Ordner zuerst oder ziehe ihn hierher.`,
+    account: 'ID steht für einen Ordner mit einer langen Nummer.',
+    documents: 'Nicht da? Windows legt Dokumente manchmal in OneDrive ab.',
     local: 'Die Dateien werden in deinem Browser gelesen und nirgendwohin gesendet.',
     choose: 'Dateien auswählen',
     drop: 'oder Dateien oder den ganzen Ordner hier ablegen',

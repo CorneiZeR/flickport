@@ -213,7 +213,11 @@ const es: Ui = {
     'El stick se frena un poco sobre el objetivo. Desactívala para comparar solo la velocidad del stick.',
   load: {
     title: 'Cargar desde el juego',
-    how: 'Copia esta ruta. Pulsa el botón de abajo, pega la ruta en el campo «Nombre» y pulsa Intro. Después selecciona todos los archivos con Ctrl+A. El sitio elige los correctos, de Steam y de Xbox.',
+    how: 'Copia esta ruta. Pulsa el botón de abajo, pega la ruta en el campo «Nombre» y pulsa Intro. Después selecciona todos los archivos con Ctrl+A. El sitio elige los correctos.',
+    inside: (path: string) =>
+      `Los archivos están en ${path}, dentro de esta carpeta. Abre primero esa carpeta o arrástrala aquí.`,
+    account: 'ID es una carpeta con un número largo.',
+    documents: '¿No está? Windows puede guardar Documentos dentro de OneDrive.',
     local: 'Los archivos se leen en tu navegador y no se envían a ninguna parte.',
     choose: 'Elegir archivos',
     drop: 'o suelta aquí los archivos o la carpeta entera',

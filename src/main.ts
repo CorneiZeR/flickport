@@ -720,7 +720,7 @@ function pick(side: (typeof sides)[number]) {
 }
 function applyLoaded({ sens, y, profile: values, check }: Loaded) {
   const data = pair()
-  data.sens = sens
+  if (sens !== undefined) data.sens = sens
   if (y !== undefined) data.y = y
   // Own mouse measurements belong to one field of view.
   if (values.fov !== undefined && values.fov !== data.from.fov) data.from.measured = false
@@ -735,11 +735,13 @@ function applyLoaded({ sens, y, profile: values, check }: Loaded) {
   }
 }
 function loadDialog() {
-  const { folder, owner, read } = gameFiles(pair().from.id)!
+  const { folder, inside, owner, read } = gameFiles(pair().from.id, mode)!
   dialog(
     t.load.title,
     `<p>${t.load.how}</p>
     <div class="input path"><code>${folder}</code><button id="copyPath" class="copy" aria-label="${t.copy}" title="${t.copy}">${icon('Copy', 17)}</button></div>
+    ${inside ? `<p>${t.load.inside(`<code>${inside}</code>`)}${inside.startsWith('ID') ? ' ' + t.load.account : ''}</p>` : ''}
+    ${folder.includes('Documents') ? `<p>${t.load.documents}</p>` : ''}
     <div class="drop" id="drop"><label class="primary">${t.load.choose}<input id="files" type="file" multiple></label><span>${t.load.drop}</span></div>
     <div id="found" role="status"></div>
     <p>${t.load.local}</p>`,
@@ -766,18 +768,20 @@ function loadDialog() {
       if (loaded) found.push({ file, store, loaded })
     }
     if (!box.isConnected) return
-    if (found.length === 1) {
+    found.sort((a, b) => b.file.lastModified - a.file.lastModified)
+    // Games keep copies. There is nothing to choose between when they say the same.
+    const [first, ...rest] = found.map(({ loaded }) => JSON.stringify(loaded))
+    if (first && rest.every((other) => other === first)) {
       applyLoaded(found[0].loaded)
       return
     }
-    found.sort((a, b) => b.file.lastModified - a.file.lastModified)
     const time = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short' })
     box.innerHTML = found.length
       ? `<h3>${t.load.which}</h3>` +
         found
           .map(
             ({ file, store, loaded: { sens, y } }, i) =>
-              `<button data-found="${i}"><b>${store}</b><span>${t.sens}: ${y === undefined ? sens : sens + ' / ' + y}</span><small>${time.format(file.lastModified)}</small></button>`,
+              `<button data-found="${i}"><b>${store}</b><span>${sens === undefined ? file.name : `${t.sens}: ${y === undefined ? sens : sens + ' / ' + y}`}</span><small>${time.format(file.lastModified)}</small></button>`,
           )
           .join('')
       : `<p>${t.load.none}</p>`
