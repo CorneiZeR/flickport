@@ -34,8 +34,18 @@ const zh: Ui = {
 
   from: '原游戏',
   to: '目标游戏',
-  aspect: '屏幕比例',
+  resolution: '分辨率',
+  format: '屏幕比例',
+  own: '自定义',
+  width: '宽度',
+  height: '高度',
+  scaling: '缩放方式',
   stretched: '拉伸',
+  bars: '黑边',
+  wholeScreen: '铺满屏幕',
+  noStretch: 'VALORANT 会铺满屏幕，但不会拉伸游戏世界。',
+  pictureNote:
+    '请与游戏保持一致。分辨率只影响清晰度，屏幕比例也不会改变转一整圈所需的鼠标距离。但拉伸后的画面水平移动更快：在 16:9 显示器上使用 4:3 约快 33%。保留黑边则不会。全屏只会放大靶场，不会改变分辨率和比例。',
   fov: '游戏内视野',
   rotation: '摇杆旋转',
   curve: '响应曲线',
@@ -74,6 +84,9 @@ const zh: Ui = {
   boost: '水平增强',
   boostY: '垂直增强',
   ramp: '加速时间',
+  zoomBoost: '瞄准时水平增强',
+  zoomBoostY: '瞄准时垂直增强',
+  zoomRamp: '瞄准时加速时间',
   graph: '摇杆响应',
   rightStick: '右摇杆',
   response: '响应',
@@ -118,6 +131,7 @@ const zh: Ui = {
   wheel: '滚轮',
   ads: '瞄准时的倍率',
   adsNone: '该游戏的瞄准公式尚未公开。靶场中准星处的速度与腰射相同。',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: '瞄准视野',
   independent: '独立',
   affected: '受影响',
@@ -242,11 +256,10 @@ const zh: Ui = {
     y: '同样的设置，用于上下看。数字越大，镜头上下移动越快。',
     dpi: '鼠标本身的灵敏程度。手移动同样的距离，1600 DPI 时光标走的距离是 800 时的两倍。可在鼠标软件或厂商网站查看。',
     fov: '你能看到周围多大的范围。数字越大，两侧看到的越多，但物体显得更小。多数游戏中它不影响转动速度。请与游戏保持一致。',
-    aspect:
-      '画面的形状。16:9 最常见。4:3 和 16:10 在这里会拉伸到整个屏幕，所以物体看起来更宽。请与游戏保持一致。',
     curve:
       '推动摇杆时镜头如何反应。线性：推一半，速度就是一半。其他曲线在轻推时通常转得更慢，更容易瞄准。请选择与游戏相同的曲线。',
     ads: '开镜时镜头的速度。数字越大越快。每种倍率（1x、2x、4x）可以有自己的数值。游戏里没改过？这里也不用改。',
+    focal: '高倍镜是否会按倍率降低镜头速度。请与游戏保持一致，鼠标和手柄分别设置。通常为开启。',
     adsFov:
       '改变视野后，瞄准镜里看到的范围。独立：镜内始终一样。受影响：平时视野越宽，镜内也越宽。请与游戏保持一致。',
     coefficient:
@@ -279,7 +292,7 @@ const zh: Ui = {
   notes: {
     cod: '瞄准倍率按 ADS 灵敏度类型 Relative 计算。使用 Legacy 时瞄具不会匹配。',
     uni: '瞄准倍率按开启 Uniform Soldier Aiming 计算。',
-    finals: '请开启 Mouse Focal Length Sensitivity Scaling，瞄准倍率按此模式计算。',
+    finals: '请将此处的 Focal Length Sensitivity Scaling 设为与游戏一致，它会影响瞄准倍率的换算。',
     destiny: '请在游戏设置中关闭 Mouse Smoothing。',
     delta: '腰射速度取决于视野和显示器距离系数，请按游戏内数值填写。ADS Sensitivity Type 请选择 MDV。',
     arc: '速度取决于视野。请关闭 Mouse Smoothing。菜单标尺为 0–100。如果不接受小数，请取整。',

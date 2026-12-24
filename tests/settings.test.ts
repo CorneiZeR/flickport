@@ -1,8 +1,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { adsFactor, adsLaw, convertAds } from '../src/ads.ts'
+import { adsFactor, adsLaw, adsValue, convertAds, sightFactor } from '../src/ads.ts'
 import { mouseVertical } from '../src/menus.ts'
-import { conversion, games, mouseY, profile, restore, speed, spread } from '../src/model.ts'
+import {
+  conversion,
+  formatOf,
+  games,
+  picture,
+  mouseY,
+  profile,
+  restore,
+  speed,
+  spread,
+} from '../src/model.ts'
 import { gameKind, gameOf, slugs } from '../src/slugs.ts'
 
 const close = (a: number, b: number, e = 1e-6) => assert.ok(Math.abs(a - b) <= e, `${a} ≠ ${b}`)
@@ -69,11 +79,11 @@ test('Every aiming law keeps the hipfire speed under the crosshair', () => {
     if (!law) continue
     const p = profile(id)
     p.ads = convertAds(even, p, 'mouse', 10, 5)
-    for (const { key } of law.keys) {
+    for (const { key, min, max } of law.keys) {
       const stops = law.stops.filter((s) => s.key === key)
       const stop = stops.find((s) => s.main) ?? stops[0]
       const k = adsFactor(p, law, stop, 5)
-      const edge = p.ads[key] === law.min || p.ads[key] === law.max
+      const edge = p.ads[key] === min || p.ads[key] === max
       assert.ok(edge || Math.abs(k - 1) < 0.06, `${id} ${key}: ${k}`)
     }
   }
@@ -89,6 +99,81 @@ test('Published values for scopes with a fixed angle', () => {
   close(fn.ads, 100)
   assert.deepEqual(new Set(Object.values(ads('finals'))), new Set([100]))
 })
+test('THE FINALS scoped multiplier goes up to 200 and starts at 150', () => {
+  const finals = profile('finals')
+  const law = adsLaw('finals', 'mouse')!
+  const range = (key: string) => {
+    const { value, min, max } = law.keys.find((k) => k.key === key)!
+    return { value, min, max }
+  }
+  assert.deepEqual(range('ads'), { value: 100, min: 1, max: 100 })
+  assert.deepEqual(range('scoped'), { value: 150, min: 1, max: 200 })
+  assert.equal(adsValue(finals, law, 'scoped'), 150)
+  // The untouched default is carried over as 1.5 of the hipfire speed, a saved value wins.
+  const apex = profile('apex')
+  close(convertAds(finals, apex, 'mouse', 10, 5)['8'], 1.5)
+  finals.ads = { scoped: 100 }
+  close(convertAds(finals, apex, 'mouse', 10, 5)['8'], 1)
+  // Back into the game: above 100 is kept and only the scoped slider goes that far.
+  apex.ads = { '1': 1.5, '8': 1.5 }
+  assert.deepEqual(convertAds(apex, profile('finals'), 'mouse', 5, 10), { ads: 100, scoped: 150 })
+  apex.ads = { '8': 3 }
+  assert.equal(convertAds(apex, profile('finals'), 'mouse', 5, 10).scoped, 200)
+})
+test('THE FINALS multipliers on a controller have their own defaults', () => {
+  const finals = profile('finals')
+  const law = adsLaw('finals', 'pad')!
+  assert.deepEqual(
+    law.keys.map(({ key, value, max }) => [key, value, max]),
+    [
+      ['ads', 60, 100],
+      ['scoped', 60, 200],
+    ],
+  )
+  const slow = convertAds(finals, profile('mw4'), 'pad', 200, 1.6)
+  finals.ads = { ads: 100, scoped: 100 }
+  const even = convertAds(finals, profile('mw4'), 'pad', 200, 1.6)
+  close(slow['1'] / even['1'], 0.6, 0.01)
+  close(slow['8'] / even['8'], 0.6, 0.01)
+})
+test('Without focal length scaling THE FINALS applies the multiplier to the turn speed', () => {
+  for (const mode of ['mouse', 'pad'] as const) {
+    const p = profile('finals')
+    p.ads = { ads: 100, scoped: 100 }
+    for (const stop of adsLaw('finals', mode)!.stops) {
+      p.focal = true
+      close(sightFactor(p, mode, stop, 50), 1 / stop.zoom)
+      p.focal = false
+      close(sightFactor(p, mode, stop, 50), 1)
+    }
+  }
+  // The same feel needs a smaller value when the game does not slow the scope down itself.
+  const to = { ...profile('finals'), focal: false }
+  assert.equal(convertAds(profile('marathon'), to, 'mouse', 10, 50).scoped, 13)
+})
+test('Saved THE FINALS profiles get the default boost unless it was set by hand', () => {
+  const { zoomBoost, ...old } = { ...profile('finals'), boost: 0 }
+  assert.equal(zoomBoost, 40)
+  assert.equal(restore(old).boost, 220)
+  assert.equal(restore(old).zoomBoost, 40)
+  assert.equal(restore({ ...old, boost: 100 }).boost, 100)
+  assert.equal(restore({ ...old, auto: false }).boost, 0)
+  assert.equal(restore({ ...profile('finals'), boost: 0 }).boost, 0)
+})
+test('Counter-Strike 1.6 shares the turn with CS2, but not the zoom ratio', () => {
+  close(conversion(pair('cs2', 'cs16', 1.55), 'mouse').result, 1.55)
+  assert.equal(conversion(pair('cs2', 'cs16', 0.1), 'mouse').result, 0.2)
+  const cs2 = profile('cs2'),
+    old = profile('cs16')
+  // The untouched ratios differ by 1.2, the same number gives the same speed.
+  close(convertAds(cs2, old, 'mouse', 1, 1).zoom, 1)
+  close(convertAds(old, cs2, 'mouse', 1, 1).zoom, 1.2)
+  // Half-Life SDK: sensitivity × 40 / 90 × ratio with the first zoom of the AWP.
+  const law = adsLaw('cs16', 'mouse')!
+  const awp = law.stops.find((s) => s.main)!
+  close(sightFactor(old, 'mouse', awp, 1), (40 / 90) * 1.2)
+  close(convertAds(profile('marathon'), old, 'mouse', 10, 1).zoom, 0.819, 0.001)
+})
 test('Saved profiles from older releases get the corrected view', () => {
   const { vertical, horizontal, ...old } = { ...profile('arc'), fov: 103 }
   assert.equal(vertical + horizontal, 2)
@@ -96,6 +181,30 @@ test('Saved profiles from older releases get the corrected view', () => {
   assert.equal(restore({ ...profile('arc'), fov: 75 }).fov, 75)
   const { vertical: _, ...cod } = { ...profile('wz'), fov: 110 }
   assert.equal(restore(cod).fov, 110)
+})
+test('Resolution never changes the turn, only stretching changes the picture', () => {
+  for (const { id } of games) {
+    const p = pair('val', id, 1)
+    const wide = conversion(p, 'mouse').result
+    const view = spread(p.to)
+    p.to.resolution = '1440x1080'
+    assert.equal(conversion(p, 'mouse').result, wide)
+    close(spread(p.to) / view, id === 'val' ? 1 : 0.75)
+    p.to.bars = true
+    close(spread(p.to), view)
+    Object.assign(p.to, { bars: false, resolution: '3440x1440' })
+    close(spread(p.to), view)
+  }
+})
+test('The old aspect ratio becomes a resolution', () => {
+  const { resolution, bars, ...old } = profile('cs2')
+  assert.equal(resolution + bars, '1920x1080false')
+  assert.equal(restore({ ...old, aspect: 4 / 3 }).resolution, '1440x1080')
+  assert.equal(restore({ ...old, aspect: 16 / 9 }).resolution, '1920x1080')
+  assert.equal(restore({ ...old, resolution: 'x' }).resolution, '1920x1080')
+  assert.equal(restore({ ...old, resolution: '1500x1100' }).resolution, '1500x1100')
+  assert.equal(formatOf('1366x768'), '16:9')
+  assert.equal(picture({ ...profile('cs2'), resolution: '1360x768' }).narrow, false)
 })
 test('Every game has its own address', () => {
   assert.deepEqual(Object.keys(slugs).sort(), games.map((g) => g.id).sort())

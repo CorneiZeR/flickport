@@ -12,6 +12,11 @@ import {
   matchControls,
   verticalConversion,
   screen,
+  picture,
+  formatOf,
+  isPreset,
+  resolutions,
+  sizeOf,
   filterMouse,
   rampTurn,
   similarity,
@@ -29,7 +34,7 @@ import {
 } from './model'
 import { controllerMenu, isCod, mouseVertical, zoneFactor, type Curve } from './menus'
 import { convertAds, magnification, sightFactor, nearest, pistolAims, sights, zoomName } from './ads'
-import { card, gameList, icon, matching, page, tabs, zones } from './ui'
+import { card, gameList, icon, matching, page, pictureInput, tabs, zones } from './ui'
 import { answer, decide, settingsKey, store } from './consent'
 import { buttons, layout, shortName, type Labels } from './gamepad'
 import { address, kind, lang, openLanguage, t } from './i18n'
@@ -106,7 +111,7 @@ async function loadRange() {
   try {
     const { createRange } = await import('./range')
     range = await createRange(canvas)
-    range.resize()
+    fit()
     range.rifle.then(updateSwitch, () => {})
     $('loading').remove()
     controls()
@@ -202,12 +207,35 @@ function changeWeapon() {
   if (config.audio) play('weapon')
   updateSwitch()
 }
+// Places the picture of the live game on a monitor that fits into the field. The size of the
+// field, full screen included, changes neither the resolution nor the shape.
+function fit() {
+  const p = pair()[sides[live]]
+  const { width, height, shape, stretch } = picture(p)
+  const field = $('field')
+  // Both games share one monitor, so a switch keeps the scale.
+  const monitor = Math.max(...sides.map((s) => picture(pair()[s]).monitor))
+  const h = Math.min(field.clientHeight, field.clientWidth / monitor)
+  field.style.setProperty('--view-w', h * shape + 'px')
+  field.style.setProperty('--view-h', h + 'px')
+  field.style.setProperty('--monitor-w', h * monitor + 'px')
+  field.style.setProperty('--wide', String(1 / stretch))
+  range?.setResolution(width, height)
+  showSize()
+}
+function showSize() {
+  const p = pair()[sides[live]]
+  // A slow GPU gets fewer pixels, and the label tells the real number.
+  const size = range ? `${canvas.width} × ${canvas.height}` : p.resolution.replace('x', ' × ')
+  $('size').textContent = `${size} · ${formatOf(p.resolution)}`
+}
 function setLive(next: number, announce = true) {
   if (live === next) return
   live = next
   held = 0
   turn = { x: 0, y: 0 }
   filtered = { x: 0, y: 0 }
+  fit()
   updateSwitch()
   if (!announce) return
   if (config.audio) play('switch')
@@ -237,6 +265,7 @@ function render() {
   updateStatus()
   $('matching').innerHTML = matching(data.match ?? 'turn')
   document.documentElement.style.setProperty('--aim', config.dot)
+  fit()
   calculate()
 }
 function updateStatus() {
@@ -577,15 +606,71 @@ function padDialog() {
   }
   text()
 }
+$('size').onclick = () => $('targets').click()
 $('targets').onclick = () => {
+  const own = { from: false, to: false }
+  for (const s of sides) own[s] = !isPreset(pair()[s].resolution)
+  const block = (s: (typeof sides)[number]) => pictureInput(pair()[s], s, own[s])
+  const pictures = () => sides.map(block).join('')
   dialog(
     t.rangeSettings,
-    `<label>${t.interval}<select id="interval">
+    `<div id="pictures">${pictures()}</div>
+  <p>${t.pictureNote}</p>
+  <label>${t.interval}<select id="interval">
   ${[0, 1, 2, 3, 5, 10].map((n) => `<option value="${n}" ${config.interval === n ? 'selected' : ''}>${n ? n + ' ' + t.s : t.onHit}</option>`).join('')}</select></label>
   <p>${t.intervalNote}</p>
   <label>${t.aimColor}<input type="color" value="${config.dot}" id="color"></label>
   <p>${t.rangeNote}</p>`,
   )
+  const sideOf = (el: Element) =>
+    el.closest<HTMLElement>('fieldset')!.dataset.side as (typeof sides)[number]
+  const apply = () => {
+    // The new size gets a fresh chance to run at full quality.
+    quality = 1
+    slow = 0
+    range?.setQuality(1)
+    fit()
+    calculate()
+  }
+  $('pictures').onclick = (e) => {
+    const button = (e.target as Element).closest<HTMLButtonElement>('[data-picture]')
+    if (!button) return
+    const side = sideOf(button)
+    const { value } = button
+    const key = button.dataset.picture!
+    const p = pair()[side]
+    if (key === 'bars') p.bars = value === 'true'
+    if (key === 'own') own[side] = true
+    if (key === 'resolution') p.resolution = value
+    if (key === 'format') {
+      // The closest height keeps the picture about as sharp as before.
+      const { height } = picture(p)
+      const miss = (r: string) => Math.abs(sizeOf(r)!.height - height)
+      p.resolution = [...resolutions[value]].sort((a, b) => miss(a) - miss(b))[0]
+    }
+    if (key === 'resolution' || key === 'format') own[side] = false
+    $('pictures').innerHTML = pictures()
+    const block = $('pictures').querySelector(`[data-side=${side}]`)!
+    const next = key === 'own' ? '[data-size=width]' : `[data-picture=${key}][value="${value}"]`
+    block.querySelector<HTMLElement>(next)?.focus()
+    apply()
+  }
+  $('pictures').oninput = (e) => {
+    const field = (e.target as Element).closest('fieldset')!
+    const side = sideOf(field)
+    const [width, height] = [...field.querySelectorAll<HTMLInputElement>('[data-size]')].map(
+      (el) => el.value,
+    )
+    const resolution = `${Number(width)}x${Number(height)}`
+    if (!sizeOf(resolution)) return
+    pair()[side].resolution = resolution
+    // The fields being typed in stay, everything that depends on them is redrawn.
+    const next = document.createElement('div')
+    next.innerHTML = block(side)
+    for (const part of ['.formats', '.sizes', '.scale', '.hint'])
+      field.querySelector(part)!.replaceWith(next.querySelector(part)!)
+    apply()
+  }
   $('interval').onchange = (e) => {
     config.interval = Number((e.target as HTMLSelectElement).value)
     save()
@@ -782,7 +867,7 @@ for (const side of sides) {
         if (side === 'to') p.auto = false
       }
       if (name === 'adsFov') p.adsFov = field.value === 'affected' ? 'affected' : 'independent'
-      if (name === 'aspect') p.aspect = Number(field.value)
+      if (name === 'focal') p.focal = field.value === 'true'
       if (name === 'smoothing') p.smoothing = field.value === 'true'
       render()
       return
@@ -795,7 +880,18 @@ for (const side of sides) {
     const value = factor === 1 ? field.valueAsNumber : Math.round(field.valueAsNumber * factor)
     if (
       mode === 'pad' &&
-      ['inner', 'outer', 'axial', 'acceleration', 'boost', 'boostY', 'ramp'].includes(name)
+      [
+        'inner',
+        'outer',
+        'axial',
+        'acceleration',
+        'boost',
+        'boostY',
+        'ramp',
+        'zoomBoost',
+        'zoomBoostY',
+        'zoomRamp',
+      ].includes(name)
     ) {
       if (side === 'to') {
         p.auto = false
@@ -1015,9 +1111,7 @@ document.addEventListener('keydown', (e) => {
   }
 })
 window.addEventListener('blur', stop)
-new ResizeObserver(() => {
-  range?.resize()
-}).observe(canvas)
+new ResizeObserver(fit).observe($('field'))
 // Buttons held in the previous frame, so that one press counts once.
 let down: Record<string, boolean> = {}
 const assist = createAssist()
@@ -1051,7 +1145,7 @@ function controller(dt: number) {
   const data = pair(),
     horizontal = conversion(data, 'pad'),
     vertical = verticalConversion(data)
-  const v = stick(data[sides[live]], gp.axes[2] ?? 0, gp.axes[3] ?? 0, held)
+  const v = stick(data[sides[live]], gp.axes[2] ?? 0, gp.axes[3] ?? 0, held, aim)
   held = v.outer ? held + dt * 1000 : 0
   const p = data[sides[live]]
   const top = live ? horizontal.output : horizontal.input
@@ -1141,6 +1235,7 @@ function measure(now: number) {
     slow = 0
     quality -= 0.125
     range?.setQuality(quality)
+    showSize()
   }
 }
 function share() {

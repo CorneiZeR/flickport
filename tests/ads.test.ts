@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   adsFactor,
   adsLaw,
+  adsValue,
   convertAds,
   magnification,
   nearest,
@@ -55,10 +56,23 @@ test('Every law gives valid menu values and at least one scope', () => {
         const law = adsLaw(b.id, mode)
         const result = convertAds(profile(a.id), profile(b.id), mode, 5, 5)
         assert.equal(Object.keys(result).length, law?.keys.length ?? 0)
-        for (const v of Object.values(result)) assert.ok(v >= law!.min && v <= law!.max)
+        for (const { key, min, max } of law?.keys ?? [])
+          assert.ok(result[key] >= min && result[key] <= max, b.id + ' ' + key)
         assert.ok(sights(b.id, mode, true).every((s) => s.zoom >= 1.9))
         assert.equal(sights(b.id, mode, false).length, 1)
       }
+})
+test('The range uses the aiming multiplier for every scope', () => {
+  for (const { id } of games)
+    for (const mode of ['mouse', 'pad'] as const) {
+      const law = adsLaw(id, mode)
+      for (const stop of law ? sights(id, mode, true) : []) {
+        const p = profile(id)
+        const before = sightFactor(p, mode, stop, 50)
+        p.ads[stop.key] = adsValue(p, law!, stop.key) / 2
+        assert.ok(sightFactor(p, mode, stop, 50) < before * 0.8, `${id} ${mode} ${stop.label}`)
+      }
+    }
 })
 test('Stick response is matched by shape, not by the curve name', () => {
   for (const a of games)
@@ -85,7 +99,7 @@ test('Stick response is matched by shape, not by the curve name', () => {
   close(response(from, 0.5), response(to, 0.5))
 })
 test('A pistol aims and zooms the way each game does it', () => {
-  for (const id of ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals']) assert.ok(!pistolAims(id), id)
+  for (const id of ['cs2', 'csgo', 'cs16', 'val', 'tf2', 'ow', 'rivals']) assert.ok(!pistolAims(id), id)
   for (const id of ['wz', 'bo7', 'bf6', 'apex', 'r6', 'pubg', 'halo']) assert.ok(pistolAims(id), id)
   // A slight zoom at least. The weapon stores 65 at 4:3, so wider views zoom in more.
   const cod = profile('wz')
@@ -117,7 +131,7 @@ test('The aiming multiplier of the game works with a pistol too', () => {
       const p = profile(id),
         [stop] = sights(id, mode, false)
       const before = sightFactor(p, mode, stop, 50)
-      p.ads[stop.key] = law.value / 2
+      p.ads[stop.key] = adsValue(p, law, stop.key) / 2
       assert.ok(sightFactor(p, mode, stop, 50) < before * 0.8, id + ' ' + mode)
     }
   // Turn rates 260 from the hip and 90 with a sight, then the zoom.

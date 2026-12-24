@@ -181,6 +181,13 @@ add('ql', 'Quake Live', 'QL', '#e35b4a', 0.022, { fov: 100, trust: 'medium' })
 add('csgo', 'Counter-Strike: Global Offensive', 'GO', '#ffc96f', 0.022, {
   fov: 106.26,
 })
+// The slider ends at 0.2 and 20, the number field next to it takes two decimals.
+add('cs16', 'Counter-Strike 1.6', '1.6', '#f2e22b', 0.022, {
+  step: 0.01,
+  min: 0.2,
+  max: 20,
+  fov: 106.26,
+})
 add('tf2', 'Team Fortress 2', 'TF2', '#f99954', 0.022, { fov: 90 })
 export { games }
 export function game(id: string) {
@@ -198,7 +205,9 @@ export function profile(id: string, dpi = 800) {
     id,
     dpi,
     fov: g.fov,
-    aspect: 16 / 9,
+    resolution: '1920x1080',
+    // A narrow picture keeps its shape between black bars instead of filling the monitor.
+    bars: false,
     ratio: id === 'bf2042' ? 48 : 100,
     // Vertical mouse speed as a share of the horizontal one.
     vertical: 1,
@@ -213,6 +222,8 @@ export function profile(id: string, dpi = 800) {
     coefficient: id.startsWith('bf') ? 133 : 1.33,
     // Call of Duty: whether the field of view with a sight follows the slider.
     adsFov: 'independent' as 'independent' | 'affected',
+    // THE FINALS: whether the speed with a sight follows its zoom.
+    focal: true,
     curve: (menu?.curves[0] ?? 'standard') as Curve,
     auto: true,
     inner:
@@ -227,9 +238,13 @@ export function profile(id: string, dpi = 800) {
     axial: 0,
     // Menu defaults: the Standard preset in Battlefield 6, the slider in 2042.
     acceleration: id === 'bf6' ? 70 : id === 'bf2042' ? 50 : 0,
-    boost: 0,
+    boost: id === 'finals' ? 220 : 0,
     boostY: 0,
     ramp: 0.5,
+    // THE FINALS: the same three settings while aiming.
+    zoomBoost: 40,
+    zoomBoostY: 40,
+    zoomRamp: 1,
     timed: false,
     measured: false,
     a: g.id === 'bf3' ? 0.04 : id === 'wardogs' ? 0.5 : g.offset ? 5 : 1,
@@ -246,10 +261,24 @@ export function profile(id: string, dpi = 800) {
 export type Profile = ReturnType<typeof profile>
 // Angles of these games were corrected later, so an old saved value is wrong.
 const corrected = ['arc', 'delta', 'rivals', 'halo', 'hunt', 'ql', 'deadlock']
-export function restore(saved: Partial<Profile> & { id: string }): Profile {
+export function restore({
+  aspect,
+  ...saved
+}: Partial<Profile> & { id: string; aspect?: number }): Profile {
   const fresh = profile(saved.id)
+  // Older releases kept only the shape, and a narrow picture was always stretched.
+  if (!saved.resolution && aspect && aspect < 1.7)
+    saved.resolution = aspect < 1.5 ? '1440x1080' : '1728x1080'
+  if (!sizeOf(saved.resolution)) delete saved.resolution
   const old = saved.vertical === undefined && corrected.includes(saved.id)
-  return { ...fresh, ...saved, ...(old ? { fov: fresh.fov } : {}) }
+  // The boost of THE FINALS used to start at 0. A value matched by hand stays.
+  const unboosted = saved.zoomBoost === undefined && !saved.boost && saved.auto !== false
+  return {
+    ...fresh,
+    ...saved,
+    ...(old ? { fov: fresh.fov } : {}),
+    ...(unboosted ? { boost: fresh.boost } : {}),
+  }
 }
 export function defaults(mode: Mode) {
   const mouse = mode === 'mouse'
@@ -271,16 +300,61 @@ export function limits(p: Profile, mode: Mode) {
   return { min, max, step }
 }
 
+// Common resolutions by the shape of the picture.
+export const resolutions: Record<string, string[]> = {
+  '16:9': ['1280x720', '1600x900', '1920x1080', '2560x1440', '3840x2160'],
+  '16:10': ['1280x800', '1440x900', '1680x1050', '1728x1080', '1920x1200', '2560x1600'],
+  '4:3': ['1024x768', '1280x960', '1440x1080', '1600x1200', '1920x1440'],
+  '5:4': ['1280x1024'],
+  '21:9': ['2560x1080', '3440x1440'],
+}
+export const sizeLimits = { width: [320, 7680], height: [240, 4320] } as const
+// Width and height of a resolution, or nothing when it is not usable.
+export function sizeOf(resolution = '') {
+  const [, width, height] = (/^(\d{3,4})x(\d{3,4})$/.exec(resolution) ?? []).map(Number)
+  const fits = (n: number, [min, max]: readonly [number, number]) => n >= min && n <= max
+  return fits(width, sizeLimits.width) && fits(height, sizeLimits.height) ? { width, height } : null
+}
+export const isPreset = (resolution: string) =>
+  Object.values(resolutions).some((list) => list.includes(resolution))
+// Name of the shape. Real resolutions miss the exact ratio by a pixel or two, 1366x768 for example.
+export function formatOf(resolution: string) {
+  const ratio = (r: string) => sizeOf(r)!.width / sizeOf(r)!.height
+  const own = ratio(resolution)
+  const known = Object.keys(resolutions).find((f) =>
+    resolutions[f].some((r) => Math.abs(ratio(r) / own - 1) < 0.01),
+  )
+  return known ?? own.toFixed(2) + ':1'
+}
+// VALORANT fills the monitor without making the world wider.
+export const canStretch = (id: string) => id !== 'val'
+// The picture on the player's monitor. The monitor is 16:9, or wider for a wider resolution.
+export function picture(p: Pick<Profile, 'id' | 'resolution' | 'bars'>) {
+  const { width, height } = sizeOf(p.resolution)!
+  const aspect = width / height
+  // 1360x768 is a 16:9 picture too, so it gets no bars and no stretching.
+  const monitor = Math.abs(aspect / (16 / 9) - 1) < 0.01 ? aspect : Math.max(16 / 9, aspect)
+  return {
+    width,
+    height,
+    monitor,
+    narrow: aspect < monitor,
+    // Shape of the picture as the player sees it.
+    shape: p.bars ? aspect : monitor,
+    stretch: p.bars || !canStretch(p.id) ? 1 : aspect / monitor,
+  }
+}
 const degrees = (tangent: number) => (360 * Math.atan(tangent)) / Math.PI
 const tangent = (angle: number) => Math.tan((Math.PI * angle) / 360)
 // Every supported engine keeps the vertical angle when the window gets wider.
 // `stretch` describes a narrow resolution scaled to the full monitor.
 export function screen(p: Profile) {
-  if (p.id === 'cs2' || p.id === 'csgo') return { vertical: degrees(0.75), stretch: p.aspect / (16 / 9) }
+  const { stretch } = picture(p)
+  if (['cs2', 'csgo', 'cs16'].includes(p.id)) return { vertical: degrees(0.75), stretch }
   const basis = cameraMenu(p.id)?.basis ?? 16 / 9
   return {
     vertical: basis === 'vertical' ? p.fov : degrees(tangent(p.fov) / basis),
-    stretch: 1,
+    stretch,
   }
 }
 // How wide the picture is spread over the monitor. Speed divided by it is the speed of the
@@ -302,6 +376,7 @@ export function initialSensitivity(id: string) {
   if (id === 'wardogs' || id === 'sandstorm') return 0.4
   if (id === 'finals') return 50
   if (id === 'cs2') return 1.5
+  if (id === 'cs16') return 3
   if (id === 'val') return 0.4
   if (id === 'apex' || id === 'csgo' || id === 'tf2' || id === 'ql' || id === 'titanfall') return 2
   return 5
@@ -552,10 +627,22 @@ export function matchControls(from: Profile, to: Profile) {
     to.boost = convert(from.boost)
     to.boostY = convert(from.boostY)
     to.ramp = from.ramp
+    if (hasZoomBoost(to.id)) {
+      const sight = boostAt(from, 1)
+      to.zoomBoost = convert(sight.x)
+      to.zoomBoostY = convert(sight.y)
+      to.zoomRamp = sight.ramp
+    }
   }
 }
 export const hasBoost = (id: string) =>
   ['finals', 'boost'].includes(controllerMenu(id)?.acceleration ?? '')
+export const hasZoomBoost = (id: string) => id === 'finals'
+// Boost settings at this share of aiming. Other games use the same ones with a sight.
+function boostAt(p: Profile, aim: number) {
+  const at = (hip: number, sight: number) => (hasZoomBoost(p.id) ? hip + (sight - hip) * aim : hip)
+  return { x: at(p.boost, p.zoomBoost), y: at(p.boostY, p.zoomBoostY), ramp: at(p.ramp, p.zoomRamp) }
+}
 export const boostMax = (id: string) => (id === 'fn' ? 100 : 500)
 // Degrees per second in one point of boost. Fortnite and ARC Raiders show it in the units of
 // the look speed, so it is assumed to follow the same scale.
@@ -567,26 +654,30 @@ export function rampTurn(p: Profile, previous: number, wanted: number, top: numb
   const limit = Math.abs(previous) + (1200 / 260) * top * dt
   return Math.sign(wanted) * Math.min(Math.abs(wanted), limit)
 }
-export function stick(p: Profile, x: number, y: number, held: number) {
+// `aim` runs from 0 at the hip to 1 on the sight.
+export function stick(p: Profile, x: number, y: number, held: number, aim = 0) {
   const axis = (v: number) =>
     (Math.sign(v) * Math.max(0, Math.abs(v) - p.axial / 100)) / (1 - p.axial / 100)
   x = axis(x)
   y = axis(y)
   const r = Math.hypot(x, y)
   const outer = r >= p.outer / 100
-  const ramp = outer ? (p.ramp === 0 ? 1 : clamp(held / (p.ramp * 1000), 0, 1)) : 0
+  const grown = (seconds: number) =>
+    outer ? (seconds === 0 ? 1 : clamp(held / (seconds * 1000), 0, 1)) : 0
+  const ramp = grown(p.ramp)
+  const boost = boostAt(p, aim)
   const scale = r ? response(p, r) / r : 0
   const finals = p.id === 'finals'
   const apex = p.id === 'apex' ? clamp(held / apexBoost.ramp, 0, 1) * apexBoost.yaw : 0
-  const extra = hasBoost(p.id) ? boostRate(p) * ramp : 0
+  const extra = hasBoost(p.id) ? boostRate(p) * grown(boost.ramp) : 0
   const acceleration = finals ? p.acceleration / 100 : diceGain(p)
   const gain = (1 + acceleration * ramp) / (1 + acceleration)
   return {
     x: x * scale * gain,
     y: y * scale * (finals ? gain : 1),
     outer,
-    extraX: extra ? x * scale * p.boost * extra : outer ? x * scale * apex : 0,
-    extraY: y * scale * p.boostY * extra,
+    extraX: extra ? x * scale * boost.x * extra : outer ? x * scale * apex : 0,
+    extraY: y * scale * boost.y * extra,
   }
 }
 export function verticalConversion(data: Pair) {

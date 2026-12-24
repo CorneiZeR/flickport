@@ -34,8 +34,18 @@ const de: Ui = {
 
   from: 'Ausgangsspiel',
   to: 'Zielspiel',
-  aspect: 'Seitenverhältnis',
-  stretched: 'gestreckt',
+  resolution: 'Auflösung',
+  format: 'Seitenverhältnis',
+  own: 'Eigene',
+  width: 'Breite',
+  height: 'Höhe',
+  scaling: 'Skalierung',
+  stretched: 'Gestreckt',
+  bars: 'Schwarze Balken',
+  wholeScreen: 'Ganzer Bildschirm',
+  noStretch: 'VALORANT füllt den Bildschirm, streckt die Spielwelt aber nicht.',
+  pictureNote:
+    'Stelle es wie im Spiel ein. Die Auflösung ändert nur die Schärfe, und das Seitenverhältnis ändert den Mausweg für eine volle Drehung nicht. Ein gestrecktes Bild bewegt sich aber seitlich schneller: bei 4:3 auf einem 16:9-Monitor um etwa 33 %. Mit schwarzen Balken nicht. Vollbild vergrößert den Schießstand, Auflösung und Format bleiben gleich.',
   fov: 'Sichtfeld im Spiel',
   rotation: 'Stick-Drehung',
   curve: 'Reaktionskurve',
@@ -75,6 +85,9 @@ const de: Ui = {
   boost: 'Horizontaler Boost',
   boostY: 'Vertikaler Boost',
   ramp: 'Anlaufzeit',
+  zoomBoost: 'Horizontaler Boost beim Zielen',
+  zoomBoostY: 'Vertikaler Boost beim Zielen',
+  zoomRamp: 'Anlaufzeit beim Zielen',
   graph: 'Stick-Reaktion',
   rightStick: 'Rechter Stick',
   response: 'Reaktion',
@@ -126,6 +139,7 @@ const de: Ui = {
   ads: 'Multiplikator beim Zielen',
   adsNone:
     'Die Zielformel dieses Spiels ist nicht veröffentlicht. Auf dem Schießstand bleibt die Geschwindigkeit am Fadenkreuz wie aus der Hüfte.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Sichtfeld beim Zielen',
   independent: 'Unabhängig',
   affected: 'Abhängig',
@@ -266,11 +280,11 @@ const de: Ui = {
     y: 'Dasselbe für den Blick nach oben und unten. Eine höhere Zahl bewegt die Kamera schneller auf und ab.',
     dpi: 'Wie empfindlich die Maus selbst ist. Bei 1600 DPI legt der Zeiger bei gleicher Handbewegung doppelt so viel Weg zurück wie bei 800. Den Wert findest du in der Maussoftware oder beim Hersteller.',
     fov: 'Wie viel du von der Umgebung siehst. Eine höhere Zahl zeigt seitlich mehr, aber alles wirkt kleiner. In den meisten Spielen ändert das die Drehgeschwindigkeit nicht. Nimm den Wert aus dem Spiel.',
-    aspect:
-      'Die Form des Bildes. 16:9 ist üblich. 4:3 und 16:10 werden hier auf den ganzen Monitor gestreckt, alles wirkt breiter. Stelle es wie im Spiel ein.',
     curve:
       'Wie die Kamera auf die Neigung des Sticks reagiert. Linear: halbe Neigung, halbe Geschwindigkeit. Bei anderen Kurven dreht eine leichte Neigung meist langsamer, das erleichtert das Zielen. Wähle dieselbe wie im Spiel.',
     ads: 'Kameratempo beim Blick durchs Visier. Eine höhere Zahl ist schneller. Jede Vergrößerung (1x, 2x, 4x) kann einen eigenen Wert haben. Im Spiel nie geändert? Dann lass es auch hier.',
+    focal:
+      'Ob ein stärkeres Visier die Kamera passend zur Vergrößerung verlangsamt. Stelle es wie im Spiel ein, getrennt für Maus und Controller. Meist ist es an.',
     adsFov:
       'Was du im Visier siehst, wenn du das Sichtfeld änderst. Unabhängig: im Visier immer gleich. Abhängig: Je weiter die normale Sicht, desto weiter auch im Visier. Stelle es wie im Spiel ein.',
     coefficient:
@@ -311,7 +325,7 @@ const de: Ui = {
     cod: 'Die Multiplikatoren gelten für den ADS-Empfindlichkeitstyp Relative. Mit Legacy stimmen die Visiere nicht überein.',
     uni: 'Die Multiplikatoren beim Zielen gelten mit eingeschaltetem Uniform Soldier Aiming.',
     finals:
-      'Schalte Mouse Focal Length Sensitivity Scaling ein. Die Multiplikatoren beim Zielen sind dafür berechnet.',
+      'Stelle Focal Length Sensitivity Scaling hier wie im Spiel ein. Davon hängt ab, wie die Multiplikatoren beim Zielen umgerechnet werden.',
     destiny: 'Schalte Mouse Smoothing in den Spieleinstellungen aus.',
     delta:
       'Die Geschwindigkeit aus der Hüfte hängt vom Sichtfeld und vom Monitordistanz-Koeffizienten ab. Trage beide wie im Spiel ein. Stelle ADS Sensitivity Type auf MDV.',

@@ -23,15 +23,19 @@ export type Stop = {
   // The sight a shared setting is matched for. The first one by default.
   main?: boolean
 }
+type Range = { value: number; min: number; max: number }
 export type Law = {
   stops: Stop[]
-  keys: { key: string; label: string }[]
+  // Every menu setting has its own default and limits, usually the ones of the law.
+  keys: ({ key: string; label: string } & Range)[]
   value: number
   min: number
   max: number
   step: number
   kind: 'linear' | 'distance' | 'pubg' | 'angle'
   scale: number
+  // The game can turn off scaling with the zoom, and then the value applies to the turn speed.
+  focal?: boolean
   // 'angle': speed follows the field of view itself, measured at this aspect ratio.
   basis?: number
 }
@@ -43,6 +47,7 @@ function law(
   value: number,
   [min, max, step]: [number, number, number],
   options: Partial<Law> = {},
+  ranges: Record<string, Partial<Range>> = {},
 ): Law {
   const keys = [...new Set(stops.map((s) => s.key))].map((key) => ({
     key,
@@ -50,6 +55,10 @@ function law(
       .filter((s) => s.key === key)
       .map((s) => s.label)
       .join(' · '),
+    value,
+    min,
+    max,
+    ...ranges[key],
   }))
   return { stops, keys, value, min, max, step, kind: 'linear', scale: 1, ...options }
 }
@@ -57,7 +66,7 @@ const each = (zooms: number[], match?: number): Stop[] =>
   zooms.map((zoom) => ({ zoom, label: zoom + 'x', key: String(zoom), match }))
 
 // Source engine: the angle scales with the zoomed 4:3 field of view, not with its tangent.
-const source = (angles: number[]) =>
+const source = (angles: number[], ratio = 1) =>
   law(
     angles.map((a) => ({
       zoom: 1 / half(a),
@@ -67,10 +76,15 @@ const source = (angles: number[]) =>
       // AWP and SSG 08, the first zoom.
       main: a === 40,
     })),
-    1,
+    ratio,
     [0.01, 10, 0.001],
     { kind: 'angle', basis: 4 / 3 },
   )
+// Built once: the range compares the sights themselves, so a law must not change between calls.
+const counterStrike = source([45, 40, 15, 10])
+const fortress = source([20])
+// The same law, but zoom_sensitivity_ratio starts at 1.2 and AUG and SG-552 zoom in less.
+const goldSource = source([55, 40, 15, 10], 1.2)
 // VALORANT divides both the field of view and the speed by the printed zoom.
 const valorant = law(
   [1.15, 1.25, 1.5, 2.5, 3.5, 5].map((n) => {
@@ -113,14 +127,19 @@ const apex = law(
   [0.1, 10, 0.1],
 )
 const rivals = law([{ zoom: 2, label: '2x', key: 'ads', match: 1 }], 1, [0.01, 10, 0.01])
-// With Mouse Focal Length Sensitivity Scaling on. Values above 100 are not possible then.
-const finals = law(
-  [
-    { zoom: 1, label: '1x', key: 'ads', match: 100 },
-    { zoom: 8, label: '8x', key: 'scoped', match: 100 },
-  ],
+// Iron sights and most optics zoom in 1.5x. Only the SR-84 has the 8x scope.
+const finalsStops: Stop[] = [
+  { zoom: 1.5, label: '1x', key: 'ads', match: 100 },
+  { zoom: 8, label: '8x', key: 'scoped', match: 100 },
+]
+const finals = law(finalsStops, 100, [1, 100, 1], { focal: true }, { scoped: { value: 150, max: 200 } })
+// Defaults come from saved profiles, the limits repeat the mouse ones. See RESEARCH.md.
+const finalsPad = law(
+  finalsStops,
   100,
   [1, 100, 1],
+  { focal: true },
+  { ads: { value: 60 }, scoped: { value: 60, max: 200 } },
 )
 const destiny = law(
   [1.4, 2, 4, 5].map((zoom) => ({ zoom, label: zoom + 'x', key: 'ads', match: 1 })),
@@ -184,17 +203,16 @@ export function adsLaw(id: string, mode: Mode): Law | null {
   if (id.startsWith('bf')) return battlefield
   if (id === 'ow') return overwatch
   if (id === 'r6') return siege
+  if (id === 'finals') return mode === 'pad' ? finalsPad : finals
   // The stick settings of the remaining games use other, unpublished scales.
   if (mode === 'pad') return null
-  if (id === 'cs2' || id === 'csgo') return source([45, 40, 15, 10])
-  if (id === 'tf2') return source([20])
+  if (id === 'cs2' || id === 'csgo') return counterStrike
+  if (id === 'cs16') return goldSource
+  if (id === 'tf2') return fortress
   return (
-    (
-      { val: valorant, apex, rivals, pubg, finals, destiny, fn: fortnite, rust, delta } as Record<
-        string,
-        Law
-      >
-    )[id] ?? null
+    ({ val: valorant, apex, rivals, pubg, destiny, fn: fortnite, rust, delta } as Record<string, Law>)[
+      id
+    ] ?? null
   )
 }
 // Menu name of the coefficient: a position on the screen where both speeds are equal.
@@ -232,10 +250,11 @@ function unit(p: Profile, l: Law, stop: Stop, hip: number) {
     return at ? (Math.atan(at / zoom) * zoom) / Math.atan(at) : 1
   }
   // The multiplier is a share of the hip speed when the sight has a fixed angle.
-  if (stop.angle) return (l.value / stop.match!) * zoom
+  if (stop.angle || (l.focal && !p.focal)) return (l.value / stop.match!) * zoom
   return l.value / stop.match!
 }
-export const adsValue = (p: Profile, l: Law, key: string) => p.ads[key] ?? l.value
+export const adsValue = (p: Profile, l: Law, key: string) =>
+  p.ads[key] ?? l.keys.find((k) => k.key === key)?.value ?? l.value
 export function adsFactor(p: Profile, l: Law, stop: Stop, hip: number) {
   const value = adsValue(p, l, stop.key)
   const share = l.kind === 'pubg' ? 10 ** ((value - l.value) / game(p.id).decade) : value / l.value
@@ -261,14 +280,14 @@ export function convertAds(from: Profile, to: Profile, mode: Mode, hipFrom: numb
     dst = adsLaw(to.id, mode)
   const result: Record<string, number> = {}
   if (!dst) return result
-  for (const { key } of dst.keys) {
+  for (const { key, min, max } of dst.keys) {
     // One setting for several sights follows the first of them.
     const stop = dst.stops.find((s) => s.key === key && s.main) ?? dst.stops.find((s) => s.key === key)!
     const k = src ? adsFactor(from, src, counterpart(src.stops, stop), hipFrom) : 1
     const share = k / unit(to, dst, stop, hipTo)
     const raw =
       dst.kind === 'pubg' ? dst.value + game(to.id).decade * Math.log10(share) : dst.value * share
-    result[key] = Number(clamp(Math.round(raw / dst.step) * dst.step, dst.min, dst.max).toFixed(3))
+    result[key] = Number(clamp(Math.round(raw / dst.step) * dst.step, min, max).toFixed(3))
   }
   return result
 }
@@ -279,7 +298,7 @@ const scopes: Record<string, number[]> = {
   tarkov: [3, 6, 10],
 }
 // Games where a pistol has no sights to aim over: only rifles or single heroes zoom in.
-const hipOnly = ['cs2', 'csgo', 'val', 'tf2', 'ow', 'rivals', 'ql']
+const hipOnly = ['cs2', 'csgo', 'cs16', 'val', 'tf2', 'ow', 'rivals', 'ql']
 export const pistolAims = (id: string) => !hipOnly.includes(id)
 // Pistol zoom where a source gives one, see RESEARCH.md. The rest keep the hip field of view.
 type Iron = Partial<Pick<Stop, 'zoom' | 'narrow' | 'key'>>

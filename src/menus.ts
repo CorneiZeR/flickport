@@ -137,6 +137,7 @@ export function mouseVertical(id: string): Vertical | undefined {
 }
 export function mouseLabel(id: string) {
   if (id === 'finals') return 'Mouse look sensitivity'
+  if (id === 'cs16') return 'Aim sensitivity'
   if (id === 'bf6') return 'Infantry Mouse Aim Sensitivity'
   if (id === 'bf3') return 'Mouse Sensitivity · PROF_SAVE_profile'
   if (id === 'bf1' || id === 'bf4') return 'Soldier Mouse Sensitivity'

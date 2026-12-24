@@ -34,8 +34,18 @@ const fr: Ui = {
 
   from: 'Jeu d’origine',
   to: 'Jeu cible',
-  aspect: 'Format d’écran',
-  stretched: 'étiré',
+  resolution: 'Résolution',
+  format: 'Format',
+  own: 'Autre',
+  width: 'Largeur',
+  height: 'Hauteur',
+  scaling: 'Mise à l’échelle',
+  stretched: 'Étiré',
+  bars: 'Bandes noires',
+  wholeScreen: 'Tout l’écran',
+  noStretch: 'VALORANT remplit l’écran, mais n’étire pas le monde.',
+  pictureNote:
+    'Mettez la même chose que dans le jeu. La résolution ne change que la netteté, et le format ne change pas la distance de souris pour un tour complet. Mais une image étirée bouge plus vite à l’horizontale : environ 33 % en 4:3 sur un écran 16:9. Pas avec des bandes noires. Le plein écran agrandit le stand sans changer sa résolution ni son format.',
   fov: 'Champ de vision en jeu',
   rotation: 'Rotation du stick',
   curve: 'Courbe de réponse',
@@ -75,6 +85,9 @@ const fr: Ui = {
   boost: 'Boost horizontal',
   boostY: 'Boost vertical',
   ramp: 'Temps de montée',
+  zoomBoost: 'Boost horizontal en visée',
+  zoomBoostY: 'Boost vertical en visée',
+  zoomRamp: 'Temps de montée en visée',
   graph: 'Réponse du stick',
   rightStick: 'Stick droit',
   response: 'Réponse',
@@ -124,6 +137,7 @@ const fr: Ui = {
   ads: 'Multiplicateur en visée',
   adsNone:
     'La formule de visée de ce jeu n’est pas publiée. Sur le stand, la vitesse au réticule reste la même qu’au jugé.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Champ de vision en visée',
   independent: 'Indépendant',
   affected: 'Affecté',
@@ -263,11 +277,11 @@ const fr: Ui = {
     y: 'La même chose pour regarder en haut et en bas. Un nombre plus grand monte et descend la caméra plus vite.',
     dpi: 'La sensibilité de la souris elle-même. À 1600 DPI, le curseur parcourt deux fois plus qu’à 800 pour le même geste. Regardez dans le logiciel de la souris ou sur le site du fabricant.',
     fov: 'Ce que vous voyez autour de vous. Un nombre plus grand montre plus sur les côtés, mais tout paraît plus petit. Dans la plupart des jeux, la vitesse de rotation ne change pas. Mettez la valeur du jeu.',
-    aspect:
-      'La forme de l’image. 16:9 est la plus courante. 4:3 et 16:10 sont étirés ici sur tout l’écran, donc tout paraît plus large. Mettez la même chose que dans le jeu.',
     curve:
       'Comment la caméra réagit quand vous inclinez le stick. Linéaire : à moitié incliné, moitié de la vitesse. Avec les autres courbes, une légère inclinaison tourne souvent plus lentement, ce qui aide à viser. Choisissez la même que dans le jeu.',
     ads: 'La vitesse de la caméra quand vous visez avec un viseur. Un nombre plus grand est plus rapide. Chaque zoom (1x, 2x, 4x) peut avoir sa valeur. Jamais modifié dans le jeu ? N’y touchez pas ici non plus.',
+    focal:
+      'Indique si un viseur plus puissant ralentit la caméra selon son zoom. Mettez la même chose que dans le jeu, séparément pour la souris et la manette. En général, c’est activé.',
     adsFov:
       'Ce que montre le viseur quand vous changez le champ de vision. Indépendant : toujours la même chose dans le viseur. Affecté : plus la vue normale est large, plus celle du viseur l’est aussi. Mettez la même chose que dans le jeu.',
     coefficient:
@@ -309,7 +323,7 @@ const fr: Ui = {
     cod: 'Les multiplicateurs sont calculés pour le type de sensibilité ADS Relative. Avec Legacy, les viseurs ne correspondront pas.',
     uni: 'Les multiplicateurs en visée sont calculés avec Uniform Soldier Aiming activé.',
     finals:
-      'Activez Mouse Focal Length Sensitivity Scaling. Les multiplicateurs en visée sont calculés pour ce mode.',
+      'Réglez Focal Length Sensitivity Scaling ici comme dans le jeu. La conversion des multiplicateurs en visée en dépend.',
     destiny: 'Désactivez Mouse Smoothing dans les réglages du jeu.',
     delta:
       'La vitesse au jugé dépend du champ de vision et du coefficient de distance de l’écran. Reprenez les deux valeurs du jeu. Réglez ADS Sensitivity Type sur MDV.',

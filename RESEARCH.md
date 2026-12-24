@@ -9,6 +9,7 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 | Game                                                 | offset    | yaw                           | Range / step                    | Field of view                                 | Confidence                        |
 | ---------------------------------------------------- | --------- | ----------------------------- | ------------------------------- | --------------------------------------------- | --------------------------------- |
 | CS2, CS:GO, TF2                                      | 0         | 0.022                         | CS2 0.01–8                      | CS 90° at 4:3, TF2 75–90° at 4:3              | high                              |
+| Counter-Strike 1.6                                   | 0         | 0.022                         | 0.2–20 / 0.01                   | 90° at 4:3, cannot be changed                 | high                              |
 | Warzone, MW (2019), MWII, MWIII, BO4, BOCW, BO6, BO7 | 0         | 0.0066                        | 0.01–99 or 100 / 0.01           | 60–120° horizontal                            | high                              |
 | MW4                                                  | 0         | 0.0066                        | 0.01–99 / 0.01                  | 60–120°                                       | medium, no separate measurements  |
 | THE FINALS                                           | 0         | 0.001                         | 1–100 / 1                       | 45–100° vertical, does not affect speed       | high                              |
@@ -41,11 +42,13 @@ Degrees per count = `offset + yaw × sensitivity`, hipfire.
 - **THE FINALS.** The `FOV / 90` factor applied to the 2023 beta. Since release, field of view does not change hipfire speed.
 - **BF1, BF4, BFV, BF2042.** The menu step is 0.1, not 1.
 - **Field of view.** Each angle is converted from the game's own reference: vertical, horizontal at 16:9 or at 4:3.
+- **Resolution and aspect ratio.** Neither changes degrees per count. The range keeps the vertical angle, so 4:3 stretched to 16:9 moves 4/3 as fast sideways on the screen, and black bars leave the speed alone. This is known for Counter-Strike and assumed for the others: some players report that Battlefield 6 keeps the horizontal angle at 4:3 instead. [VALORANT does not stretch the world](https://mein-mmo.de/en/valorant-does-the-43-aspect-ratio-provide-advantages-like-in-csgo,494741).
 - **Delta Force.** Hipfire uses the monitor distance coefficient `c`: `0.01 × atan(c × tan(v / 2)) / atan(c × 0.5625)`, where `v` is the vertical angle at 16:9 and `c` is 1.33 by default. The law was derived here. At the default `c` it matches the calibration of GamingSmart within 0.006% from 60° to 120°. The behaviour with another `c` is an assumption.
 - **ARC Raiders.** Two calculators scale hipfire by the vertical field of view. One undated remark says a patch removed this, so check a full turn at 80°.
+- **Counter-Strike 1.6.** `m_yaw` is 0.022 in the settings file of the game and in [the Half-Life SDK](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/inputw32.cpp). The menu slider goes from 0.2 to 20, and a player reports that the field next to it takes two decimals. The site assumes that Allow widescreen Field of View is on, as in a fresh installation, and that it keeps the vertical angle, as in CS2.
 - **Deadlock.** 0.044 is right: a direct comparison with CS2 and the median of professional players agree. 0.022 is a common mistake.
 - **WARDOGS.** The slider has a base speed, `0.07 × (9 × s + 1) / 19`.
-- **Same scale.** Call of Duty, Overwatch and Destiny 2 share 0.0066. CS2, CS:GO, TF2, Apex, Titanfall 2 and Quake Live share 0.022.
+- **Same scale.** Call of Duty, Overwatch and Destiny 2 share 0.0066. CS2, CS:GO, Counter-Strike 1.6, TF2, Apex, Titanfall 2 and Quake Live share 0.022.
 - **Whole numbers only.** THE FINALS, Destiny 2, Siege and PUBG round or reject fractions in the menu. THE FINALS and Siege keep them in their settings files.
 - **ARC Raiders.** The menu scale is 0–100 with a default of 50. No source confirms that it accepts fractions.
 - **Siege.** `MouseSensitivityMultiplierUnit` allows an exact match even though the slider only takes whole numbers.
@@ -111,6 +114,10 @@ Neither the stick speed nor the acceleration law is published. What is known:
 
 The range used to treat 100% as twice the base speed. It now keeps the base speed that matched, `5.88 × S` degrees per second, and adds up to 41% at the edge, horizontally only, over 0.5 s. This is a fit to one estimate by eye, not a measurement. That test cannot tell a weaker acceleration from a slower ramp, so the 0.5 s is an assumption. The other Battlefield titles use the same numbers, also as an assumption.
 
+### Boost in THE FINALS
+
+The game keeps two sets of horizontal boost, vertical boost and ramp-up time: from the hip and while aiming. Two saved profiles of one player hold the same 220, 0 and 0.5 s from the hip and 40, 40 and 1 s while aiming, although their look sensitivities differ, so the site takes these as the defaults. Guides from 2023 list [200, 0, 0.5 and 40, 40, 1.2](https://www.dexerto.com/gaming/the-finals-best-controller-settings-2425231/). How a point of boost relates to degrees per second is not published. The range counts one degree per second and multiplies the boost while aiming by the multiplier of the sight, both as assumptions.
+
 ### Boost in Fortnite and ARC Raiders
 
 Fortnite adds speed when the look stick is fully deflected and reaches it over the ramp time. ARC Raiders has the same three settings. The site assumes that a point of boost equals a point of look speed.
@@ -134,12 +141,12 @@ Speed with a sight is `hip speed × k / zoom`, where zoom is the ratio of the ha
 | Call of Duty, controller            | 260 / 90 = 2.89, from the engine values above                               | 1.00    |
 
 - Scopes on the range follow the live game. Besides the zooms in its menu these are [5x and 10x in Halo Infinite](https://giantbomb.com/wiki/Games/Halo_Infinite), [4x to 16x in Rust](https://wiki.rustclash.com/item/variable-zoom-scope), [8x in THE FINALS](https://www.thefinals.wiki/wiki/Sights), [5.66x in ARC Raiders](https://wzstats.gg/arc-raiders/wiki/items/blueprints/osprey-blueprint), [up to 12x in Call of Duty](https://callofduty.fandom.com/wiki/VMF_Variable_Scope), 2x and 4x in Fortnite and [3x to 10x in Tarkov](https://escapefromtarkov.fandom.com/wiki/KMZ_1P69_3-10x_riflescope). BF3, Destiny 2, Hunt, Delta Force, Deadlock, Quake Live and Black Ops 4 use a common 2x, 4x, 6x, 8x set because no list was found.
-- **Pistols.** CS2, CS:GO, VALORANT, TF2, Overwatch, Marvel Rivals and Quake Live have no sights on ordinary pistols, so the range does not aim there. [VALORANT data](https://valorant.gs/weapons/sheriff/) lists no such mode for any of the Sheriff, Ghost, Frenzy, Bandit or Shorty.
+- **Pistols.** CS2, CS:GO, Counter-Strike 1.6, VALORANT, TF2, Overwatch, Marvel Rivals and Quake Live have no sights on ordinary pistols, so the range does not aim there. [VALORANT data](https://valorant.gs/weapons/sheriff/) lists no such mode for any of the Sheriff, Ghost, Frenzy, Bandit or Shorty.
 - **Call of Duty pistols.** Weapon files of [CoD4](https://github.com/dan2k3k4/bp-cod4) and of [a Modern Warfare 2 remaster mod](https://github.com/S3RAPH-1M/H2M-GSC-Dump) set `adsZoomFov` to 65 for ordinary pistols, 55 for the Glock 18, TMP, PP2000 and SMGs, 40 to 50 for assault rifles. It is an absolute 4:3 angle, and 65 equals 80.7 at 16:9. With an Independent field of view a pistol therefore zooms 2.04x at 120. Current titles do not publish theirs, and players see a slight zoom at any setting. The range uses at least 1.22x, the ratio of 65 to 55. This minimum is an estimate.
 - **Siege** multiplies the vertical angle by 0.90 with iron sights and by 0.59, 0.49, 0.42, 0.35, 0.30, 0.22, 0.092 with optics.
 - **Battlefield pistols.** [BF6 game files](https://github.com/raymdl/BF6-Weapon-Analyzer/pull/53) give all iron sights the 1.5x sight, confirmed there in the game. Players measured [1.25x for BFV pistols](https://www.mouse-sensitivity.com/forums/topic/4841-battlefield-v-1x-iron-sights-zoom-pistol-zoom-being-weird/). The other Battlefield titles use the same 1.25x as an estimate.
 - **Tarkov** takes 15 degrees off the vertical angle without a magnifying scope, as [decompiled code](https://github.com/itinybad/SPT-Client-400/blob/HEAD/Assembly-CSharp/EFT/Animations/ProceduralWeaponAnimation.cs) shows. **Rust** takes off 20 by default in [its code](https://github.com/Ailtop/RustDocuments/blob/HEAD/Assembly-CSharp/IronSights.cs); a weapon may override it.
-- **Other pistols:** 1.28x in Apex, [1.4x in Halo Infinite](https://www.halopedia.org/MK50_Sidekick), 1.4x for a hand cannon in Destiny 2 and 1.5x in Hunt. The last two come from players. Fortnite [keeps the field of view](https://www.kovaak.com/sens-scaling/) with most weapons. No value was found for PUBG, THE FINALS, ARC Raiders, Delta Force and Deadlock, where the pistol keeps the hip view.
+- **Other pistols:** 1.28x in Apex, [1.4x in Halo Infinite](https://www.halopedia.org/MK50_Sidekick), 1.4x for a hand cannon in Destiny 2 and 1.5x in Hunt. The last two come from players. Fortnite [keeps the field of view](https://www.kovaak.com/sens-scaling/) with most weapons. THE FINALS lists [1.5x for iron sights](https://www.thefinals.wiki/wiki/Sights) and 1.5x to 2.25x for most optics, so its ordinary sight is 1.5x here. No value was found for PUBG, ARC Raiders, Delta Force and Deadlock, where the pistol keeps the hip view.
 - One setting that covers several scopes follows the weakest of them.
 - The real zoom of Call of Duty, Battlefield, Siege and PUBG sights is taken from the printed number. Marvel Rivals does not publish it, so its scope is shown as 2x.
 - The controller row for Call of Duty comes from an old title and is an assumption for current ones.
@@ -150,15 +157,21 @@ Sources: [game-sens](https://game-sens.jor.dev/), [Ubisoft on Siege](https://www
 
 `k` is the speed at the crosshair relative to hipfire. The site aims for the same `k` in both games.
 
-| Game        | Law                                                                                                                                                | Confidence      |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| THE FINALS  | `k = value / 100` with Mouse Focal Length Sensitivity Scaling on. With it off the value applies to the turn speed, which the site does not convert | medium          |
-| Fortnite    | turn speed × `FOV / 80` × value, for angles of 80°, 40° and 15°                                                                                    | medium          |
-| Delta Force | monitor distance with the coefficient, a value per zoom                                                                                            | medium          |
-| Destiny 2   | `k = modifier`                                                                                                                                     | low, one source |
-| Rust        | turn speed × `FOV / hip FOV` × `input.ads_sensitivity`                                                                                             | low             |
-| Overwatch   | 54.69 for Emre and 62.5 for Freja at 103°                                                                                                          | medium          |
-| CS2, CS:GO  | AUG and SG 553 at 45°, second zoom of SSG 08 at 15°                                                                                                | high            |
+| Game        | Law                                                                                                                                         | Confidence      |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| THE FINALS  | `k = value / 100` with Mouse Focal Length Sensitivity Scaling on. With it off the value applies to the turn speed, `k = value / 100 × zoom` | medium          |
+| Fortnite    | turn speed × `FOV / 80` × value, for angles of 80°, 40° and 15°                                                                             | medium          |
+| Delta Force | monitor distance with the coefficient, a value per zoom                                                                                     | medium          |
+| Destiny 2   | `k = modifier`                                                                                                                              | low, one source |
+| Rust        | turn speed × `FOV / hip FOV` × `input.ads_sensitivity`                                                                                      | low             |
+| Overwatch   | 54.69 for Emre and 62.5 for Freja at 103°                                                                                                   | medium          |
+| CS2, CS:GO  | AUG and SG 553 at 45°, second zoom of SSG 08 at 15°                                                                                         | high            |
+
+THE FINALS has separate multipliers for ordinary sights and for scopes. A player reports from the game menu that the scoped one goes up to 200 with a default of 150, and a settings file holds 1.5. The upper limit of the ordinary one is not confirmed, so the site keeps 100.
+
+The controller has its own pair of multipliers and its own Focal Length Sensitivity Scaling. Nothing is published about them, so the site assumes the same law as for the mouse. The default of 60 comes from the saved profiles of one player: 60 and 60 in the one where the look sensitivity is still at the default 200 / 170, 100 and 60 in the other. The limits, 100 and 200, repeat the mouse ones and are not confirmed.
+
+Counter-Strike 1.6 follows the law of CS2 with a default ratio of 1.2 instead of 1.0, as [the Half-Life SDK](https://github.com/ValveSoftware/halflife/blob/master/cl_dll/hud.cpp) and the settings file show. The client code of the game itself is not public, so the confidence is medium. Its scopes are 55° for AUG and SG-552, 40° for the first zoom of the others, 10° for the second zoom of the AWP and 15° for the rest, from [ReGameDLL_CS](https://github.com/s1lentq/ReGameDLL_CS/tree/master/regamedll/dlls/wpn_shared), a community reconstruction of the game code.
 
 Tarkov multiplies its own aiming sensitivity by a value of the installed sight and ignores the hipfire one. The values per sight were not found. Hunt has an independent sensitivity for each kind of sight, but the angles of its sights are not confirmed. Both are therefore left out.
 
@@ -172,7 +185,7 @@ The range follows the same idea but is weaker on purpose: 0.82 from the hip, 0.7
 
 ## Not covered yet
 
-- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves and boosts while aiming, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch, Slope Scale in Call of Duty.
+- Controller: Look Dampening in Fortnite, Stick Input Acceleration Presets in BF6 and BF2042, separate curves and boosts while aiming outside THE FINALS, gyro aiming and aim assist strength in THE FINALS, Advanced Look Controls in Apex as an input, deadzones in Destiny 2, Extra Sensitivity and Aim Smoothing in Overwatch, Slope Scale in Call of Duty.
 - Aiming multipliers in ARC Raiders, Halo Infinite, Tarkov, Hunt, Deadlock, Quake Live, BF3, Black Ops 4, Marathon, WARDOGS, Titanfall 2 and Insurgency: Sandstorm. On a controller also in Apex Legends.
 - Legacy ADS sensitivity in Call of Duty and Battlefield with Uniform Soldier Aiming off.
 - Confirmed mouse scale maximums in Destiny 2, Apex, MW (2019), Cold War and BO4.

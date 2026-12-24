@@ -42,7 +42,13 @@ import {
   game,
   games,
   hasBoost,
+  hasZoomBoost,
   limits,
+  canStretch,
+  picture,
+  resolutions,
+  formatOf,
+  sizeLimits,
   type Mode,
   type Profile,
   type Pair,
@@ -105,10 +111,11 @@ export const page = `
 <aside class="together">${icon('MessagesSquare', 19)}<p><b>${t.together}</b> ${t.togetherText}</p><a id="report" target="_blank" rel="noopener">${t.togetherLink}</a></aside>
 <section id="range" aria-label="${t.range}">
   <div class="sim">
-    <div id="field"><canvas id="canvas" aria-label="${t.canvas}"></canvas>
+    <div id="field"><div id="monitor"></div><canvas id="canvas" aria-label="${t.canvas}"></canvas>
       <div class="hud">
         <div class="scope"><i></i><b></b></div>
         <div class="chip" id="fps" title="${t.fps}"><b>—</b> FPS</div>
+        <button class="chip" id="size" title="${t.resolution}"></button>
         <div class="switch" role="group" aria-label="${t.whose}">
           <button id="live0"></button><kbd id="swapKey" title="${t.switchSettings}">E</kbd><button id="live1"></button>
         </div>
@@ -144,6 +151,9 @@ const shared: Record<string, Help> = {
   cmB: 'path',
   seconds: 'time',
   seconds2: 'time',
+  zoomBoost: 'boost',
+  zoomBoostY: 'boostY',
+  zoomRamp: 'ramp',
 }
 // Stands after the control, so that the label still belongs to the control.
 function help(name: string, key: string) {
@@ -176,12 +186,6 @@ function choice(
   return `<label>${label}<select data-key="${key}">${items.map(([id, text]) => `<option value="${id}" ${value === id ? 'selected' : ''}>${text}</option>`).join('')}</select>${help(label, key)}</label>`
 }
 function cameraInput(p: Profile) {
-  if (p.id === 'cs2' || p.id === 'csgo')
-    return choice(t.aspect, 'aspect', String(p.aspect), [
-      [String(16 / 9), '16:9'],
-      [String(4 / 3), '4:3 ' + t.stretched],
-      [String(16 / 10), '16:10 ' + t.stretched],
-    ])
   const menu = cameraMenu(p.id)
   return menu ? input(t.fov, 'fov', p.fov, menu.min, menu.max, '°', '1') : ''
 }
@@ -204,15 +208,49 @@ function aiming(p: Profile, mode: Mode, from: boolean) {
       ])}</div>`
     : ''
   const law = adsLaw(p.id, mode)
+  const scaling = law?.focal
+    ? `<div class="grid view">${choice(t.focal, 'focal', String(p.focal), [
+        ['true', t.on],
+        ['false', t.off],
+      ])}</div>`
+    : ''
   if (!law) return `<div class="ads"><h3>${t.ads}</h3><p>${t.adsNone}</p>${view}</div>`
   const names: Record<string, string> = { ads: 'ADS', zoom: t.adsZoom, scoped: t.adsScoped }
-  const cells = law.keys.map(({ key, label }) => {
+  const cells = law.keys.map(({ key, label, min, max }) => {
     const text = law.keys.length < 3 && names[key] ? names[key] : label
     return from
-      ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${law.min}" max="${law.max}" required></span></label>`
+      ? `<label title="${label}">${text}<span class="input"><input type="number" inputmode="decimal" data-ads="${key}" value="${adsValue(p, law, key)}" step="any" min="${min}" max="${max}" required></span></label>`
       : `<label title="${label}">${text}<span class="input result"><output data-out="${key}"></output></span></label>`
   })
-  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}</div>`
+  return `<div class="ads"><h3>${t.ads}${help(t.ads, 'ads')}</h3><div class="zooms">${cells.join('')}</div>${view}${scaling}</div>`
+}
+// Resolution and scaling of one game, shown in the settings of the range.
+export function pictureInput(p: Profile, side: string, own: boolean) {
+  const { width, height, narrow } = picture(p)
+  const format = formatOf(p.resolution)
+  const button = (key: string, value: string, text: string, on: boolean, off = false) =>
+    `<button type="button" data-picture="${key}" value="${value}" aria-pressed="${on}" ${off ? 'disabled' : ''}>${text}</button>`
+  const row = (label: string, key: string, buttons: string[]) =>
+    `<div class="row ${key}" role="group" aria-label="${label}"><span>${label}</span><div class="pills">${buttons.join('')}</div></div>`
+  const number = (key: 'width' | 'height', label: string, value: number) =>
+    `<span class="input"><input type="number" inputmode="numeric" data-size="${key}" aria-label="${label}" value="${value}" min="${sizeLimits[key][0]}" max="${sizeLimits[key][1]}" step="1" required></span>`
+  const list = resolutions[format] ?? []
+  return `<fieldset class="picture" data-side="${side}"><legend>${game(p.id).name}</legend>
+    ${row(
+      t.format,
+      'formats',
+      Object.keys(resolutions).map((f) => button('format', f, f, f === format)),
+    )}
+    ${row(t.resolution, 'sizes', [
+      ...list.map((r) => button('resolution', r, r.replace('x', ' × '), !own && r === p.resolution)),
+      button('own', '', t.own, own),
+    ])}
+    ${own ? `<div class="own">${number('width', t.width, width)}<i>×</i>${number('height', t.height, height)}</div>` : ''}
+    ${row(t.scaling, 'scale', [
+      button('bars', 'false', narrow ? t.stretched : t.wholeScreen, !narrow || !p.bars, !narrow),
+      button('bars', 'true', t.bars, narrow && p.bars, !narrow),
+    ])}
+    <p class="hint">${narrow && !p.bars && !canStretch(p.id) ? t.noStretch : ''}</p></fieldset>`
 }
 // What stays equal when the two games show a different field of view.
 export const matching = (value: Match) =>
@@ -390,7 +428,12 @@ function options(p: Profile, mode: Mode, side: string, sens: number) {
             : '') +
           field(t.boost, 'boost', 0, boostMax(p.id), p.id === 'fn' ? '%' : '') +
           field(t.boostY, 'boostY', 0, boostMax(p.id), p.id === 'fn' ? '%' : '') +
-          field(t.ramp, 'ramp', 0, 5, t.s, p.id === 'fn' ? '0.01' : '0.1')
+          field(t.ramp, 'ramp', 0, 5, t.s, p.id === 'fn' ? '0.01' : '0.1') +
+          (hasZoomBoost(p.id)
+            ? field(t.zoomBoost, 'zoomBoost', 0, boostMax(p.id)) +
+              field(t.zoomBoostY, 'zoomBoostY', 0, boostMax(p.id)) +
+              field(t.zoomRamp, 'zoomRamp', 0, 5, t.s, '0.1')
+            : '')
         : ''
   // The target ratio is a result and is shown with the other hints.
   const ratio = m.ratio && side === 'from' ? field(t.ratio, 'ratio', 1, 100, '%', '0.1') : ''
@@ -430,6 +473,7 @@ function calibration(p: Profile, mode: Mode) {
 const aliases: Record<string, string> = {
   cs2: 'кс2 counter strike контр страйк 反恐精英',
   csgo: 'ксго 反恐精英',
+  cs16: 'кс 1.6 cs 1.6 контр страйк counter strike 反恐精英',
   val: 'валорант 无畏契约 瓦罗兰特',
   apex: 'апекс 英雄',
   fn: 'фортнайт 堡垒之夜',

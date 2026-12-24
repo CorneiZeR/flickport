@@ -34,8 +34,18 @@ const es: Ui = {
 
   from: 'Juego de origen',
   to: 'Juego de destino',
-  aspect: 'Relación de aspecto',
-  stretched: 'estirado',
+  resolution: 'Resolución',
+  format: 'Relación de aspecto',
+  own: 'Otra',
+  width: 'Ancho',
+  height: 'Alto',
+  scaling: 'Escalado',
+  stretched: 'Estirado',
+  bars: 'Barras negras',
+  wholeScreen: 'Pantalla entera',
+  noStretch: 'VALORANT llena la pantalla, pero no estira el mundo.',
+  pictureNote:
+    'Pon lo mismo que en el juego. La resolución solo cambia la nitidez, y la relación de aspecto no cambia la distancia de ratón de un giro completo. Pero una imagen estirada se mueve más rápido en horizontal: un 33 % más con 4:3 en un monitor 16:9. Con barras negras no ocurre. La pantalla completa agranda el campo de tiro sin cambiar su resolución ni su forma.',
   fov: 'Campo de visión en el juego',
   rotation: 'Rotación del stick',
   curve: 'Curva de respuesta',
@@ -75,6 +85,9 @@ const es: Ui = {
   boost: 'Impulso horizontal',
   boostY: 'Impulso vertical',
   ramp: 'Tiempo de aceleración',
+  zoomBoost: 'Impulso horizontal al apuntar',
+  zoomBoostY: 'Impulso vertical al apuntar',
+  zoomRamp: 'Tiempo de aceleración al apuntar',
   graph: 'Respuesta del stick',
   rightStick: 'Stick derecho',
   response: 'Respuesta',
@@ -124,6 +137,7 @@ const es: Ui = {
   ads: 'Multiplicador al apuntar',
   adsNone:
     'La fórmula de apuntado de este juego no está publicada. En el campo de tiro, la velocidad en la mira es la misma que sin apuntar.',
+  focal: 'Focal Length Sensitivity Scaling',
   adsFov: 'Campo de visión al apuntar',
   independent: 'Independiente',
   affected: 'Afectado',
@@ -263,11 +277,11 @@ const es: Ui = {
     y: 'Lo mismo, pero para mirar arriba y abajo. Un número mayor sube y baja la cámara más rápido.',
     dpi: 'Lo sensible que es el propio ratón. Con 1600 DPI el cursor recorre el doble que con 800 con el mismo movimiento de la mano. Míralo en el programa del ratón o en la web del fabricante.',
     fov: 'Cuánto ves a tu alrededor. Un número mayor muestra más a los lados, pero todo parece más pequeño. En la mayoría de los juegos no cambia la velocidad de giro. Pon el valor del juego.',
-    aspect:
-      'La forma de la imagen. 16:9 es la normal. 4:3 y 16:10 se estiran aquí a todo el monitor y todo se ve más ancho. Pon lo mismo que en el juego.',
     curve:
       'Cómo responde la cámara al inclinar el stick. Lineal: media inclinación da media velocidad. Con otras curvas, una inclinación leve suele girar más despacio y es más fácil apuntar. Elige la misma que en el juego.',
     ads: 'Velocidad de la cámara al apuntar con la mira. Un número mayor es más rápido. Cada aumento (1x, 2x, 4x) puede tener su valor. ¿No lo has cambiado en el juego? Tampoco lo toques aquí.',
+    focal:
+      'Si una mira con más aumento frena la cámara según su zoom. Ponlo como en el juego, por separado para el ratón y el mando. Lo normal es activado.',
     adsFov:
       'Qué se ve por la mira si cambias el campo de visión. Independiente: la mira siempre muestra lo mismo. Afectado: cuanto más amplia es la vista normal, más amplia es la de la mira. Pon lo mismo que en el juego.',
     coefficient:
@@ -308,7 +322,7 @@ const es: Ui = {
     cod: 'Los multiplicadores se calculan para el tipo de sensibilidad ADS Relative. Con Legacy las miras no coincidirán.',
     uni: 'Los multiplicadores al apuntar se calculan con Uniform Soldier Aiming activado.',
     finals:
-      'Activa Mouse Focal Length Sensitivity Scaling. Los multiplicadores al apuntar se calculan para ese modo.',
+      'Pon Focal Length Sensitivity Scaling aquí igual que en el juego. De ello depende la conversión de los multiplicadores al apuntar.',
     destiny: 'Desactiva Mouse Smoothing en los ajustes del juego.',
     delta:
       'La velocidad sin apuntar depende del campo de visión y del coeficiente de distancia del monitor. Usa ambos valores del juego. Pon ADS Sensitivity Type en MDV.',

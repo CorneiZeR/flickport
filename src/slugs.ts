@@ -2,6 +2,7 @@
 export const slugs: Record<string, string> = {
   cs2: 'cs2',
   csgo: 'csgo',
+  cs16: 'cs-1-6',
   wz: 'warzone',
   mw4: 'modern-warfare-4',
   mw3: 'modern-warfare-3',

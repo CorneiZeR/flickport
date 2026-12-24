@@ -11,6 +11,7 @@ import {
   mouseGain,
   matchControls,
   verticalConversion,
+  picture,
   screen,
   shape,
   padTrust,
@@ -161,8 +162,13 @@ test('CS2 projects the chosen aspect ratio without an FOV slider', () => {
   const p = profile('cs2')
   close(screen(p).vertical, 73.7398, 0.001)
   close(screen(p).stretch, 1)
-  p.aspect = 4 / 3
+  p.resolution = '1280x960'
   close(screen(p).stretch, 0.75)
+  close(picture(p).shape, 16 / 9)
+  // Black bars keep the proportions and the speed of the picture.
+  p.bars = true
+  close(screen(p).stretch, 1)
+  close(picture(p).shape, 4 / 3)
   const cod = profile('wz')
   cod.fov = 120
   close(screen(cod).vertical, 88.5, 0.05)
@@ -226,6 +232,20 @@ test('THE FINALS boosts and Battlefield axial deadzone affect simulation', () =>
   p.boostY = 50
   close(stick(p, 1, 0, 250).extraX, 50)
   close(stick(p, 0, 1, 500).extraY, 50)
+  // While aiming the game uses a second set of the same settings.
+  Object.assign(p, { zoomBoost: 40, zoomBoostY: 20, zoomRamp: 1 })
+  close(stick(p, 1, 0, 500, 1).extraX, 20)
+  close(stick(p, 0, 1, 1000, 1).extraY, 20)
+  close(stick(p, 1, 0, 2000, 0.5).extraX, 70)
+  const arc = profile('arc')
+  arc.boost = 100
+  close(stick(arc, 1, 0, 1000, 1).extraX, stick(arc, 1, 0, 1000).extraX)
+  // Games without boost turn it off, the others hand over the one they use with a sight.
+  matchControls(profile('wz'), p)
+  assert.deepEqual([p.boost, p.boostY, p.zoomBoost, p.zoomBoostY], [0, 0, 0, 0])
+  matchControls(arc, p)
+  assert.ok(p.boost > 0)
+  assert.equal(p.zoomBoost, p.boost)
   const bf = profile('bf2042')
   bf.axial = 15
   close(stick(bf, 0.1, 0.7, 50).x, 0)
